@@ -1,0 +1,278 @@
+# Design System & UI Guidelines
+## Proyek: Shafina Craft — Soft Pastel Artisanal
+
+---
+
+## 1. Filosofi Desain & Karakter Visual
+
+Desain visual **Shafina Craft** mengusung tema **Soft Pastel Aesthetic** yang hangat, lembut, dan bersahabat. Tema ini merefleksikan keindahan produk kriya, aksesoris, dan rajutan tangan (*handmade crochet*) yang dibuat dengan penuh ketelitian dan kasih sayang.
+
+- **Karakter:** Lembut (*Soft*), Manis (*Sweet*), Bersahabat (*Approachable*), dan Bersih (*Clean*).
+- **Pendekatan Bentuk:** Sudut-sudut membulat (*generous rounded corners*) menyerupai kelenturan benang rajut, dipadukan bayangan halus (*soft diffused shadows*) tanpa garis batas yang kaku.
+
+---
+
+## 2. Palet Warna (Color Palette)
+
+Palet warna menggunakan kombinasi *Dusty Pink*, *Soft Lilac*, dan *Cream* dengan warna teks bernuansa *Espresso Charcoal* agar ramah di mata dan tidak kontras berlebihan.
+
+### 2.1. Warna Utama (Primary & Secondary)
+| Nama Warna | Hex Code | Tailwind Token | Penggunaan |
+|:---|:---|:---|:---|
+| **Dusty Pink (Primary)** | `#E89BA7` | `primary-500` | Warna identitas utama, tombol CTA, highlight navigasi |
+| **Dusty Pink Dark** | `#D47A88` | `primary-600` | Status hover tombol utama, teks link aktif |
+| **Dusty Pink Light** | `#FCEBEF` | `primary-100` | Background badge, highlight container lembut |
+| **Soft Lilac (Secondary)** | `#C8A2C8` | `secondary-500` | Aksen pelengkap, badge aksesoris, gradasi halus |
+| **Soft Lilac Light** | `#F3E8F5` | `secondary-100` | Background card sekunder, tag kategori |
+
+### 2.2. Warna Latar & Netral (Background & Surfaces)
+| Nama Warna | Hex Code | Tailwind Token | Penggunaan |
+|:---|:---|:---|:---|
+| **Warm Cream (Base Canvas)** | `#FFF9F5` | `bg-canvas` | Warna latar belakang utama seluruh halaman |
+| **Pure White (Surface Card)** | `#FFFFFF` | `bg-card` | Kartu produk, modal dialog, formulir input |
+| **Soft Border** | `#F0E2E7` | `border-pastel` | Garis pembatas kartu dan divider halus |
+| **Charcoal Espresso** | `#2E2427` | `text-main` | Teks judul utama (H1-H3) dan body teks penting |
+| **Muted Taupe** | `#75676B` | `text-muted` | Deskripsi produk, subtitle, teks bantuan |
+
+### 2.3. Definisi Token Tailwind CSS v4 (`src/index.css`)
+
+```css
+@import "tailwindcss";
+
+@theme {
+  --color-primary-100: #FCEBEF;
+  --color-primary-500: #E89BA7;
+  --color-primary-600: #D47A88;
+
+  --color-secondary-100: #F3E8F5;
+  --color-secondary-500: #C8A2C8;
+
+  --color-canvas: #FFF9F5;
+  --color-card: #FFFFFF;
+  --color-pastel-border: #F0E2E7;
+
+  --color-text-main: #2E2427;
+  --color-text-muted: #75676B;
+
+  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+}
+```
+
+### 2.4. Warna Semantik & Status Khusus
+| Parameter | Hex Code & Styling | Kegunaan |
+|:---|:---|:---|
+| **Gratis Ongkir Padang** | `bg-emerald-50 text-emerald-700 border-emerald-200` | Badge penanda pengiriman gratis wilayah Padang |
+| **Badge PO Rajutan** | `bg-amber-50 text-amber-800 border-amber-200` | Badge estimasi pengerjaan rajutan (~1 Bulan / 30 hari) |
+| **Badge PO Aksesoris & Souvenir** | `bg-purple-50 text-purple-800 border-purple-200` | Badge estimasi pengerjaan aksesoris & souvenir (~1-2 Minggu) |
+| **Badge Ready Stock** | `bg-rose-50 text-rose-700 border-rose-200` | Penanda produk siap dikirim segera |
+| **WhatsApp Direct** | `bg-[#25D366] text-white hover:bg-[#1EBE5D]` | Tombol khusus konfirmasi pesanan ke WhatsApp |
+
+---
+
+## 3. Tipografi (Typography)
+
+Seluruh sistem menggunakan jenis huruf **Plus Jakarta Sans**, yang memiliki proporsi modern, ramah, dan sedikit membulat di setiap sudutnya sehingga selaras dengan estetika kriya rajutan.
+
+### 3.1. Spesifikasi Skala Huruf
+```css
+/* Font Family Utama */
+font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+```
+
+| Skala | Ukuran | Weight | Line Height | Penerapan |
+|:---|:---|:---|:---|:---|
+| **Display** | 3rem (48px) | Bold (700) | 1.15 | Headline Hero Section |
+| **Heading 1** | 2.25rem (36px) | Bold (700) | 1.25 | Judul Section (Katalog, Tentang, dll.) |
+| **Heading 2** | 1.5rem (24px) | SemiBold (600) | 1.35 | Judul Kartu Produk, Judul Modal |
+| **Heading 3** | 1.125rem (18px) | SemiBold (600) | 1.4 | Subjudul Filter, Nama Kategori |
+| **Body Large** | 1.125rem (18px) | Regular (400) | 1.6 | Teks pengantar Hero, Deskripsi penting |
+| **Body Normal** | 1rem (16px) | Regular (400) | 1.5 | Deskripsi produk, form label, konten ulasan |
+| **Caption / Small**| 0.875rem (14px) | Medium (500) | 1.4 | Catatan DP PO 20%, instruksi bayar lunas ready stock, estimasi PO, keterangan kaki |
+| **Badge Text** | 0.75rem (12px) | SemiBold (600) | 1 | Label badge kategori & status pengiriman |
+
+---
+
+## 4. Spacing, Radius & Efek Bayangan (Elevation)
+
+### 4.1. Radius Sudut (Border Radius)
+Untuk mempertegas kesan rajutan handmade yang lembut, hindari sudut siku 90 derajat yang tajam:
+- **Badge & Tombol Pil:** `rounded-full` (9999px)
+- **Kartu Produk & Form Container:** `rounded-2xl` (16px) atau `rounded-3xl` (24px)
+- **Modal Dialog & Popover:** `rounded-3xl` (24px)
+- **Input Fields & Dropdown:** `rounded-xl` (12px)
+
+### 4.2. Efek Bayangan (Shadows)
+Menggunakan bayangan lembut bernuansa warna pastel untuk memberi efek melayang yang elegan:
+- **Card Default:** `shadow-[0_4px_20px_rgba(232,155,167,0.08)]`
+- **Card Hover:** `shadow-[0_12px_30px_rgba(232,155,167,0.18)] translate-y-[-4px]`
+- **Modal Dialog:** `shadow-[0_20px_50px_rgba(46,36,39,0.15)]`
+
+---
+
+## 5. Panduan Komponen Antarmuka (UI Components)
+
+### 5.1. Tombol (Buttons)
+1. **Primary Button (Dusty Pink):**
+   - Latar: `#E89BA7`, teks: `#FFFFFF`, hover: `#D47A88`
+   - Class Tailwind: `px-6 py-3 bg-[#E89BA7] hover:bg-[#D47A88] text-white font-medium rounded-full transition-all duration-300 shadow-sm hover:shadow-md`
+2. **Secondary Button (Outline / Lilac Tint):**
+   - Border: `#C8A2C8`, teks: `#C8A2C8`, latar transparan, hover: `bg-[#F3E8F5]`
+   - Class Tailwind: `px-6 py-3 border border-[#C8A2C8] text-[#9A629A] hover:bg-[#F3E8F5] font-medium rounded-full transition-all`
+3. **WhatsApp Order Button:**
+   - Latar: `#25D366`, teks: `#FFFFFF`, hover: `#1EBE5D`
+   - Menggunakan logo resmi WhatsApp dari `react-icons/fa6` (`FaWhatsapp`) di sisi kiri dan teks jelas: *"Lanjutkan ke WhatsApp"*.
+   - Class Tailwind: `inline-flex items-center gap-2 px-6 py-3.5 bg-[#25D366] hover:bg-[#1EBE5D] text-white font-semibold rounded-full shadow-md hover:shadow-lg transition-all duration-300`
+
+---
+
+### 5.2. Standarisasi Ikonografi (Dual-Library)
+1. **Ikon Antarmuka Sistem (`lucide-react`):**
+   - Karakter: Garis minimalis (*stroke-width: 1.75*), sudut membulat, ukuran default `w-5 h-5` (20px).
+   - Penggunaan: Search, filter produk, chevron dropdown, badge status PO/Ready, tombol hapus/edit pada admin, navigasi modal.
+2. **Ikon Aplikasi & Brand Media Sosial (`react-icons`):**
+   - Modul: `react-icons/fa6` (FontAwesome 6) & `react-icons/si`.
+   - Penggunaan:
+     - Chat & Pesanan: `FaWhatsapp`
+     - Tautan Profil Sosial: `FaInstagram`, `FaTiktok`
+     - Kurir & Ekspedisi: `FaTruckFast` atau `FaMotorcycle`
+
+### 5.2. Kartu Produk (Product Card)
+- **Aspek Rasio Gambar:** 1:1 (persegi) atau 4:5 dengan `object-cover`.
+- **Badge Posisi:** Melayang di atas sudut kiri foto:
+  - Ready Stock: Badge warna rose lembut (`Ready Stock`).
+  - Custom / PO Rajutan: Badge warna amber/peach lembut (`PO ~1 Bulan` atau sesuai setting dinamis admin).
+  - Custom / PO Aksesoris & Souvenir: Badge warna purple/lilac lembut (`PO ~1-2 Minggu` atau sesuai setting dinamis admin).
+- **Badge Kategori:** Menempel di bawah judul produk (`Souvenir`, `Aksesoris`, atau `Rajutan`).
+- **Format Harga:**
+  - Ready stock: `Rp 120.000` (Bold, font size 18px, status Siap Kirim - Bayar Lunas).
+  - Custom / PO: `Mulai Rp 150.000` (disertai keterangan kecil "PO - DP Min. 20%: Rp 30.000").
+- **Tombol Aksi:** Tombol *"Pesan / Custom"* yang memicu pembukaan form kalkulator.
+
+### 5.3. Modal Kalkulator Pemesanan & Pembayaran / DP
+- **Card Wrapper:** Latar putih bersih dengan rounded-3xl dan backdrop blur lembut (`backdrop-blur-md bg-black/30`).
+- **Pilihan Lokasi Pengiriman Interaktif:**
+  - Pilihan Radio / Toggle: *"Wilayah Kota Padang"* vs *"Luar Kota Padang"*.
+  - Menampilkan auto-banner alert:
+    - Jika Kota Padang: Banner hijau pastel disertai icon `<CheckCircle2 />` dari Lucide: *"Selamat! Anda mendapatkan Gratis Ongkir untuk wilayah Padang."*
+    - Jika Luar Kota Padang: Banner info abu/pastel disertai icon `<Truck />` dari Lucide: *"Pengiriman via ekspedisi (JNE/J&T/SiCepat). Biaya ongkir akan diinfokan admin sesuai kecamatan."*
+- **Kalkulasi Pembayaran Kondisional (Berdasarkan Tipe Produk):**
+  - **State A - Produk Ready Stock (TIDAK ADA DP):**
+    - Box ringkasan dengan background `bg-[#FFF9F5]` hanya menampilkan:
+      - Total Pembayaran: `Rp X` (Lunas 100%)
+      - Status: Ready Stock (Siap Kirim Langsung)
+      - Catatan: *"Produk ready stock siap dikemas dan dikirim segera setelah pembayaran lunas terverifikasi via WhatsApp."*
+      - Nomor rekening resmi toko untuk pembayaran lunas.
+  - **State B - Produk Pre-Order (Wajib DP Minimal 20%):**
+    - Box kalkulator dengan background `bg-[#FFF9F5]` menampilkan breakdown:
+      - Total Estimasi: `Rp X`
+      - Minimal DP (20%): `Rp (0.2 * X)`
+      - Pelunasan Sebelum Dikirim (80%): `Rp (0.8 * X)`
+      - Catatan: *"DP 20% sebagai tanda jadi pengerjaan. Sisa 80% dilunasi saat produk selesai dibuat."*
+      - Nomor rekening resmi toko untuk pembayaran transfer DP.
+- **Tombol Submit:** *"Lanjutkan ke WhatsApp"* dengan format teks dinamis sesuai tipe produk.
+
+### 5.4. Formulir Input (Form Controls)
+- Input field dengan latar `bg-white`, border `border-[#F0E2E7]`, dan focus ring `focus:ring-2 focus:ring-[#E89BA7] focus:border-transparent`.
+- Placeholder menggunakan warna `text-[#B3A4A9]`.
+
+### 5.5. Komponen Testimoni Pelanggan (TestimonialCard & Section)
+- **Kartu Testimoni (`TestimonialCard`):**
+  - Container berlatar putih bersih (`bg-white`), sudut membulat lembut (`rounded-2xl`), border tipis pastel (`border border-[#F0E2E7]`), dan bayangan halus (`shadow-[0_4px_20px_rgba(232,155,167,0.06)]`).
+  - Header kartu:
+    - Foto avatar pelanggan berukuran `w-11 h-11 rounded-full object-cover` atau inisial nama berlatar `bg-[#FCEBEF] text-[#D47A88] font-semibold`.
+    - Nama pelanggan tebal (`text-[#2E2427] font-semibold text-sm`) dan asal kota (`text-[#75676B] text-xs`).
+    - Rating bintang: 5 ikon `<Star className="w-4 h-4 text-amber-400 fill-amber-400" />` dari `lucide-react`.
+  - Isi ulasan:
+    - Kutipan teks ulasan yang jujur dan bersahabat (`text-[#2E2427] text-sm leading-relaxed italic`).
+    - Tag produk yang dipesan (opsional): badge kecil bernuansa lilac (`bg-[#F3E8F5] text-[#9A629A] text-xs px-2.5 py-0.5 rounded-full`).
+- **Dashboard Admin (Manajemen Testimoni):**
+  - Kontrol interaktif: Switch toggle status `isActive` (hijau saat aktif), tombol edit (icon `<Edit3 />`), dan tombol hapus (icon `<Trash2 />`).
+  - Form input testimoni di admin: Form modal atau halaman terpisah dengan rating picker bintang interaktif dan uploader foto bukti ulasan.
+
+### 5.6. Komponen Peta Lokasi Workshop (`LocationMapSection`)
+- **Card Wrapper:** Kontainer berlatar putih bersih (`bg-white`), sudut membulat lembut `rounded-3xl`, border tipis pastel (`border border-[#F0E2E7]`), dan bayangan halus (`shadow-[0_4px_20px_rgba(232,155,167,0.06)]`).
+- **Frame Peta Google Maps:**
+  - Iframe Google Maps responsif dengan `w-full rounded-2xl overflow-hidden border border-[#F0E2E7]`.
+  - Aspek rasio adaptif: `aspect-[4/3]` pada mobile, `md:aspect-[16/9]` pada tablet, dan `lg:aspect-auto lg:h-full` pada desktop.
+- **Panel Info Alamat & Operasional:**
+  - Menampilkan alamat workshop dengan ikon `<MapPin className="text-[#E89BA7] w-5 h-5 flex-shrink-0" />`.
+  - Menampilkan informasi jam operasional dengan ikon `<Clock className="text-[#C8A2C8] w-5 h-5 flex-shrink-0" />`.
+  - Tombol aksi: *"Buka di Google Maps"* (`inline-flex items-center gap-2 px-5 py-2.5 bg-white border border-[#E89BA7] text-[#D47A88] hover:bg-[#FCEBEF] font-medium rounded-full transition-all text-sm shadow-sm`) disertai ikon `<ExternalLink className="w-4 h-4" />` dari `lucide-react`.
+  - Catatan: Tidak memuat penegasan badge Gratis Ongkir Padang agar fokus menyajikan lokasi fisik dan aksesibilitas workshop.
+
+---
+
+## 6. Tata Letak Responsif (Responsive Breakpoints & Layout Tiers)
+
+Sistem tata letak Shafina Craft dirancang dengan pendekatan *Mobile-First* yang adaptif di berbagai resolusi layar, dibagi menjadi 3 tingkatan (*tiers*) utama:
+
+### 6.1. Spesifikasi Breakpoint Sistem (Tailwind CSS v4)
+| Tingkatan Layout | Rentang Resolusi | Tailwind Prefix | Karakteristik Perangkat |
+|:---|:---|:---|:---|
+| **Mobile** | `< 768px` | Default / `sm:` (`640px`) | Smartphone (layar sentuh vertikal, orientasi portrait) |
+| **Tablet** | `768px - 1023px` | `md:` (`768px`) | iPad, Galaxy Tab, tablet portrait/landscape, layar lipat |
+| **Desktop** | `>= 1024px` | `lg:` (`1024px`), `xl:` (`1280px`) | Laptop, layar monitor desktop, workstation |
+
+---
+
+### 6.2. Rincian Tata Letak Tiap Tingkatan
+
+#### 1. Layout Mobile (< 768px)
+- **Container & Padding:** `px-4` (16px), lebar fluida 100%.
+- **Header & Navigasi:**
+  - Header ramping dengan logo Shafina Craft di sisi kiri dan tombol menu hamburger di sisi kanan.
+  - Filter kategori ditampilkan dalam bentuk *horizontal scrollable pill buttons* yang dapat digeser menggunakan jempol tangan.
+- **Hero Section:**
+  - Susunan vertikal 1 kolom terpusat.
+  - Headline ringkas, pengantar singkat, dan tombol WhatsApp CTA berukuran penuh (*full-width*).
+  - Foto produk rajutan unggulan ditempatkan di bawah tombol aksi.
+- **Grid Katalog Produk:**
+  - 1 kolom untuk kartu vertikal penuh atau 2 kolom ringkas (*compact 2-column grid*, `grid-cols-2 gap-3`).
+- **Section Testimoni:**
+  - Carousel geser horizontal (*swipeable cards*) atau kartu bertumpuk 1 kolom ringkas dengan navigasi swipe jempol.
+- **Section Peta Lokasi:**
+  - Susunan vertikal 1 kolom bertumpuk: Panel ringkasan alamat di atas, frame peta responsif tinggi 280px-320px di bawah, dan tombol *"Buka di Google Maps"* berukuran penuh (*full-width*).
+- **Modal Pemesanan & Pembayaran/DP:**
+  - Berperilaku sebagai *bottom-sheet dialog* atau modal layar penuh bersudut membulat di bagian atas (`rounded-t-3xl`), memudahkan input dengan satu tangan.
+- **Tombol WhatsApp Melayang:**
+  - Floating action bubble di pojok kanan bawah (`bottom-5 right-4 z-40`).
+
+#### 2. Layout Tablet (768px - 1023px / Breakpoint `md:`)
+- **Container & Padding:** `px-6` (24px) hingga `px-8` (32px), lebar konten `max-w-4xl`.
+- **Header & Navigasi:**
+  - Navigasi semi-horizontal atau drawer samping (*slide-over sheet*).
+  - Filter kategori disajikan dalam bentuk deret tombol pil dengan pembungkusan otomatis (*wrapping flex pills*, `flex-wrap gap-2.5`).
+- **Hero Section:**
+  - Layout adaptif seimbang:
+    - Mode portrait: Susunan vertikal dengan proporsi visual seimbang.
+    - Mode landscape: Layout 2 kolom adaptif (teks & CTA di kiri, foto produk unggulan di kanan).
+- **Grid Katalog Produk:**
+  - Menggunakan **2 hingga 3 kolom** (`md:grid-cols-2 md:gap-5` atau `grid-cols-3` untuk varian compact), memastikan kartu produk memiliki dimensi ideal untuk menampilkan foto, badge estimasi PO, dan tombol kalkulator.
+- **Section Testimoni:**
+  - Grid 2 kolom kartu ulasan (`md:grid-cols-2 md:gap-4.5`).
+- **Section Peta Lokasi:**
+  - Susunan proporsional terpadu: Panel informasi alamat dan jam buka berdampingan harmonis dengan frame peta aspek rasio `16:9` (tinggi peta ~360px).
+- **Modal Pemesanan & Pembayaran/DP:**
+  - Modal melayang di tengah layar (*centered modal*) berukuran sedang (`max-w-xl`), dilengkapi efek bayangan lembut dan backdrop blur.
+- **Dashboard Admin (Tablet):**
+  - Sidebar navigasi dapat disembunyikan (*collapsible sidebar*) atau berupa navbar atas dengan tombol drawer, memberikan ruang maksimal bagi tabel daftar produk kriya dan ulasan testimoni.
+
+#### 3. Layout Desktop (>= 1024px / Breakpoint `lg:` & `xl:`)
+- **Container & Padding:** `max-w-7xl mx-auto px-8` (32px) hingga `px-12` (48px).
+- **Header & Navigasi:**
+  - Header navbar permanen dengan logo di kiri, tautan navigasi utama di tengah, dan tombol aksi WhatsApp di kanan.
+  - Bar pencarian interaktif dan filter kategori tertata rapi di atas katalog produk.
+- **Hero Section:**
+  - Layout 2 kolom penuh (*asymmetrical 2-column grid*, rasio 55:45):
+    - Sisi kiri: Headline besar (*Display font 48px*), narasi kriya rajutan Padang, badge keunggulan (*Handmade*, *Gratis Ongkir Padang*, *Kustom Nama*), dan tombol aksi ganda.
+    - Sisi kanan: Kolase foto produk rajutan unggulan bersudut membulat estetis (`rounded-3xl`) dengan ornamen pastel melayang.
+- **Grid Katalog Produk:**
+  - Menggunakan **3 hingga 4 kolom** (`lg:grid-cols-3 xl:grid-cols-4 gap-6`), memaksimalkan visibilitas produk dalam satu bidang pandang monitor.
+- **Section Testimoni:**
+  - Grid 3 kolom kartu ulasan (`lg:grid-cols-3 gap-6`), menampilkan variasi rating dan review pelanggan secara harmonis.
+- **Section Peta Lokasi:**
+  - Grid 2 kolom asimetris berdampingan (rasio 38:62): Panel info workshop dan jam operasional di sisi kiri, frame peta interaktif Google Maps luas di sisi kanan berbingkai `rounded-3xl`.
+- **Modal Pemesanan & Pembayaran/DP:**
+  - Modal dialog luas di tengah layar (`max-w-2xl` atau layout 2 panel: panel ringkasan produk di kiri, form kalkulator pembayaran/DP & pengiriman di kanan).
+- **Dashboard Admin (Desktop):**
+  - Tata letak dua kolom tetap (*fixed two-column layout*): Sidebar navigasi vertikal permanen di sisi kiri (260px) dan area konten utama luas di sisi kanan untuk tabel CRUD produk, tabel manajemen testimoni, form upload foto, dan pengaturan profil toko.

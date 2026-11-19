@@ -1,0 +1,176 @@
+# AGENTS.md — Petunjuk Kerja & Standar Rekayasa untuk Agen AI
+## Proyek: Shafina Craft (UMKM Kriya & Rajutan Padang)
+
+---
+
+## 1. Konteks Repositori & Gambaran Proyek
+
+Repositori ini ditujukan untuk membangun aplikasi web **Shafina Craft**, sebuah UMKM yang bergerak di bidang kriya (souvenir, aksesoris, dan rajutan *handmade*) berbasis di Kota Padang, Sumatera Barat. 
+
+Aplikasi ini memiliki 2 bagian utama:
+1. **Landing Page Publik:** Menampilkan katalog interaktif produk (ready stock vs custom PO), form pemesanan kalkulator DP & ongkir, dan generator pesan otomatis ke WhatsApp.
+2. **Dashboard Admin Web:** Tempat pemilik usaha mengunggah foto produk langsung dari galeri HP/laptop, memperbarui harga dinamis, serta mengelola ketersediaan stok produk.
+
+Setiap Agen AI yang bekerja pada repositori ini **WAJIB** membaca dan mematuhi dokumen spesifikasi berikut:
+- [docs/PRD.md](file:///d:/NADIYA%20ZHAFIRAH%20(Jangan%20Dihapus)/UMKM%20v2/docs/PRD.md): Rincian kebutuhan produk, persona pengguna, dan fitur.
+- [docs/ARCHTECTURE.md](file:///d:/NADIYA%20ZHAFIRAH%20(Jangan%20Dihapus)/UMKM%20v2/docs/ARCHTECTURE.md): Arsitektur teknis, skema Firebase Firestore, struktur direktori, dan deployment.
+- [docs/DESIGN_SYSTEM.md](file:///d:/NADIYA%20ZHAFIRAH%20(Jangan%20Dihapus)/UMKM%20v2/docs/DESIGN_SYSTEM.md): Desain visual *Soft Pastel Aesthetic*, palet warna, tipografi, dan spesifikasi komponen.
+
+---
+
+## 2. Aturan Bisnis Wajib (Invariants / Non-Negotiable Rules)
+
+Agen AI tidak boleh melanggar atau mengubah aturan bisnis inti berikut tanpa izin eksplisit dari pengguna:
+
+1. **Estimasi Pre-Order (PO) Berbasis Kategori:**
+   - Waktu pengerjaan standar: **Rajutan** adalah **1 bulan** (30 hari), sedangkan **Aksesoris & Souvenir** adalah **1-2 minggu** (7-14 hari).
+   - Nilai estimasi durasi ini bersifat dinamis dan dapat diperbarui oleh admin melalui menu Pengaturan Usaha di dashboard.
+   - Badge dan modal pemesanan harus selalu mencantumkan estimasi sesuai kategori produk secara transparan.
+2. **Skema Pembayaran & Down Payment (DP):**
+   - **Ready Stock (Stok Siap Kirim):** **TIDAK ADA DP** (Pembayaran langsung lunas 100% di awal pemesanan sebelum barang dikirim).
+   - **Pre-Order (PO / Pesanan Khusus):** Wajib DP minimal **20%** dari total harga estimasi sebagai tanda jadi/komitmen pembuatan. Sisa pembayaran (80%) dilunasi setelah pesanan selesai dibuat dan sebelum produk dikirim.
+3. **Ketentuan Ongkos Kirim:**
+   - **Sekitaran Kota Padang:** **GRATIS ONGKIR** (*Free Shipping*).
+   - **Luar Kota Padang:** Ongkir **ditanggung oleh pembeli** via jasa ekspedisi (JNE, J&T, SiCepat, dll.).
+4. **Fleksibilitas Harga:**
+   - Harga produk kriya dan rajutan dapat berubah sewaktu-waktu (*dinamis*).
+   - Sistem harus mendukung harga berstatus "Mulai dari Rp..." atau harga tetap yang dapat diubah langsung oleh admin melalui dashboard.
+5. **Finalisasi Pemesanan:**
+   - Menggunakan alur **Hybrid (Web to WhatsApp)**. Form di web menyusun rincian pesanan dan menghitung biaya (pembayaran lunas 100% untuk Ready Stock atau skema DP 20% untuk PO), lalu membuka chat resmi WhatsApp Shafina Craft dengan teks terstruktur.
+6. **Kebijakan Nol Emoji (Zero Emoji Policy):**
+   - Seluruh Agen AI **DILARANG KERAS** menggunakan karakter emoji Unicode pada seluruh bagian repositori, baik pada kode sumber (TSX, JSX, HTML, CSS), string teks UI antarmuka, komentar kode, pesan commit, maupun file dokumentasi.
+   - Semua representasi grafis, indikator status, dan badge penanda **WAJIB** menggunakan komponen ikon SVG resmi (`lucide-react` untuk UI sistem dan `react-icons` untuk logo aplikasi/media sosial).
+7. **Kewajiban Pendekatan Mobile-First (Mobile-First Development Mandate):**
+   - Ketika memulai proses penulisan kode antarmuka (komponen, halaman, atau styling), seluruh Agen AI **WAJIB** memulai dari viewport **Mobile (< 768px)** terlebih dahulu sebagai basis penataan gaya (*unprefixed base classes* di Tailwind CSS).
+   - Dilarang keras menerapkan pendekatan *desktop-first* (menata tampilan layar lebar terlebih dahulu lalu merampingkannya).
+   - Peningkatan ke ukuran layar lebih besar (*progressive enhancement*) dilakukan bertahap menggunakan prefix `md:` khusus untuk **Tablet (768px - 1023px)** dan prefix `lg:` / `xl:` untuk **Desktop (>= 1024px)**.
+8. **Kewajiban Sinkronisasi Lintas-Berkas Spesifikasi (Cross-File Specification Invariant):**
+   - Proyek ini dikendalikan oleh 5 berkas spesifikasi utama: `docs/PRD.md`, `docs/ARCHTECTURE.md`, `docs/DESIGN_SYSTEM.md`, `AGENTS.md`, dan `docs/INSTALLATION_GUIDE.md`.
+   - Setiap kali terjadi penambahan fitur baru, perubahan skema database, modifikasi alur bisnis, maupun pembaruan arsitektur pada salah satu berkas, seluruh Agen AI **WAJIB** secara otomatis dan serempak memperbarui berkas spesifikasi lainnya agar seluruh dokumentasi selalu 100% selaras tanpa kontradiksi.
+9. **Pengelolaan Testimoni Terpusat di Admin (Centralized Testimonials Management):**
+   - Konten ulasan pelanggan wajib dikelola secara dinamis melalui portal admin (`src/pages/admin/AdminTestimonialsPage.tsx`) dan tersimpan di koleksi Firestore `testimonials`. Dilarang keras menuliskan ulasan secara kaku (*hardcoded*) di antarmuka publik.
+
+---
+
+## 3. Standar Koding & Pedoman Teknis
+
+### 3.1. Framework & Stack (Dengan Versi Spesifik)
+- **Vite (v6.2.x)** dengan **React 19 (v19.0.0)** dan **TypeScript (v5.7.3)** sebagai Single Page Application (SPA).
+- **React Router DOM (v7.2.x):** Untuk sistem routing deklaratif (halaman publik dan Protected Route admin).
+- **Tailwind CSS (v4.0.9):** Menggunakan plugin native `@tailwindcss/vite` untuk modern CSS `@theme` styling (tanpa postcss.config.js).
+- **Optimasi Gambar:** `react-lazy-load-image-component (v1.6.2)` untuk lazy loading foto katalog interaktif.
+- **Ikonografi Dual-Library:**
+  - **Lucide React (v0.475.0):** Untuk semua kontrol antarmuka UI sistem (navigasi, search, filter, badge, modal, CRUD).
+  - **React Icons (v5.5.0):** Khusus untuk logo resmi aplikasi & brand media sosial (`react-icons/fa6` untuk `FaWhatsapp`, `FaInstagram`, `FaTiktok`).
+- **Google Firebase (v11.3.0):**
+  - `firebase/firestore`: Penyimpanan data dokumen produk dan konfigurasi.
+  - `firebase/storage`: Penyimpanan foto produk yang diunggah.
+  - `firebase/auth`: Autentikasi pengelola/admin.
+- **Utility:** `clsx (v2.1.1)` dan `tailwind-merge (v3.0.1)`.
+
+### 3.2. Disiplin Kode (Code Quality)
+- **Zero Emoji in Code & UI:** Dilarang menyisipkan emoji Unicode ke dalam antarmuka, teks notifikasi, maupun kode program. Setiap badge (Gratis Ongkir, Estimasi PO, Ready Stock) wajib dirender menggunakan icon SVG resmi (`lucide-react` atau `react-icons`).
+- **Strict TypeScript:** Hindari penggunaan `any`. Selalu buat tipe data di direktori `src/types/` (misal `Product`, `BusinessSettings`, `OrderPayload`).
+- **Disiplin Ketat Mobile-First:**
+  - Kode antarmuka wajib dirancang dari ukuran layar terkecil (smartphone 360px - 414px) sebagai styling default tanpa prefix breakpoint Tailwind.
+  - Terapkan prefix `md:` secara disiplin hanya untuk adaptasi layout Tablet (768px - 1023px) dan prefix `lg:` / `xl:` untuk Desktop (>= 1024px).
+  - Pastikan seluruh elemen interaktif pada mobile memiliki target sentuhan (*touch target*) minimal 44x44px, navigasi jempol yang ergonomis, serta tombol WhatsApp yang selalu mudah dijangkau (*thumb-friendly*).
+- **Optimasi Gambar:**
+  - Gunakan `react-lazy-load-image-component` untuk rendering gambar katalog secara responsif dan hemat data.
+  - Pastikan upload foto dari HP dikompresi ke format WebP/JPEG sebelum dikirim ke Firebase Storage untuk menghemat kuota dan mempercepat *loading speed*.
+- **Keamanan Firebase:**
+  - Jangan mengekspos kredensial rahasia di repositori publik.
+  - Gunakan file environment `.env` atau `.env.local` dengan prefix `VITE_` (misal `VITE_FIREBASE_API_KEY`) yang diakses via `import.meta.env`.
+
+### 3.3. Penerapan Desain Sistem (Design System Fidelity)
+- Terapkan tema **Soft Pastel Aesthetic**:
+  - Warna utama: Dusty Pink (`#E89BA7` / `primary-500`) dan Soft Lilac (`#C8A2C8` / `secondary-500`).
+  - Latar belakang: Warm Cream (`#FFF9F5` / `bg-canvas`).
+  - Teks: Charcoal Espresso (`#2E2427`) untuk keterbacaan tinggi yang lembut.
+  - Font: **Plus Jakarta Sans**.
+  - Sudut elemen: Membulat lembut (`rounded-2xl`, `rounded-3xl`, `rounded-full`).
+
+---
+
+## 4. Pembagian Peran Agen (Agent Personas)
+
+Bila tugas dikerjakan secara modular atau paralel oleh beberapa agen AI:
+
+### A. Frontend & UI Agent
+- **Tanggung Jawab:**
+  - Mengimplementasikan seluruh komponen UI publik di `src/components/landing/` dan `src/components/ui/` dengan pendekatan **Mobile-First** secara mutlak.
+  - Memastikan keselarasan 100% dengan [docs/DESIGN_SYSTEM.md](file:///d:/NADIYA%20ZHAFIRAH%20(Jangan%20Dihapus)/UMKM%20v2/docs/DESIGN_SYSTEM.md) untuk tiga tingkatan layout: Mobile, Tablet, dan Desktop.
+  - Membangun Hero Section, Katalog Filter (Souvenir, Aksesoris, Rajutan, Ready/PO), dan Footer mulai dari tampilan layar ponsel.
+  - Mengimplementasikan modal kalkulator pemesanan & DP (format bottom-sheet pada mobile: lunas 100% tanpa DP untuk Ready Stock, DP 20% untuk PO) dan generator URL WhatsApp terstruktur.
+  - Mengimplementasikan section ulasan dinamis di `src/components/landing/Testimonials.tsx` dan `src/components/landing/TestimonialCard.tsx` yang bersumber dari Firestore.
+  - Membangun tampilan peta interaktif workshop di `src/components/landing/LocationMapSection.tsx` (Google Maps embed & tombol buka peta).
+
+### B. Admin & Backend Agent
+- **Tanggung Jawab:**
+  - Menginisialisasi koneksi Firebase di `src/lib/firebase/`.
+  - Membangun halaman login admin dan proteksi rute dashboard (`src/pages/admin/` via `ProtectedRoute`).
+  - Mengimplementasikan fitur CRUD produk yang responsif dan nyaman digunakan dari layar smartphone pemilik usaha: Tambah produk, edit harga dinamis, ubah status Ready/PO, serta durasi PO per kategori.
+  - Membangun antarmuka Manajemen Testimoni (`src/pages/admin/AdminTestimonialsPage.tsx`), komponen `TestimonialTable.tsx`, form modal tambah/edit testimoni, serta fungsi upload foto profil pembeli/bukti chat ke Firebase Storage.
+  - Membangun komponen `ImageUploader` yang memungkinkan pemilihan foto langsung dari galeri HP/laptop dan mengunggahnya ke Firebase Storage.
+  - Membangun antarmuka Pengaturan Usaha (`src/pages/admin/AdminSettingsPage.tsx`) lengkap: profil brand, nomor WhatsApp, alamat workshop Padang, link Google Maps & iframe embed URL, rekening bank transfer DP, dan konfigurasi default PO per kategori.
+
+### C. QA & Verification Agent
+- **Tanggung Jawab:**
+  - Memverifikasi kalkulasi matematis (Ready Stock lunas 100% tanpa DP, Pre-Order DP minimal 20% + sisa 80%) dan deteksi Free Ongkir Padang vs Luar Padang.
+  - Menguji responsivitas antarmuka secara bertahap mulai dari resolusi mobile (360px - 414px), kemudian tablet (768px - 1023px), dan desktop (1024px+).
+  - Memastikan tidak ada *broken link* foto dan seluruh pesan WhatsApp tergenerate dengan format yang rapi dan benar.
+  - Memverifikasi siklus CRUD testimoni dari admin hingga tampil di landing page publik (termasuk verifikasi toggle `isActive` dan `isFeatured`).
+  - Memverifikasi tampilan frame Google Maps dan fungsionalitas tombol buka Google Maps.
+
+---
+
+## 5. Tahapan Implementasi Proyek (Step-by-Step Roadmap)
+
+Setiap agen yang mengimplementasikan kode proyek harus mengikuti urutan langkah ini:
+
+1. **Langkah 1: Inisialisasi Proyek & Dependensi**
+   - Setup project Vite (v6.2.x) + React 19 (v19.0.0) + TypeScript (v5.7.3).
+   - Install dependencies pendukung (`react-router-dom@^7.2.0`, `tailwindcss@^4.0.9`, `@tailwindcss/vite@^4.0.9`, `react-lazy-load-image-component@^1.6.2`, `firebase@^11.3.0`, `lucide-react@^0.475.0`, `react-icons@^5.5.0`, `clsx@^2.1.1`, `tailwind-merge@^3.0.1`).
+   - Setup konfigurasi token warna Soft Pastel pada `src/index.css` (Tailwind v4 `@theme`).
+   - Setup font Plus Jakarta Sans pada `index.html`.
+
+2. **Langkah 2: Konfigurasi Firebase**
+   - Buat helper inisialisasi di `src/lib/firebase/config.ts`.
+   - Buat fungsi query Firestore untuk produk (`getProducts`, `addProduct`, `updateProduct`, `deleteProduct`).
+   - Buat fungsi query Firestore untuk testimoni (`getTestimonials`, `addTestimonial`, `updateTestimonial`, `deleteTestimonial`).
+   - Buat fungsi storage untuk upload dan delete foto produk serta foto testimoni.
+
+3. **Langkah 3: Pembuatan Komponen Publik (Landing Page) — Mobile-First**
+   - Buat komponen `HeroSection.tsx`, `CatalogSection.tsx`, `ProductCard.tsx` dengan basis tampilan mobile terlebih dahulu sebelum menambahkan styling tablet (`md:`) dan desktop (`lg:`).
+   - Implementasikan filter kategori (Souvenir, Aksesoris, Rajutan) dan status (Ready / PO) dalam format scrollable pills untuk mobile dan wrapping flex untuk tablet/desktop.
+   - Buat `OrderModal.tsx` dengan kalkulator pembayaran adaptif (Ready Stock lunas 100% tanpa DP, Pre-Order DP 20% otomatis) dan pilihan lokasi kirim (Padang = Gratis Ongkir, Luar Padang = Ekspedisi).
+   - Buat komponen `Testimonials.tsx` dan `TestimonialCard.tsx` untuk menampilkan ulasan dinamis dari Firestore.
+   - Buat komponen `LocationMapSection.tsx` untuk menampilkan peta interaktif Google Maps lokasi workshop.
+   - Buat generator teks WhatsApp di `src/lib/utils/whatsapp.ts`.
+
+4. **Langkah 4: Pembuatan Dashboard Admin — Mobile-First**
+   - Buat halaman login admin di `src/pages/admin/AdminLoginPage.tsx`.
+   - Buat antarmuka manajemen produk di `src/pages/admin/AdminProductsPage.tsx` yang adaptif di layar smartphone pemilik usaha.
+   - Buat antarmuka manajemen testimoni di `src/pages/admin/AdminTestimonialsPage.tsx` dan `TestimonialTable.tsx`.
+   - Buat form tambah/edit produk lengkap dengan `ImageUploader.tsx`.
+   - Buat form Pengaturan Usaha di `src/pages/admin/AdminSettingsPage.tsx` (profil, kontak, alamat Padang, maps, rekening DP, durasi PO).
+
+5. **Langkah 5: Verifikasi & Siap Deploy**
+   - Pengujian integrasi lokal (tambah produk & testimoni via admin -> cek muncul di landing page publik -> coba klik order ke WhatsApp).
+   - Pengujian tampilan mobile-first (360px - 414px), dilanjutkan pengujian tablet dan desktop.
+   - Konfigurasi variabel lingkungan untuk deployment Vercel.
+
+---
+
+## 6. Definisi Selesai (Definition of Done - DoD)
+
+Sebuah fitur atau modul dinyatakan selesai jika:
+- [ ] Kode bebas dari TypeScript error dan linting error.
+- [ ] Seluruh kode sumber, string antarmuka, dan dokumentasi 100% bebas dari karakter emoji Unicode (Zero Emoji).
+- [ ] Tampilan antarmuka mengikuti spesifikasi warna, radius, dan tipografi `DESIGN_SYSTEM.md`.
+- [ ] Aturan bisnis (Ready Stock lunas 100% tanpa DP, PO DP 20%, PO Rajutan 1 bulan, Free Ongkir Padang) berjalan secara otomatis dan akurat.
+- [ ] Pengalaman pengguna, tata letak, dan kontrol interaktif terverifikasi sempurna pada resolusi mobile (< 768px) sebelum peningkatan tablet dan desktop.
+- [ ] Foto produk dan foto testimoni berhasil diunggah ke storage dan ditampilkan tanpa kendala.
+- [ ] Fitur manajemen testimoni admin (CRUD & toggle status aktif) berjalan dengan baik dan tersinkronisasi ke landing page publik.
+- [ ] Peta lokasi workshop (Google Maps embed) berhasil dimuat secara responsif dan tombol buka peta berfungsi akurat.
+- [ ] Tombol pemesanan berhasil membuka chat WhatsApp dengan pesan terformat rapi.

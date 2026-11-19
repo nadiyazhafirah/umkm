@@ -1,0 +1,220 @@
+# Product Requirements Document (PRD)
+## Proyek: Shafina Craft — Landing Page Katalog & Sistem Pemesanan
+
+---
+
+## 1. Ringkasan Eksekutif & Identitas Produk
+
+- **Nama Brand:** Shafina Craft
+- **Sektor Usaha:** UMKM Kriya (Souvenir, Aksesoris, dan Rajutan Handmade)
+- **Basis Lokasi:** Kota Padang, Sumatera Barat
+- **Target Pengguna:** Semua kalangan (individu pencari hadiah/aksesoris harian, komunitas, hingga pemesan souvenir acara)
+- **Tujuan Produk:** Menyediakan landing page katalog modern dan interaktif untuk memperkenalkan karya Shafina Craft, memfasilitasi pemesanan produk ready stock (pembayaran langsung lunas 100% tanpa DP) maupun custom pre-order / PO (dengan kalkulasi DP minimal 20%) dan ongkos kirim yang transparan, serta dilengkapi dashboard admin berbasis web untuk memudahkan pembaruan katalog dan foto produk langsung dari perangkat mobile/desktop.
+
+---
+
+## 2. Latar Belakang & Masalah (Problem Statement)
+
+1. **Katalog Belum Terstruktur:** Produk kriya dan rajutan sering kali hanya dipajang di media sosial atau galeri chat, menyulitkan calon pelanggan membedakan mana produk yang siap kirim (*ready stock*) dan mana yang harus dipesan secara kustom (*pre-order*).
+2. **Komunikasi Syarat PO yang Repetitif:** Pengerjaan kriya custom membutuhkan durasi yang bervariasi sesuai kategori produk (rajutan handmade membutuhkan estimasi standar 1 bulan, sedangkan souvenir dan aksesoris membutuhkan waktu 1-2 minggu) serta komitmen biaya minimal DP 20%. Menjelaskan hal ini berulang kali di chat manual memakan waktu admin.
+3. **Ketentuan Ongkos Kirim Spesifik Wilayah:** Pengiriman di wilayah sekitaran Kota Padang digratiskan (*Free Ongkir*), sedangkan pengiriman ke luar kota ditanggung oleh pembeli melalui jasa ekspedisi. Ketentuan ini perlu diinformasikan sejak awal di halaman pemesanan.
+4. **Fluktuasi Harga, Durasi PO, dan Pengaturan Usaha:** Harga produk kriya dan rajutan bisa berubah sewaktu-waktu tergantung bahan baku. Selain itu, antrean produksi bisa mempengaruhi durasi PO, dan informasi operasional (alamat, nomor WhatsApp, nomor rekening bank untuk DP) harus dapat dikelola langsung oleh pemilik UMKM secara fleksibel tanpa bantuan teknis pihak ketiga.
+
+---
+
+## 3. Solusi Produk & Nilai Tambah
+
+- **Katalog Visual Interaktif:** Menampilkan galeri produk dengan foto berkualitas tinggi, badge status yang jelas (*Ready Stock*, *PO Rajutan ~1 Bulan*, *PO Aksesoris & Souvenir ~1-2 Minggu*), dan kategori (Souvenir, Aksesoris, Rajutan).
+- **Formulir Pemesanan Hybrid (Web to WhatsApp):** Calon pembeli memilih produk atau memasukkan spesifikasi custom, memilih lokasi pengiriman (Kota Padang vs Luar Padang), lalu sistem secara otomatis menghitung biaya pemesanan (pembayaran langsung lunas 100% tanpa DP untuk produk Ready Stock, atau kalkulasi otomatis DP minimal 20% dan sisa pelunasan 80% untuk produk Pre-Order sesuai durasi kategori). Rangkuman pesanan otomatis diformat dan diteruskan ke WhatsApp Admin untuk konfirmasi akhir dan transfer.
+- **Dashboard Admin Web Komprehensif:** Memungkinkan pemilik UMKM mengunggah foto produk langsung dari galeri HP/laptop, mengubah harga dinamis, mengatur durasi PO per kategori, serta mengelola seluruh informasi profil bisnis (alamat workshop Padang, kontak WA, rekening transfer bank, dan tautan media sosial).
+
+---
+
+## 4. Profil Pengguna (User Persona)
+
+### A. Calon Pelanggan (Customer)
+- **Karakteristik:** Semua kalangan (remaja, dewasa muda, ibu rumah tangga, panitia acara).
+- **Kebutuhan:** Melihat variasi produk rajutan & aksesoris, mengetahui apakah barang ready atau harus PO, memperkirakan budget & DP, serta memesan dengan cepat via WhatsApp tanpa harus mengunduh aplikasi tambahan.
+
+### B. Pemilik Usaha / Admin (Shafina Craft)
+- **Karakteristik:** Pelaku UMKM lokal di Padang yang mengelola produksi kriya dan pesanan pelanggan.
+- **Kebutuhan:** Dapat mengunggah foto hasil rajutan terbaru langsung dari HP, memperbarui harga yang fleksibel, memantau permintaan custom yang masuk dengan format pesan rapi di WhatsApp.
+
+---
+
+## 5. Fitur & Spesifikasi Fungsional
+
+### 5.1. Landing Page Publik
+
+#### A. Hero Section & Branding
+- Banner visual menampilkan keunggulan kerajinan handmade Shafina Craft.
+- Value proposition: *"Kriya & Rajutan Handmade Berkualitas Asal Padang — Ready Stock & Custom Order"*.
+- Call to Action (CTA) ganda: *"Jelajahi Katalog"* dan *"Konsultasi Custom Order"*.
+
+#### B. Filter & Penjelajahan Katalog
+- **Filter Berdasarkan Kategori:**
+  - Semua Produk
+  - Souvenir
+  - Aksesoris
+  - Rajutan
+- **Filter Berdasarkan Ketersediaan:**
+  - Ready Stock (Siap Kirim)
+  - Pre-Order / Custom (Menyesuaikan durasi PO tiap kategori)
+- **Card Produk:**
+  - Foto produk utama (dengan lazy-loading & optimasi gambar)
+  - Nama produk
+  - Label kategori & badge tipe:
+    - *Ready Stock*
+    - *PO Rajutan ~1 Bulan* (atau sesuai durasi yang diatur admin)
+    - *PO Aksesoris & Souvenir ~1-2 Minggu* (atau sesuai durasi yang diatur admin)
+  - Label harga (harga tetap untuk ready stock, atau "Mulai dari Rp..." untuk custom)
+  - Tombol aksi: *"Pesan / Custom"*
+
+#### C. Formulir Pemesanan Interaktif & Kalkulator DP
+- **Pilihan Jenis Pesanan:** Produk Ready Stock atau Custom Baru.
+- **Deteksi Estimasi Waktu PO Otomatis:**
+  - Produk Rajutan: Menampilkan estimasi pengerjaan ~1 bulan (30 hari).
+  - Produk Aksesoris & Souvenir: Menampilkan estimasi pengerjaan ~1-2 minggu (7-14 hari).
+  - Nilai estimasi ditarik secara dinamis dari pengaturan admin.
+- **Input Spesifikasi Custom (Bila memilih custom):**
+  - Catatan permintaan (warna benang/material, ukuran, inisial/motif custom).
+- **Pemilihan Wilayah Pengiriman:**
+  - *Sekitaran Kota Padang:* Menampilkan badge **"Gratis Ongkir"**.
+  - *Luar Kota Padang:* Menampilkan keterangan **"Ongkir Ditanggung Pembeli (Via Ekspedisi Tiki)"**.
+- **Kalkulator Pembayaran & DP:**
+  - **Produk Ready Stock:** **Tidak ada DP** (pembayaran langsung lunas 100% sebelum pengiriman). Menampilkan rincian Total Pembayaran Lunas dan instruksi transfer pembayaran ke rekening toko.
+  - **Produk Pre-Order (PO):** Menghitung otomatis batas minimal Down Payment (DP) sebesar **20%** dari estimasi total belanja dan menampilkan sisa pelunasan (80%) yang dibayarkan setelah barang selesai dibuat sebelum dikirim.
+  - Menampilkan informasi rekening resmi toko untuk pembayaran transfer (pembayaran lunas atau DP 20%).
+- **Generator Pesanan WhatsApp:**
+  - Mengonversi data formulir ke dalam template teks WhatsApp terstruktur bercabang (rincian Lunas 100% untuk Ready Stock atau rincian DP 20% & Sisa 80% untuk Pre-Order).
+  - Membuka tautan direct chat ke nomor resmi WhatsApp Shafina Craft.
+
+#### D. Bagian Edukasi Ketentuan & Kebijakan Pemesanan
+- Penjelasan alur Pre-Order transparan:
+  - Estimasi pengerjaan rajutan ~1 bulan.
+  - Estimasi pengerjaan souvenir & aksesoris ~1-2 minggu.
+  - Durasi dapat berubah sesuai antrean yang diperbarui admin.
+- Kebijakan pembayaran transparan: Produk Ready Stock dibayar lunas 100% di awal tanpa DP, sedangkan produk Pre-Order wajib DP minimal 20% sebagai komitmen pengerjaan.
+- Ketentuan pengiriman lokal Padang (Free Ongkir) dan luar kota (ekspedisi).
+- Kebijakan perubahan harga bahan baku yang bersifat dinamis.
+
+#### E. Galeri Portofolio & Ulasan Pelanggan (Testimoni Dinamis)
+- Menampilkan foto hasil karya rajutan, aksesoris, dan souvenir yang pernah diproduksi.
+- Ulasan/testimoni dari pelanggan untuk membangun kepercayaan calon pembeli baru, dimuat secara dinamis dari database Firestore yang dikurasi dan dikelola langsung oleh admin.
+
+#### F. Lokasi Workshop & Peta Interaktif (Google Maps Embed)
+- Menampilkan frame peta interaktif Google Maps responsif yang menunjukkan lokasi fisik workshop Shafina Craft di Kota Padang.
+- Menampilkan alamat lengkap fisik, patokan lokasi, dan jam operasional workshop.
+- Tombol aksi *"Buka di Google Maps"* yang langsung menghubungkan pengunjung ke aplikasi Google Maps di perangkat mereka untuk penunjuk rute.
+
+#### G. Footer & Informasi Kontak
+- Alamat lengkap workshop / domisili usaha di Padang, Sumatera Barat.
+- Tautan Google Maps untuk memudahkan pelanggan lokal menemukan workshop.
+- Tautan media sosial (Instagram, TikTok) dan kontak WhatsApp.
+- Hak cipta & identitas Shafina Craft.
+
+---
+
+### 5.2. Dashboard Admin Web
+
+#### A. Autentikasi Pengelola
+- Halaman login admin yang dilindungi password/kredensial aman.
+- Sesi login terenkripsi untuk mencegah akses tanpa izin.
+
+#### B. Manajemen Produk (CRUD)
+- **Tambah Produk Baru:**
+  - Form nama produk, kategori (Souvenir, Aksesoris, Rajutan).
+  - Tipe ketersediaan: *Ready Stock* vs *Custom / Pre-Order*.
+  - Pengaturan durasi PO: Secara default mengikuti estimasi kategori (Rajut: 30 hari, Aksesoris/Souvenir: 14 hari), dengan opsi kustom jika produk membutuhkan waktu khusus.
+  - Input harga dinamis (harga tetap atau opsi "Mulai dari").
+  - Upload file foto langsung dari galeri HP atau laptop (otomatis disimpan ke cloud storage).
+  - Deskripsi singkat produk.
+- **Edit Produk:** Memperbarui harga, mengganti foto, menyesuaikan durasi PO, atau mengubah status ketersediaan sewaktu-waktu.
+- **Hapus / Arsipkan Produk:** Menghilangkan produk yang sudah tidak diproduksi lagi dari katalog publik.
+
+#### C. Pengaturan Usaha Lengkap (Comprehensive Business Settings)
+Halaman khusus pengelola untuk mengontrol seluruh data operasional bisnis tanpa menyentuh kode:
+- **Profil & Identitas Brand:**
+  - Nama Brand (default: "Shafina Craft").
+  - Slogan / Tagline usaha.
+  - Deskripsi singkat usaha / bio toko.
+  - Upload / ubah Logo Usaha.
+- **Kontak & Pesanan:**
+  - Nomor WhatsApp Utama (penerima pesanan pelanggan).
+  - Nomor WhatsApp Cadangan (opsional).
+  - Kustomisasi template teks WhatsApp generator.
+- **Alamat & Lokasi Workshop:**
+  - Alamat Lengkap Workshop/Toko di Kota Padang (nama jalan, nomor, kelurahan, kecamatan, kode pos).
+  - Tautan URL Google Maps / Lokasi GPS untuk pelanggan lokal.
+  - Tautan URL Iframe Embed Google Maps untuk tampilan peta interaktif di landing page.
+  - Informasi jam operasional dan patokan workshop.
+- **Ketentuan Pengiriman & Ekspedisi:**
+  - Definisi cakupan wilayah Gratis Ongkir (default: "Sekitaran Kota Padang").
+  - Daftar opsi kurir/ekspedisi untuk pengiriman luar Padang (JNE, J&T, SiCepat, dll.).
+  - Catatan kebijakan pengiriman.
+- **Aturan Transaksi, PO, & Pembayaran:**
+  - Persentase minimal Down Payment / DP (default: 20%).
+  - Estimasi Default Durasi PO per Kategori:
+    - Kategori Rajutan (default: 30 hari / 1 bulan).
+    - Kategori Aksesoris (default: 14 hari / 1-2 minggu).
+    - Kategori Souvenir (default: 14 hari / 1-2 minggu).
+  - Daftar Rekening Bank & E-Wallet Resmi (Nama Bank/Platform, Nomor Rekening, Nama Pemilik) untuk pembayaran DP.
+- **Media Sosial:**
+  - Tautan profil Instagram resmi.
+  - Tautan profil TikTok resmi.
+  - Tautan marketplace tambahan (opsional).
+
+#### D. Manajemen Testimoni Pelanggan (Testimonials Management / CRUD)
+Halaman khusus bagi pemilik usaha untuk mengelola ulasan kepuasan pelanggan yang tampil di landing page publik:
+- **Daftar Testimoni:** Melihat seluruh testimoni masuk dengan ringkasan nama pembeli, rating bintang, cuplikan ulasan, tanggal, dan status aktif.
+- **Tambah Testimoni Baru:**
+  - Form nama pelanggan dan kota asal (misal: "Padang", "Bukittinggi", "Jakarta").
+  - Skor rating ulasan (skala bintang 1 sampai 5).
+  - Teks ulasan / feedback kepuasan produk kriya/rajutan.
+  - Keterangan produk yang dibeli (opsional).
+  - Upload foto profil pembeli atau screenshot bukti kepuasan dari chat WhatsApp / media sosial ke Firebase Storage.
+- **Edit & Moderasi:** Mengoreksi teks atau memperbarui status testimoni sewaktu-waktu.
+- **Kontrol Publikasi:**
+  - Switch `isActive`: Menentukan apakah ulasan tampil di landing page publik.
+  - Switch `isFeatured`: Menjadikan ulasan tampil di deretan terdepan / carousel utama.
+- **Hapus Testimoni:** Menghapus testimoni yang tidak diinginkan beserta file fotonya dari storage secara otomatis.
+
+---
+
+## 6. Aturan Bisnis (Business Logic)
+
+| No | Parameter | Aturan Bisnis |
+|:---|:---|:---|
+| 1 | **Kategori Produk** | Souvenir, Aksesoris, Rajutan. |
+| 2 | **Estimasi Waktu PO Berbasis Kategori** | - **Rajutan:** Standar pengerjaan default adalah **1 bulan** (30 hari).<br>- **Aksesoris & Souvenir:** Standar pengerjaan default adalah **1-2 minggu** (7-14 hari).<br>- *Catatan:* Nilai estimasi dapat diubah secara global melalui Pengaturan Usaha di Admin Dashboard atau ditentukan secara khusus per produk. |
+| 3 | **Skema Pembayaran & DP** | **Ready Stock:** **TIDAK ADA DP** (Pembayaran langsung lunas 100% di awal sebelum dikirim).<br>**Pre-Order (PO):** Wajib Down Payment (DP) minimal **20%** dari total estimasi harga, dengan sisa pelunasan (80%) dilakukan setelah produk selesai dibuat sebelum pengiriman. |
+| 4 | **Ketentuan Ongkos Kirim** | **Gratis Ongkir** untuk wilayah sekitaran Kota Padang. Di luar Kota Padang, tarif ekspedisi ditanggung oleh pemesan (JNE/J&T/SiCepat). |
+| 5 | **Sifat Harga** | Fleksibel / Dinamis (*Price subject to change* berdasarkan spesifikasi custom dan harga bahan baku). |
+| 6 | **Kelengkapan Profil Usaha** | Seluruh data operasional (Nama brand, tagline, deskripsi, alamat lengkap Padang, link Google Maps, kontak WA, rekening transfer bank, dan link medsos) dikelola penuh oleh admin melalui dashboard. |
+| 7 | **Finalisasi Transaksi** | Dilakukan via WhatsApp Admin untuk konfirmasi detail desain, validasi bukti transfer pembayaran/DP, dan update progres pengerjaan kriya. |
+| 8 | **Manajemen Testimoni Terpusat** | Konten ulasan pelanggan dikelola secara dinamis melalui dashboard admin (bukan hardcoded), dengan kontrol kurasi, rating bintang, asal kota, dan upload bukti ulasan. |
+
+---
+
+## 7. Metrik Keberhasilan (Success Metrics)
+
+- **Conversion Rate:** Tingginya persentase pengunjung landing page yang mengklik tombol pemesanan/konsultasi ke WhatsApp.
+- **Akurasi Leads:** 90%+ pesan WhatsApp yang masuk sudah berisi spesifikasi lengkap, kategori produk, lokasi pengiriman, status pembayaran (Lunas 100% untuk Ready Stock atau rincian DP 20% untuk PO), dan estimasi durasi PO kategori yang relevan.
+- **Kemudahan Pengelolaan:** Pemilik Shafina Craft dapat memperbarui katalog, foto produk, durasi PO, dan data alamat/rekening toko dalam waktu kurang dari 3 menit melalui smartphone.
+- **Zero Broken Image:** Foto produk dimuat dengan cepat dan andal menggunakan penyimpanan cloud modern.
+
+---
+
+## 8. Roadmap Pengembangan
+
+- **Fase 1 (MVP Saat Ini):**
+  - Landing page responsif katalog produk (Souvenir, Aksesoris, Rajutan).
+  - Filter kategori & badge dinamis (Ready Stock, PO Rajutan ~1 Bulan, PO Aksesoris/Souvenir ~1-2 Minggu).
+  - Form pemesanan interaktif + kalkulator pembayaran adaptif (Ready Stock lunas 100% / PO DP 20%) + generator chat WhatsApp terstruktur.
+  - Tampilan Peta Interaktif (Google Maps Embed) lokasi workshop Padang pada Landing Page.
+  - Dashboard Admin Web (Login, Upload foto langsung dari galeri HP, CRUD produk, serta Pengaturan Usaha Lengkap).
+  - Modul Manajemen Testimoni Pelanggan di Dashboard Admin dan integrasi tampilan dinamis pada Landing Page.
+- **Fase 2 (Pengembangan Masa Depan):**
+  - Halaman Cek Status PO (pelanggan memasukkan nomor nota/HP untuk melihat status: *Antrean -> Sedang Dibuat -> Selesai -> Dikirim*).
+  - Integrasi katalog Instagram Feed otomatis.
+  - Pilihan Payment Gateway instan (QRIS).
