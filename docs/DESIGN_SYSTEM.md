@@ -265,6 +265,11 @@ Merujuk pada cetak biru visual di [docs/WIREFRAMES.md](file:///d:/NADIYA%20ZHAFI
    - Komponen placeholder saat data ditarik dari Supabase: `bg-gradient-to-r from-[#FCEBEF]/60 via-white to-[#FCEBEF]/60 animate-pulse rounded-3xl p-4 border border-[#F0E2E7]`.
 4. **Warm Empty State Component:**
    - Ditampilkan saat filter katalog tidak menghasilkan data: Box pastel membulat dengan ikon `<PackageOpen className="w-12 h-12 text-[#E89BA7] mx-auto mb-2" />`, pesan empati, dan tombol CTA *"Pesan Custom via WhatsApp"*.
+5. **Mobile Slide-Over Navigation Drawer (*Burger Menu*):**
+   - Komponen navigasi cepat pada layar ponsel (< 768px) yang dipicu oleh tombol burger `<Menu className="w-6 h-6 text-[#2E2427]" />`.
+   - Wadah Drawer: Meluncur dari sisi kanan layar (`fixed inset-y-0 right-0 w-[80%] max-w-xs z-50 bg-[#FFF9F5]/98 backdrop-blur-md shadow-2xl p-6 border-l border-[#F0E2E7] flex flex-col justify-between`).
+   - Tombol Tutup: Ikon `<X className="w-6 h-6 text-[#75676B] hover:text-[#2E2427]" />` di sudut kanan atas header drawer.
+   - Konten Menu: Tautan vertikal dengan ikon Lucide (`<Home />`, `<Sparkles />`, `<Percent />`, `<Star />`, `<MapPin />`) yang memiliki efek *smooth-scroll* ke ID seksi terkait serta tombol chat WhatsApp berukuran penuh.
 
 ---
 
@@ -296,7 +301,8 @@ Sistem tata letak Shafina Craft dirancang dengan pendekatan *Mobile-First* yang 
   - Badge / Tag Text: `text-[11px]` (11px)
   - Menjamin judul tidak memakan baris berlebihan (*line-wrap*) dan menjaga elemen CTA tetap terlihat di atas lipatan layar (*above the fold*).
 - **Header & Navigasi:**
-  - Header ramping dengan logo Shafina Craft di sisi kiri dan tombol chat WhatsApp di sisi kanan (bebas dari tombol/tautan admin publik demi menjaga kesan retail profesional; akses admin privat secara eksklusif via rute langsung `/admin`).
+  - Header ramping (`h-14`) dengan logo Shafina Craft di sisi kiri, tombol pintas chat WhatsApp (ikon), serta tombol Burger Menu (`<Menu className="w-6 h-6" />`) di sisi kanan.
+  - Saat tombol burger ditekan, memicu terbukanya *Mobile Slide-Over Navigation Drawer* lembut untuk akses instan ke seluruh seksi halaman (Beranda, Katalog, Ketentuan DP, Testimoni, Lokasi Workshop). Bebas dari tombol/tautan admin publik demi menjaga kesan retail profesional; akses admin privat secara eksklusif via rute langsung `/admin`.
   - Filter kategori ditampilkan dalam bentuk *horizontal scrollable pill buttons* yang dapat digeser menggunakan jempol tangan.
 - **Hero Section:**
   - Susunan vertikal 1 kolom terpusat.
@@ -326,7 +332,7 @@ Sistem tata letak Shafina Craft dirancang dengan pendekatan *Mobile-First* yang 
   - Badge / Tag Text: `md:text-xs` (12px)
   - Memberikan proporsi visual seimbang untuk orientasi portrait maupun landscape.
 - **Header & Navigasi:**
-  - Navigasi semi-horizontal atau drawer samping (*slide-over sheet*).
+  - Header navigasi horizontal lengkap yang proporsional (`h-16`, Logo di kiri, deretan tautan teks Beranda, Katalog, Ketentuan, Testimoni, Lokasi di tengah, dan tombol Chat WA di sisi kanan).
   - Filter kategori disajikan dalam bentuk deret tombol pil dengan pembungkusan otomatis (*wrapping flex pills*, `flex-wrap gap-2.5`).
 - **Hero Section:**
   - Layout adaptif seimbang:

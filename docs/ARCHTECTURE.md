@@ -393,6 +393,8 @@ UMKM/
 │   ├── components/
 │   │   ├── ui/                       # Komponen dasar (Button, Input, Badge, Dialog)
 │   │   ├── landing/                  # Komponen Landing Page Publik (Header bersih tanpa badge dekoratif redundan)
+│   │   │   ├── Navbar.jsx            # Header Sticky (Desktop/Tablet & Burger Menu Mobile)
+│   │   │   ├── MobileDrawer.jsx      # Slide-over navigation drawer untuk navigasi cepat mobile
 │   │   │   ├── HeroSection.jsx
 │   │   │   ├── CatalogSection.jsx    # Katalog & filter produk (Header bersih tanpa badge dekoratif)
 │   │   │   ├── ProductCard.jsx

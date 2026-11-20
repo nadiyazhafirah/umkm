@@ -190,6 +190,7 @@ Bila tugas dikerjakan secara modular atau paralel oleh beberapa agen AI:
   - Membangun tampilan peta interaktif workshop di `src/components/landing/LocationMapSection.jsx` (Google Maps embed & tombol buka peta).
   - Menegakkan prinsip antarmuka bersih tanpa badge dekoratif redundan di atas judul seksi (meniadakan badge seperti *"Koleksi Pilihan"*, *"Informasi Penting"*, *"Kepuasan Pelanggan"*, *"Lokasi Fisik"*).
   - Menjaga navbar publik dan landing page 100% bebas dari tombol/tautan Admin (akses dasbor pengelola toko dilakukan privat via rute langsung `/admin`).
+  - Mengimplementasikan `Navbar.jsx` dan `MobileDrawer.jsx` dengan kontrol tombol burger menu (`<Menu />` dan `<X />`) untuk navigasi cepat mobile (< 768px) serta layout adaptif penuh pada Tablet (768px - 1023px) dan Desktop (>= 1024px) sesuai [docs/WIREFRAMES.md](file:///d:/NADIYA%20ZHAFIRAH%20(Jangan%20Dihapus)/UMKM%20v2/docs/WIREFRAMES.md).
 
 ### B. Admin & Backend Agent
 - **Tanggung Jawab:**
