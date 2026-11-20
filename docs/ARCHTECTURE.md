@@ -397,8 +397,8 @@ UMKM/
 │   │   │   ├── ProductCard.jsx
 │   │   │   ├── OrderModal.jsx        # Form Order Hybrid & Kalkulator Pembayaran/DP
 │   │   │   ├── ShippingPolicy.jsx    # Info Free Ongkir Padang & DP (Header bersih tanpa badge dekoratif)
-│   │   │   ├── Testimonials.jsx      # Section ulasan dinamis dari Supabase (Header bersih tanpa badge dekoratif)
-│   │   │   ├── TestimonialCard.jsx   # Komponen kartu testimoni individual
+│   │   │   ├── Testimonials.jsx      # Carousel slider ulasan (Auto-play 4s, swipe, pause on hover)
+│   │   │   ├── TestimonialCard.jsx   # Kartu ulasan individual responsive snap
 │   │   │   ├── LocationMapSection.jsx# Peta interaktif Google Maps workshop (Header bersih tanpa badge dekoratif)
 │   │   │   └── Footer.jsx
 │   │   └── admin/                    # Komponen Khusus Dashboard Admin

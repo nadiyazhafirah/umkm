@@ -184,7 +184,7 @@ Bila tugas dikerjakan secara modular atau paralel oleh beberapa agen AI:
   - Menerapkan penyesuaian font responsif secara disiplin (Display 30px -> 40px -> 52px; Body 14px -> 15px -> 16px; Badge 11px -> 12px) agar hierarki visual seimbang dan nyaman dibaca.
   - Membangun Hero Section, Katalog Filter (Souvenir, Aksesoris, Rajutan, Ready/PO), dan Footer mulai dari tampilan layar ponsel.
   - Mengimplementasikan modal kalkulator pemesanan & DP (format bottom-sheet pada mobile: lunas 100% tanpa DP untuk Ready Stock, DP 20% untuk PO) dan generator URL WhatsApp terstruktur.
-  - Mengimplementasikan section ulasan dinamis di `src/components/landing/Testimonials.jsx` dan `src/components/landing/TestimonialCard.jsx` yang bersumber dari Supabase.
+  - Mengimplementasikan section ulasan dinamis dalam format Interactive Slide Carousel di `src/components/landing/Testimonials.jsx` dan `src/components/landing/TestimonialCard.jsx` (Auto-play 4 detik, pause on hover/touch, swipe jempol, dan dots pagination).
   - Membangun tampilan peta interaktif workshop di `src/components/landing/LocationMapSection.jsx` (Google Maps embed & tombol buka peta).
   - Menegakkan prinsip antarmuka bersih tanpa badge dekoratif redundan di atas judul seksi (meniadakan badge seperti *"Koleksi Pilihan"*, *"Informasi Penting"*, *"Kepuasan Pelanggan"*, *"Lokasi Fisik"*).
 

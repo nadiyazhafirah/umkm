@@ -196,8 +196,20 @@ Untuk menciptakan tampilan antarmuka yang bersih, elegan, modern, dan bebas dari
 - Input field dengan latar `bg-white`, border `border-[#F0E2E7]`, dan focus ring `focus:ring-2 focus:ring-[#E89BA7] focus:border-transparent`.
 - Placeholder menggunakan warna `text-[#B3A4A9]`.
 
-### 5.7. Komponen Testimoni Pelanggan (TestimonialCard & Section)
-- **Kartu Testimoni (`TestimonialCard`):**
+### 5.7. Komponen Testimoni Pelanggan (Interactive Testimonial Carousel)
+Seksi ulasan pelanggan menerapkan format **Interactive Slide Carousel (Opsi 1)** untuk menyajikan ulasan berjumlah banyak (> 5 ulasan) secara ringkas, dinamis, dan tidak memakan ruang vertikal:
+- **Mekanisme Gerakan & Auto-Play:**
+  - Gerakan bergeser halus per slide (`transition-transform duration-500 ease-in-out`).
+  - Fitur **Auto-Play aktif bergeser otomatis setiap 4 detik**.
+  - **Pause-on-Hover / Pause-on-Touch:** Timer otomatis berhenti seketika saat kursor mouse berada di atas kartu ulasan atau saat layar disentuh di perangkat ponsel, memberikan kenyamanan membaca penuh tanpa terburu-buru.
+- **Kontrol Navigasi & Indikator:**
+  - Tombol panah navigasi: Tombol bulat berukuran `w-10 h-10 rounded-full bg-white border border-[#F0E2E7] text-[#E89BA7] hover:bg-[#FCEBEF] shadow-sm flex items-center justify-center transition-all` disertai ikon `<ChevronLeft className="w-5 h-5" />` dan `<ChevronRight className="w-5 h-5" />`.
+  - Indikator halaman (*pagination dots*): Deretan titik di bawah ulasan (`w-2.5 h-2.5 rounded-full bg-[#E89BA7]` untuk slide aktif, `w-2 h-2 rounded-full bg-[#F0E2E7]` untuk slide nonaktif).
+- **Responsivitas Skala Tampilan (Mobile-First):**
+  - **Mobile (< 768px):** Menampilkan 1 kartu ulasan utama dengan intipan kartu berikutnya (preview 15-20%) serta mendukung sapuan jempol alami via native CSS `scroll-snap-type: x mandatory`.
+  - **Tablet (768px - 1023px):** Menampilkan 2 kartu ulasan berdampingan.
+  - **Desktop (>= 1024px):** Menampilkan 3 kartu ulasan berdampingan.
+- **Desain Kartu Testimoni (`TestimonialCard`):**
   - Container berlatar putih bersih (`bg-white`), sudut membulat lembut (`rounded-2xl`), border tipis pastel (`border border-[#F0E2E7]`), dan bayangan halus (`shadow-[0_4px_20px_rgba(232,155,167,0.06)]`).
   - Header kartu:
     - Foto avatar pelanggan berukuran `w-11 h-11 rounded-full object-cover` atau inisial nama berlatar `bg-[#FCEBEF] text-[#D47A88] font-semibold`.

@@ -403,6 +403,8 @@ Lakukan konfigurasi backend pada dashboard [Supabase](https://supabase.com/):
    - Seluruh teks antarmuka wajib mengadopsi skala responsif: Display (`text-3xl md:text-4xl lg:text-5xl`), Heading 1 (`text-2xl md:text-3xl lg:text-4xl`), Heading 2 (`text-xl md:text-[22px] lg:text-2xl`), Body (`text-sm md:text-[15px] lg:text-base`), Caption (`text-xs md:text-sm`), dan Badge (`text-[11px] md:text-xs`).
 6. **Peniadaan Badge Dekoratif Judul Seksi (Clean Section Headers):**
    - Dilarang menyematkan badge pil dekoratif di atas judul seksi (seperti *"Koleksi Pilihan"*, *"Informasi Penting"*, *"Kepuasan Pelanggan"*, *"Lokasi Fisik"*). Header seksi wajib bersih hanya terdiri dari Judul (`<h2>`) dan Deskripsi (`<p>`). Badge hanya diizinkan untuk data semantik produk (status ketersediaan, estimasi durasi PO, gratis ongkir Padang).
+7. **Format Carousel Testimoni Pelanggan:**
+   - Seksi ulasan pelanggan menerapkan format Interactive Slide Carousel (Opsi 1): Auto-play bergeser halus setiap 4 detik, otomatis menjeda saat kursor/sentuhan aktif (*pause-on-hover / pause-on-touch*), mendukung sapuan jempol (*touch swipe*) pada layar smartphone, serta tombol navigasi panah dan titik indikator (*dots*).
 
 ---
 
