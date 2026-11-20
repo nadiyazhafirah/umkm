@@ -100,7 +100,7 @@
 
 #### E. Galeri Portofolio & Ulasan Pelanggan (Testimoni Dinamis)
 - Menampilkan foto hasil karya rajutan, aksesoris, dan souvenir yang pernah diproduksi.
-- Ulasan/testimoni dari pelanggan untuk membangun kepercayaan calon pembeli baru, dimuat secara dinamis dari database Firestore yang dikurasi dan dikelola langsung oleh admin.
+- Ulasan/testimoni dari pelanggan untuk membangun kepercayaan calon pembeli baru, dimuat secara dinamis dari database Supabase (PostgreSQL) yang dikurasi dan dikelola langsung oleh admin.
 
 #### F. Lokasi Workshop & Peta Interaktif (Google Maps Embed)
 - Menampilkan frame peta interaktif Google Maps responsif yang menunjukkan lokasi fisik workshop Shafina Craft di Kota Padang.
@@ -172,7 +172,7 @@ Halaman khusus bagi pemilik usaha untuk mengelola ulasan kepuasan pelanggan yang
   - Skor rating ulasan (skala bintang 1 sampai 5).
   - Teks ulasan / feedback kepuasan produk kriya/rajutan.
   - Keterangan produk yang dibeli (opsional).
-  - Upload foto profil pembeli atau screenshot bukti kepuasan dari chat WhatsApp / media sosial ke Firebase Storage.
+  - Upload foto profil pembeli atau screenshot bukti kepuasan dari chat WhatsApp / media sosial ke Supabase Storage.
 - **Edit & Moderasi:** Mengoreksi teks atau memperbarui status testimoni sewaktu-waktu.
 - **Kontrol Publikasi:**
   - Switch `isActive`: Menentukan apakah ulasan tampil di landing page publik.
@@ -206,7 +206,7 @@ Halaman khusus bagi pemilik usaha untuk mengelola ulasan kepuasan pelanggan yang
 - **Zero Broken Image:** Foto produk dimuat dengan cepat dan andal menggunakan penyimpanan cloud modern.
 - **Kenyamanan Membaca & Responsivitas Visual (Visual Readability Score):** Teks pada ponsel pintar (< 768px) tidak mengalami line-wrap berlebihan ataupun teks terpotong pada kartu 2-kolom, memastikan navigasi jempol yang ergonomis dan rasio kontras visual yang seimbang di seluruh perangkat.
 - **Keterbacaan Kode & Maintainability:** Arsitektur kode terstruktur ramah pengembang junior dengan konvensi penamaan Bahasa Inggris standar industri dan dokumentasi komentar Bahasa Indonesia bernomor urut langkah.
-- **Keamanan Informasi Error (Zero Technical Leaks):** Tidak ada kebocoran pesan teknis mentah (stack trace, pesan internal Firebase, error code) ke layar pengguna demi kenyamanan pembeli dan keamanan aplikasi.
+- **Keamanan Informasi Error (Zero Technical Leaks):** Tidak ada kebocoran pesan teknis mentah (stack trace, pesan internal Supabase/database, error code) ke layar pengguna demi kenyamanan pembeli dan keamanan aplikasi.
 
 ---
 

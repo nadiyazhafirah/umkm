@@ -8,7 +8,7 @@
 Sistem Shafina Craft dirancang dengan pendekatan **Fullstack Modern & Decoupled Backend-as-a-Service (BaaS)** yang ringan, berbiaya efisien, dan memiliki skalabilitas tinggi untuk skala UMKM. 
 
 - **Frontend & Application Layer:** Vite + React 19 + TypeScript + Tailwind CSS v4
-- **Backend & Database:** Google Firebase (Firestore Database, Firebase Storage, Firebase Authentication)
+- **Backend & Database:** Supabase (PostgreSQL Relational Database, Supabase Storage, Supabase Authentication)
 - **Deployment & Hosting:**
   - **Fase Awal (MVP):** Vercel (Static SPA Hosting, Edge CDN, SSL otomatis, zero-maintenance)
   - **Fase Pertumbuhan (Roadmap):** Self-hosted VPS (Nginx Static Web Server / Docker Container)
@@ -47,12 +47,12 @@ Sistem Shafina Craft dirancang dengan pendekatan **Fullstack Modern & Decoupled 
                  | Format Pesanan                      | SDK Calls
                  v                                     v
 +--------------------------------+   +------------------------------------+
-|         WHATSAPP ADMIN         |   |         FIREBASE ECOSYSTEM         |
+|         WHATSAPP ADMIN         |   |         SUPABASE ECOSYSTEM         |
 |  Customer diarahkan ke chat WA |   |                                    |
-|  dengan detail produk, spek,   |   |  - Firebase Auth: Login Admin      |
-|  biaya/DP, dan alamat kirim    |   |  - Firestore: Produk, Testimoni... |
-+--------------------------------+   |  - Firebase Storage: Foto & Review |
-                                     +------------------------------------+
+|  dengan detail produk, spek,   |   |  - Supabase Auth: Login Admin      |
+|  biaya/DP, dan alamat kirim    |   |  - PostgreSQL: Produk, Review...   |
+|                                |   |  - Supabase Storage: Foto & Bucket |
++--------------------------------+   +------------------------------------+
 ```
 
 ---
@@ -70,9 +70,9 @@ Sistem Shafina Craft dirancang dengan pendekatan **Fullstack Modern & Decoupled 
 | **Optimasi Gambar** | react-lazy-load-image-component | `^1.6.2` | Lazy loading foto katalog interaktif dengan efek transisi blur-up dan intersection observer. |
 | **Ikonografi UI Sistem** | Lucide React | `^0.475.0` | Khusus ikon antarmuka umum (pencarian, navigasi, filter keranjang, upload, delete, edit, status). |
 | **Ikonografi Brand & App** | React Icons | `^5.5.0` | Khusus ikon logo resmi aplikasi dan media sosial (WhatsApp `FaWhatsapp`, Instagram `FaInstagram`, TikTok `FaTiktok`). |
-| **Database** | Firebase Firestore (NoSQL) | `^11.3.0` | Database berbasis dokumen yang fleksibel untuk data produk kriya dan pengaturan toko dengan query cepat. |
-| **Media Storage** | Firebase Storage | `^11.3.0` | Penyimpanan aman untuk upload foto rajutan/aksesoris langsung dari kamera atau galeri HP tanpa broken link. |
-| **Autentikasi** | Firebase Authentication | `^11.3.0` | Mengamankan halaman dashboard admin dengan login email & password. |
+| **Database** | Supabase (PostgreSQL Relational) | `^2.49.1` | Database relasional SQL modern dengan integritas data tinggi, constraint harga, dan query cepat. |
+| **Media Storage** | Supabase Storage | `^2.49.1` | Penyimpanan aman berbasis bucket (`products`, `testimonials`) untuk upload foto rajutan/aksesoris langsung dari kamera atau galeri HP. |
+| **Autentikasi** | Supabase Authentication | `^2.49.1` | Mengamankan halaman dashboard admin dengan login email & password berbasis token sesi JWT. |
 | **Utility Classes** | clsx & tailwind-merge | `^2.1.1` & `^3.0.1` | Penggabungan class Tailwind dinamis yang aman dan bebas konflik (`cn()` utility helper). |
 | **Deployment Awal** | Vercel (Static SPA) | Production | Hosting web statis global CDN dengan URL rewrite otomatis ke index.html melalui `vercel.json`. |
 | **Deployment Lanjutan** | Linux VPS (Ubuntu/Debian) | Nginx / Docker | Opsi self-hosted mandiri menyajikan folder `dist/` melalui Nginx web server static. |
@@ -97,7 +97,7 @@ Sistem Shafina Craft dirancang dengan pendekatan **Fullstack Modern & Decoupled 
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "react-router-dom": "^7.2.0",
-    "firebase": "^11.3.0",
+    "@supabase/supabase-js": "^2.49.1",
     "lucide-react": "^0.475.0",
     "react-icons": "^5.5.0",
     "clsx": "^2.1.1",
@@ -176,88 +176,165 @@ export function WhatsappOrderButton({ onClick }: { onClick: () => void }) {
 
 ---
 
-## 4. Struktur Database (Firestore Schema)
+## 4. Struktur Database Relasional (Supabase PostgreSQL Schema)
 
-Firestore menggunakan struktur Collection & Document sebagai berikut:
+Supabase menggunakan database relasional **PostgreSQL**. Berikut adalah spesifikasi skrip SQL Data Definition Language (DDL) serta definisi antarmuka TypeScript untuk aplikasi:
 
-### 4.1. Koleksi: `products`
-Menyimpan seluruh katalog kriya, aksesoris, dan rajutan.
+### 4.1. Skrip Migrasi SQL Tabel Database (PostgreSQL DDL)
+
+```sql
+-- 1. Tabel Produk Kriya & Rajutan
+CREATE TABLE public.products (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    name VARCHAR(255) NOT NULL,
+    slug VARCHAR(255) NOT NULL UNIQUE,
+    category VARCHAR(50) NOT NULL CHECK (category IN ('souvenir', 'aksesoris', 'rajutan')),
+    type VARCHAR(50) NOT NULL CHECK (type IN ('ready', 'po')),
+    price DECIMAL(12, 2) NOT NULL CHECK (price >= 0),
+    is_price_flexible BOOLEAN NOT NULL DEFAULT false,
+    po_duration_days INT NULL,
+    custom_po_duration_text VARCHAR(100) NULL,
+    min_dp_percent INT DEFAULT 20,
+    image_url TEXT NOT NULL,
+    image_storage_path TEXT NOT NULL,
+    description TEXT NOT NULL,
+    is_featured BOOLEAN NOT NULL DEFAULT false,
+    is_active BOOLEAN NOT NULL DEFAULT true,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT timezone('utc'::text, now()),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT timezone('utc'::text, now())
+);
+
+-- 2. Tabel Testimoni & Ulasan Pembeli
+CREATE TABLE public.testimonials (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    customer_name VARCHAR(150) NOT NULL,
+    customer_city VARCHAR(100) NOT NULL DEFAULT 'Kota Padang',
+    rating INT NOT NULL CHECK (rating >= 1 AND rating <= 5),
+    review_text TEXT NOT NULL,
+    product_name VARCHAR(255) NULL,
+    avatar_url TEXT NULL,
+    avatar_storage_path TEXT NULL,
+    is_featured BOOLEAN NOT NULL DEFAULT false,
+    is_active BOOLEAN NOT NULL DEFAULT true,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT timezone('utc'::text, now())
+);
+
+-- 3. Tabel Profil & Pengaturan Usaha (Single-row Configuration)
+CREATE TABLE public.business_settings (
+    id INT PRIMARY KEY DEFAULT 1 CHECK (id = 1),
+    brand_name VARCHAR(150) NOT NULL DEFAULT 'Shafina Craft',
+    tagline VARCHAR(255) NOT NULL DEFAULT 'Kriya & Rajutan Handmade Khas Padang',
+    description TEXT NOT NULL,
+    logo_url TEXT NULL,
+    whatsapp_number VARCHAR(50) NOT NULL,
+    alt_whatsapp_number VARCHAR(50) NULL,
+    full_address TEXT NOT NULL,
+    city VARCHAR(100) NOT NULL DEFAULT 'Kota Padang',
+    google_maps_url TEXT NULL,
+    google_maps_embed_url TEXT NULL,
+    workshop_hours VARCHAR(150) NOT NULL DEFAULT 'Senin - Sabtu: 09.00 - 17.00 WIB',
+    free_shipping_coverage VARCHAR(150) NOT NULL DEFAULT 'Sekitaran Kota Padang',
+    supported_couriers TEXT[] NOT NULL DEFAULT ARRAY['JNE', 'J&T', 'SiCepat'],
+    default_dp_percent INT NOT NULL DEFAULT 20,
+    default_po_duration_rajutan_days INT NOT NULL DEFAULT 30,
+    default_po_duration_aksesoris_days INT NOT NULL DEFAULT 14,
+    default_po_duration_souvenir_days INT NOT NULL DEFAULT 14,
+    bank_accounts JSONB NOT NULL DEFAULT '[]'::jsonb,
+    instagram_url TEXT NULL,
+    tiktok_url TEXT NULL,
+    marketplace_url TEXT NULL,
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT timezone('utc'::text, now())
+);
+
+-- 4. Tabel Riwayat Inquiry Pemesanan (Optional Leads Logger)
+CREATE TABLE public.order_inquiries (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    customer_name VARCHAR(150) NOT NULL,
+    customer_phone VARCHAR(50) NOT NULL,
+    shipping_area VARCHAR(50) NOT NULL CHECK (shipping_area IN ('padang', 'luar_padang')),
+    shipping_address TEXT NULL,
+    items JSONB NOT NULL,
+    payment_type VARCHAR(20) NOT NULL CHECK (payment_type IN ('full', 'dp')),
+    total_estimated_price DECIMAL(12, 2) NOT NULL,
+    calculated_dp_amount DECIMAL(12, 2) NULL,
+    remaining_amount DECIMAL(12, 2) NULL,
+    is_free_shipping BOOLEAN NOT NULL DEFAULT false,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT timezone('utc'::text, now())
+);
+```
+
+### 4.2. Definisi Tipe Data Entitas TypeScript
 
 ```typescript
-interface Product {
-  id: string;                    // Auto-generated Firestore ID
+// Entitas Produk (Mapping dari tabel products)
+export interface Product {
+  id: string;                    // UUID Supabase
   name: string;                  // Nama produk, misal: "Tas Rajut Selempang Pastel"
-  slug: string;                  // URL-friendly identifier, misal: "tas-rajut-selempang-pastel"
-  category: "souvenir" | "aksesoris" | "rajutan"; // Kategori produk
-  type: "ready" | "po";          // "ready" (Ready Stock) atau "po" (Pre-Order)
-  price: number;                 // Harga produk dalam Rupiah (misal: 150000)
-  isPriceFlexible: boolean;      // true jika harga bersifat dinamis / "Mulai dari"
-  poDurationDays?: number;       // Estimasi hari PO khusus (opsional, jika override dari default kategori)
-  customPoDurationText?: string; // Teks kustom misal "3-5 Hari" jika berbeda dari default
-  minDpPercent?: number;         // Persentase minimal DP untuk PO (default 20, tidak berlaku untuk ready stock)
-  imageUrl: string;              // URL publik gambar dari Firebase Storage
-  imageStoragePath: string;      // Path storage (untuk kebutuhan hapus gambar saat produk dihapus)
-  description: string;           // Deskripsi material, dimensi, dan catatan pengerjaan
-  isFeatured: boolean;           // Apakah ditampilkan di section produk unggulan
-  isActive: boolean;             // Menentukan apakah produk tampil di katalog publik
-  createdAt: FirebaseFirestore.Timestamp;
-  updatedAt: FirebaseFirestore.Timestamp;
+  slug: string;                  // URL-friendly identifier
+  category: "souvenir" | "aksesoris" | "rajutan";
+  type: "ready" | "po";
+  price: number;
+  isPriceFlexible: boolean;
+  poDurationDays?: number;
+  customPoDurationText?: string;
+  minDpPercent?: number;         // Default 20 untuk PO, tidak berlaku untuk ready stock
+  imageUrl: string;              // URL publik gambar dari Supabase Storage
+  imageStoragePath: string;      // Path storage bucket untuk penghapusan gambar
+  description: string;
+  isFeatured: boolean;
+  isActive: boolean;
+  createdAt: string;             // ISO 8601 string
+  updatedAt: string;
 }
-```
 
-### 4.2. Koleksi: `settings` (Dokumen: `business_profile`)
-Menyimpan konfigurasi umum bisnis Shafina Craft yang dikelola secara komprehensif oleh Admin melalui dashboard.
-
-```typescript
-interface BusinessSettings {
-  // Identitas Brand
-  brandName: string;                     // "Shafina Craft"
-  tagline: string;                       // "Kriya & Rajutan Handmade Khas Padang"
-  description: string;                   // Deskripsi profil usaha untuk landing page & SEO
-  logoUrl?: string;                      // URL logo toko dari Firebase Storage
-
-  // Kontak & Komunikasi
-  whatsappNumber: string;                // Nomor WhatsApp utama penerima order, misal: "628xxxxxxxxxx"
-  altWhatsappNumber?: string;            // Nomor WhatsApp cadangan / CS kedua
-
-  // Lokasi & Alamat Workshop
-  fullAddress: string;                   // Alamat fisik lengkap workshop di Padang
-  city: string;                          // "Kota Padang"
-  googleMapsUrl?: string;                // Tautan Google Maps untuk lokasi workshop di aplikasi HP
-  googleMapsEmbedUrl?: string;           // Tautan URL Iframe Embed Google Maps untuk tampilan peta interaktif web
-  workshopHours?: string;                // Jam operasional, misal: "Senin - Sabtu: 09.00 - 17.00 WIB"
-
-  // Ketentuan Pengiriman
-  freeShippingCoverage: string;          // "Sekitaran Kota Padang"
-  supportedCouriers: string[];           // Daftar ekspedisi: ["JNE", "J&T", "SiCepat", "Pos Indonesia"]
-
-  // Aturan Bisnis & PO per Kategori
-  defaultDpPercent: number;              // Standar persentase minimal DP untuk PO (default: 20)
-  defaultPoDurationRajutanDays: number;  // Estimasi standar PO Rajutan (default: 30 hari / 1 bulan)
-  defaultPoDurationAksesorisDays: number;// Estimasi standar PO Aksesoris (default: 14 hari / 1-2 minggu)
-  defaultPoDurationSouvenirDays: number; // Estimasi standar PO Souvenir (default: 14 hari / 1-2 minggu)
-
-  // Rekening Bank Resmi (Untuk Pembayaran Lunas & DP)
+// Entitas Pengaturan Usaha (Mapping dari tabel business_settings)
+export interface BusinessSettings {
+  id: number;
+  brandName: string;
+  tagline: string;
+  description: string;
+  logoUrl?: string;
+  whatsappNumber: string;
+  altWhatsappNumber?: string;
+  fullAddress: string;
+  city: string;
+  googleMapsUrl?: string;
+  googleMapsEmbedUrl?: string;
+  workshopHours: string;
+  freeShippingCoverage: string;
+  supportedCouriers: string[];
+  defaultDpPercent: number;
+  defaultPoDurationRajutanDays: number;
+  defaultPoDurationAksesorisDays: number;
+  defaultPoDurationSouvenirDays: number;
   bankAccounts: Array<{
-    bankName: string;                    // Misal: "Bank BCA", "Bank Mandiri", "DANA"
-    accountNumber: string;               // Misal: "1234567890"
-    accountHolder: string;               // Nama pemilik rekening, misal: "Nadiya Zhafirah"
+    bankName: string;
+    accountNumber: string;
+    accountHolder: string;
   }>;
-
-  // Media Sosial & Channel Eksternal
-  instagramUrl?: string;                 // Tautan Instagram resmi
-  tiktokUrl?: string;                    // Tautan TikTok resmi
-  marketplaceUrl?: string;               // Tautan Shopee / Tokopedia (opsional)
-
-  updatedAt: FirebaseFirestore.Timestamp;
+  instagramUrl?: string;
+  tiktokUrl?: string;
+  marketplaceUrl?: string;
+  updatedAt: string;
 }
-```
 
-### 4.3. Koleksi: `inquiries` (Opsional / Log Leads)
-Menyimpan rekam jejak form yang diisi pelanggan sebelum diteruskan ke WhatsApp (berguna untuk analitik admin).
+// Entitas Testimoni (Mapping dari tabel testimonials)
+export interface Testimonial {
+  id: string;                    // UUID Supabase
+  customerName: string;
+  customerCity?: string;
+  rating: number;
+  reviewText: string;
+  productName?: string;
+  avatarUrl?: string;
+  avatarStoragePath?: string;
+  isFeatured: boolean;
+  isActive: boolean;
+  createdAt: string;
+}
 
-```typescript
-interface OrderInquiry {
+// Entitas Inquiry (Mapping dari tabel order_inquiries)
+export interface OrderInquiry {
   id: string;
   customerName: string;
   customerPhone: string;
@@ -271,32 +348,12 @@ interface OrderInquiry {
     price: number;
     customNotes?: string;
   }>;
-  paymentType: "full" | "dp";   // "full" (lunas 100% untuk Ready Stock) atau "dp" (DP 20% untuk PO)
+  paymentType: "full" | "dp";
   totalEstimatedPrice: number;
-  calculatedDpAmount?: number;  // 20% dari total (hanya jika PO)
-  remainingAmount?: number;     // 80% dari total (hanya jika PO)
-  isFreeShipping: boolean;      // true jika Padang
-  createdAt: FirebaseFirestore.Timestamp;
-}
-```
-
-### 4.4. Koleksi: `testimonials`
-Menyimpan ulasan kepuasan pelanggan yang dikurasi dan dikelola oleh Admin untuk ditampilkan di landing page publik.
-
-```typescript
-interface Testimonial {
-  id: string;                    // Auto-generated Firestore ID
-  customerName: string;          // Nama pelanggan/pembeli, misal: "Rina S."
-  customerCity?: string;         // Asal kota/wilayah, misal: "Padang"
-  rating: number;                // Skor kepuasan (skala 1 - 5)
-  reviewText: string;            // Isi ulasan/testimoni
-  productName?: string;          // Nama produk kriya yang dipesan (opsional)
-  avatarUrl?: string;            // URL publik foto pembeli / screenshot bukti chat dari Firebase Storage
-  avatarStoragePath?: string;    // Path storage untuk penghapusan gambar
-  isActive: boolean;             // Menentukan apakah tampil di landing page publik
-  isFeatured: boolean;           // Menentukan apakah ditampilkan di highlight utama / carousel
-  createdAt: FirebaseFirestore.Timestamp;
-  updatedAt: FirebaseFirestore.Timestamp;
+  calculatedDpAmount?: number;
+  remainingAmount?: number;
+  isFreeShipping: boolean;
+  createdAt: string;
 }
 ```
 
@@ -345,21 +402,23 @@ UMKM/
 │   │   │   ├── ProductCard.tsx
 │   │   │   ├── OrderModal.tsx        # Form Order Hybrid & Kalkulator Pembayaran/DP
 │   │   │   ├── ShippingPolicy.tsx    # Info Free Ongkir Padang vs Ekspedisi
-│   │   │   ├── Testimonials.tsx      # Section ulasan dinamis dari Firestore
+│   │   │   ├── Testimonials.tsx      # Section ulasan dinamis dari Supabase
 │   │   │   ├── TestimonialCard.tsx   # Komponen kartu testimoni individual
 │   │   │   ├── LocationMapSection.tsx# Tampilan peta interaktif Google Maps workshop
 │   │   │   └── Footer.tsx
 │   │   └── admin/                    # Komponen Khusus Dashboard Admin
 │   │       ├── AdminNav.tsx
-│   │       ├── ImageUploader.tsx     # Komponen upload foto ke Firebase Storage
+│   │       ├── ImageUploader.tsx     # Komponen upload foto ke Supabase Storage
 │   │       ├── ProductTable.tsx
 │   │       └── TestimonialTable.tsx  # Tabel manajemen ulasan & toggle status aktif
 │   ├── lib/
-│   │   ├── firebase/
-│   │   │   ├── config.ts             # Inisialisasi Firebase App (import.meta.env)
-│   │   │   ├── auth.ts               # Hook / Fungsi Login & Logout
-│   │   │   ├── firestore.ts          # Fungsi Query & Mutasi Firestore
-│   │   │   └── storage.ts            # Fungsi Upload & Hapus Foto
+│   │   ├── supabase/
+│   │   │   ├── client.ts             # Inisialisasi Supabase Client (import.meta.env)
+│   │   │   ├── auth.ts               # Hook / Fungsi Login & Logout Supabase Auth
+│   │   │   ├── products.ts           # Query & Mutasi Tabel Products
+│   │   │   ├── testimonials.ts       # Query & Mutasi Tabel Testimonials
+│   │   │   ├── settings.ts           # Query & Mutasi Tabel Settings
+│   │   │   └── storage.ts            # Fungsi Upload & Hapus Foto (Bucket Storage)
 │   │   └── utils/
 │   │       ├── cn.ts                 # Helper clsx + tailwind-merge
 │   │       ├── currency.ts           # Format Rupiah (IDR)
@@ -383,9 +442,9 @@ UMKM/
 ### 6.1. Alur Upload Foto Produk (Admin Dashboard)
 1. Admin memilih foto produk dari galeri HP atau laptop.
 2. Komponen `ImageUploader` melakukan kompresi sisi klien (mengubah ke format WebP/JPEG ringan).
-3. File diunggah ke Firebase Storage pada direktori `products/{timestamp}_{fileName}`.
-4. Firebase Storage mengembalikan `downloadURL` publik yang disimpan ke dokumen produk di Firestore.
-5. Saat produk dihapus, file gambar terkait di Firebase Storage ikut dihapus secara otomatis.
+3. File diunggah ke Supabase Storage pada bucket `products` dengan path unik `{timestamp}_{fileName}` via `supabase.storage.from('products').upload(...)`.
+4. Supabase Storage mengembalikan URL publik (`getPublicUrl(...)`) yang disimpan ke tabel `products` di kolom `image_url` dan path di `image_storage_path`.
+5. Saat produk dihapus, file gambar terkait di Supabase Storage ikut dihapus secara otomatis menggunakan `supabase.storage.from('products').remove([path])`.
 
 ### 6.2. Logika Generator Pesanan WhatsApp (Hybrid Checkout)
 Ketika pengunjung mengisi formulir di web:
@@ -497,27 +556,25 @@ export function handleAppError(context: string, error: unknown, customUserMessag
 
 ## 7. Keamanan & Kebijakan Data (Security & Rules)
 
-- **Firebase Authentication:** Halaman rute `/admin/*` diproteksi di sisi klien menggunakan komponen pembungkus `ProtectedRoute` berbasis React Router dan listener state autentikasi Firebase (`onAuthStateChanged`). Pengguna yang belum login diarahkan otomatis ke `/admin/login`.
-- **Firestore Security Rules:**
-  - `products`: Publik dapat membaca (`read: if true`), tetapi hanya Admin terautentikasi yang dapat menulis (`write: if request.auth != null`).
-  - `testimonials`: Publik dapat membaca testimoni yang berstatus aktif (`read: if resource.data.isActive == true`), sedangkan penambahan, penyuntingan, dan penghapusan dibatasi hanya untuk Admin terautentikasi (`write: if request.auth != null`).
-  - `settings`: Publik dapat membaca profil usaha, hanya Admin yang dapat mengubah.
-  - `inquiries`: Pengunjung publik dapat membuat entri (`create: if true`), hanya Admin yang dapat melihat riwayat (`read: if request.auth != null`).
-- **Firebase Storage Security Rules:**
-  - File foto produk dan foto testimoni publik dapat diakses (`read: if true`), upload dan hapus dibatasi hanya untuk Admin yang terautentikasi.
+- **Supabase Authentication:** Halaman rute `/admin/*` diproteksi di sisi klien menggunakan komponen pembungkus `ProtectedRoute` berbasis React Router dan listener state sesi Supabase Auth (`supabase.auth.onAuthStateChange`). Pengguna yang belum terautentikasi diarahkan otomatis ke `/admin/login`.
+- **PostgreSQL Row Level Security (RLS):**
+  - Seluruh tabel database dilindungi oleh kebijakan RLS di level PostgreSQL engine:
+    - `products`: Pengunjung publik hanya dapat membaca produk yang berstatus aktif (`FOR SELECT USING (is_active = true)`), sedangkan Admin terautentikasi (`auth.role() = 'authenticated'`) memiliki hak akses penuh (CRUD).
+    - `testimonials`: Publik hanya dapat membaca ulasan aktif (`is_active = true`), Admin terautentikasi memiliki hak akses penuh untuk kurasi dan moderasi ulasan.
+    - `business_settings`: Publik dapat membaca profil usaha toko (`SELECT`), Admin terautentikasi memiliki hak memperbarui profil (`ALL`).
+    - `order_inquiries`: Pengunjung publik dapat mengirim data form pesanan (`INSERT`), hanya Admin terautentikasi yang dapat melihat log riwayat (`SELECT`).
+- **Supabase Storage Security Policies:**
+  - Bucket `products` dan `testimonials` disetel sebagai bucket publik untuk hak baca gambar melalui URL CDN publik.
+  - Aksi unggah (*Upload*), ganti (*Update*), dan hapus (*Delete*) berkas gambar dibatasi hanya untuk Admin yang terautentikasi (`auth.role() = 'authenticated'`).
 
 ---
 
 ## 8. Strategi Deployment & Migrasi
 
 1. **Tahap 1: Vercel (Produksi Awal - Static SPA Mode)**
-   - Setup Environment Variables di Vercel:
-     - `VITE_FIREBASE_API_KEY`
-     - `VITE_FIREBASE_AUTH_DOMAIN`
-     - `VITE_FIREBASE_PROJECT_ID`
-     - `VITE_FIREBASE_STORAGE_BUCKET`
-     - `VITE_FIREBASE_MESSAGING_SENDER_ID`
-     - `VITE_FIREBASE_APP_ID`
+   - Setup Environment Variables di Vercel Dashboard:
+     - `VITE_SUPABASE_URL` (URL project Supabase, misal: `https://[project-ref].supabase.co`)
+     - `VITE_SUPABASE_ANON_KEY` (Kunci API publik anonim Supabase)
    - File konfigurasi `vercel.json` untuk SPA client-side rewrite:
      ```json
      {

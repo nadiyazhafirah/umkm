@@ -206,7 +206,7 @@ Menggunakan bayangan lembut bernuansa warna pastel untuk memberi efek melayang y
 ### 5.7. Panduan Copywriting Notifikasi & Pesan Error Pengguna (Feedback & Alert UI)
 Untuk memberikan pengalaman yang menyenangkan dan tidak membingungkan pengguna, seluruh antarmuka yang menampilkan pesan peringatan, notifikasi, atau error wajib mengikuti pedoman berikut:
 - **Prinsip Utama Copywriting Pengguna:**
-  1. **Aman & Non-Spesifik:** Dilarang menampilkan istilah teknis internal (seperti *stack trace*, *database query*, *NullPointerException*, *Firebase code*).
+  1. **Aman & Non-Spesifik:** Dilarang menampilkan istilah teknis internal (seperti *stack trace*, *database query*, *NullPointerException*, *Supabase/database error code*).
   2. **Empati & Santun:** Menggunakan intonasi ramah khas pelaku UMKM kriya Padang (misal: *"Maaf, terjadi kendala saat..."* atau *"Mohon periksa kembali..."*).
   3. **Solutif:** Selalu menyajikan instruksi tindakan nyata berikutnya (misal: *"Silakan hubungi admin kami via WhatsApp"* atau *"Coba beberapa saat lagi"*).
   4. **Bebas Emoji (Zero Emoji):** Menggunakan ikon status SVG resmi dari Lucide (`<AlertCircle />`, `<Info />`, `<CheckCircle2 />`, `<RefreshCw />`).

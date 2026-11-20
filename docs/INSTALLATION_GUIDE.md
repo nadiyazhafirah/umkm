@@ -32,7 +32,7 @@ Berikut adalah daftar pustaka yang digunakan dalam arsitektur Shafina Craft bese
 | **React Router DOM** | `^7.2.0` | Client-Side Routing | [https://reactrouter.com/](https://reactrouter.com/) |
 | **Tailwind CSS** | `^4.0.9` | Styling & CSS Utility Engine | [https://tailwindcss.com/](https://tailwindcss.com/) |
 | **@tailwindcss/vite** | `^4.0.9` | Plugin Native Vite Tailwind v4 | [https://tailwindcss.com/docs/installation/framework-guides/vite](https://tailwindcss.com/docs/installation/framework-guides/vite) |
-| **Firebase JS SDK** | `^11.3.0` | BaaS (Firestore, Storage, Auth) | [https://firebase.google.com/docs/web/setup](https://firebase.google.com/docs/web/setup) |
+| **Supabase JS SDK** | `^2.49.1` | BaaS (PostgreSQL, Storage, Auth) | [https://supabase.com/docs](https://supabase.com/docs) |
 | **Lucide React** | `^0.475.0` | Ikonografi UI Sistem | [https://lucide.dev/](https://lucide.dev/) |
 | **React Icons** | `^5.5.0` | Ikon Brand Resmi & Media Sosial | [https://react-icons.github.io/react-icons/](https://react-icons.github.io/react-icons/) |
 | **clsx** | `^2.1.1` | Penggabungan Kelas Kondisional | [https://www.npmjs.com/package/clsx](https://www.npmjs.com/package/clsx) |
@@ -63,13 +63,13 @@ npm init -y
 Pustaka-pustaka ini akan digunakan saat aplikasi berjalan di peramban (browser) pengguna:
 
 ```powershell
-npm install react@^19.0.0 react-dom@^19.0.0 react-router-dom@^7.2.0 firebase@^11.3.0 lucide-react@^0.475.0 react-icons@^5.5.0 clsx@^2.1.1 tailwind-merge@^3.0.1 react-lazy-load-image-component@^1.6.2
+npm install react@^19.0.0 react-dom@^19.0.0 react-router-dom@^7.2.0 @supabase/supabase-js@^2.49.1 lucide-react@^0.475.0 react-icons@^5.5.0 clsx@^2.1.1 tailwind-merge@^3.0.1 react-lazy-load-image-component@^1.6.2
 ```
 
 **Rincian dependensi yang terpasang:**
 - `react` & `react-dom`: Mesin utama antarmuka berbasis komponen React 19.
 - `react-router-dom`: Pengatur routing SPA (rute publik dan dashboard admin).
-- `firebase`: SDK komunikasi ke Firestore, Firebase Storage, dan Firebase Authentication.
+- `@supabase/supabase-js`: SDK komunikasi ke database PostgreSQL Supabase, Supabase Storage, dan Supabase Authentication.
 - `lucide-react`: Ikon navigasi, aksi CRUD, pencarian, dan status sistem.
 - `react-icons`: Ikon logo resmi aplikasi WhatsApp, Instagram, dan TikTok.
 - `clsx` & `tailwind-merge`: Pustaka pembantu fungsi `cn()` untuk kelas dinamis bebas konflik.
@@ -96,7 +96,7 @@ npm install -D vite@^6.2.0 @vitejs/plugin-react@^4.3.4 tailwindcss@^4.0.9 @tailw
 Bila Anda ingin menginstal seluruh dependensi sekaligus dalam satu kali eksekusi:
 
 ```powershell
-npm install react@^19.0.0 react-dom@^19.0.0 react-router-dom@^7.2.0 firebase@^11.3.0 lucide-react@^0.475.0 react-icons@^5.5.0 clsx@^2.1.1 tailwind-merge@^3.0.1 react-lazy-load-image-component@^1.6.2 && npm install -D vite@^6.2.0 @vitejs/plugin-react@^4.3.4 tailwindcss@^4.0.9 @tailwindcss/vite@^4.0.9 typescript@^5.7.3 @types/node@^22.13.0 @types/react@^19.0.10 @types/react-dom@^19.0.4 @types/react-lazy-load-image-component@^1.6.4
+npm install react@^19.0.0 react-dom@^19.0.0 react-router-dom@^7.2.0 @supabase/supabase-js@^2.49.1 lucide-react@^0.475.0 react-icons@^5.5.0 clsx@^2.1.1 tailwind-merge@^3.0.1 react-lazy-load-image-component@^1.6.2 && npm install -D vite@^6.2.0 @vitejs/plugin-react@^4.3.4 tailwindcss@^4.0.9 @tailwindcss/vite@^4.0.9 typescript@^5.7.3 @types/node@^22.13.0 @types/react@^19.0.10 @types/react-dom@^19.0.4 @types/react-lazy-load-image-component@^1.6.4
 ```
 
 ---
@@ -121,8 +121,8 @@ Pastikan bagian `scripts` dan `"type": "module"` sudah sesuai:
     "preview": "vite preview"
   },
   "dependencies": {
+    "@supabase/supabase-js": "^2.49.1",
     "clsx": "^2.1.1",
-    "firebase": "^11.3.0",
     "lucide-react": "^0.475.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
@@ -299,16 +299,12 @@ export function cn(...inputs: ClassValue[]) {
 
 ### 4.7. Berkas `.env.example`
 
-Buat berkas `.env.example` sebagai referensi konfigurasi variabel lingkungan:
+Buat berkas `.env.example` sebagai referensi konfigurasi variabel lingkungan Supabase:
 
 ```env
-# Firebase Client Configuration (Shafina Craft)
-VITE_FIREBASE_API_KEY=your_api_key_here
-VITE_FIREBASE_AUTH_DOMAIN=your_project_id.firebaseapp.com
-VITE_FIREBASE_PROJECT_ID=your_project_id
-VITE_FIREBASE_STORAGE_BUCKET=your_project_id.appspot.com
-VITE_FIREBASE_MESSAGING_SENDER_ID=your_messaging_sender_id
-VITE_FIREBASE_APP_ID=your_app_id
+# Supabase Client Configuration (Shafina Craft)
+VITE_SUPABASE_URL=https://your-project-id.supabase.co
+VITE_SUPABASE_ANON_KEY=your_supabase_anon_key_here
 ```
 
 ---
@@ -336,18 +332,17 @@ Buat berkas tipe data TypeScript di `src/types/testimonial.ts` untuk mendukung f
 
 ```typescript
 export interface Testimonial {
-  id: string;                    // ID dokumen Firestore
+  id: string;                    // UUID Supabase
   customerName: string;          // Nama pembeli, misal: "Rina S."
   customerCity?: string;         // Asal kota/wilayah, misal: "Padang"
   rating: number;                // Skor kepuasan (1 - 5)
   reviewText: string;            // Teks ulasan pembeli
   productName?: string;          // Nama produk kriya yang dipesan (opsional)
-  avatarUrl?: string;            // URL publik foto pembeli / screenshot chat dari Firebase Storage
-  avatarStoragePath?: string;    // Path file di Firebase Storage untuk penghapusan
+  avatarUrl?: string;            // URL publik foto pembeli dari Supabase Storage
+  avatarStoragePath?: string;    // Path file di Supabase Storage untuk penghapusan
   isActive: boolean;             // Menentukan apakah tampil di landing page publik
   isFeatured: boolean;           // Menentukan apakah tampil di highlight utama / carousel
-  createdAt: any;
-  updatedAt: any;
+  createdAt: string;
 }
 ```
 
@@ -362,7 +357,7 @@ export interface BusinessSettings {
   brandName: string;                     // "Shafina Craft"
   tagline: string;                       // "Kriya & Rajutan Handmade Khas Padang"
   description: string;                   // Deskripsi profil toko
-  logoUrl?: string;                      // URL logo dari Firebase Storage
+  logoUrl?: string;                      // URL logo dari Supabase Storage
   whatsappNumber: string;                // Nomor WhatsApp utama pesanan
   altWhatsappNumber?: string;            // Nomor WhatsApp alternatif
   fullAddress: string;                   // Alamat fisik workshop di Padang
@@ -425,6 +420,32 @@ export function handleAppError(context: string, error: unknown, fallbackMessage?
   };
 }
 ```
+
+---
+
+### 4.12. Panduan Setup Database & Storage Supabase
+
+Lakukan konfigurasi backend pada dashboard [Supabase](https://supabase.com/):
+
+1. **Buat Project Baru di Supabase:**
+   - Masuk ke dashboard Supabase dan klik *New Project*.
+   - Berikan nama proyek, contoh: `shafina-craft`.
+   - Pilih region terdekat (misal: `Singapore (ap-southeast-1)`) untuk latensi terbaik dari Indonesia.
+   - Salin **Project URL** dan **anon public API Key** dari menu `Project Settings -> API` ke berkas `.env`.
+
+2. **Eksekusi Skrip SQL DDL & RLS:**
+   - Buka menu `SQL Editor` di sidebar Supabase.
+   - Buat query baru dan jalankan skrip pembuatan tabel serta kebijakan Row Level Security (RLS) dari [docs/ARCHTECTURE.md](file:///d:/NADIYA%20ZHAFIRAH%20(Jangan%20Dihapus)/UMKM%20v2/docs/ARCHTECTURE.md#L183-L270).
+
+3. **Buat Storage Buckets:**
+   - Buka menu `Storage` di sidebar Supabase.
+   - Klik *New Bucket*, beri nama `products` dan centang opsi **Public Bucket** agar gambar dapat dimuat di peramban.
+   - Buat satu bucket lagi bernama `testimonials` dan centang opsi **Public Bucket**.
+   - Tambahkan kebijakan RLS storage: Izinkan `SELECT` untuk `anon` (publik) dan izinkan `INSERT`, `UPDATE`, `DELETE` untuk role `authenticated` (admin).
+
+4. **Buat Akun Admin Usaha:**
+   - Buka menu `Authentication -> Users`.
+   - Klik *Add User* -> *Create User*. Masukkan email admin dan password yang aman untuk login ke dashboard pengelolaan toko.
 
 ---
 

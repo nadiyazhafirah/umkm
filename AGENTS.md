@@ -13,7 +13,7 @@ Aplikasi ini memiliki 2 bagian utama:
 
 Setiap Agen AI yang bekerja pada repositori ini **WAJIB** membaca dan mematuhi dokumen spesifikasi berikut:
 - [docs/PRD.md](file:///d:/NADIYA%20ZHAFIRAH%20(Jangan%20Dihapus)/UMKM%20v2/docs/PRD.md): Rincian kebutuhan produk, persona pengguna, dan fitur.
-- [docs/ARCHTECTURE.md](file:///d:/NADIYA%20ZHAFIRAH%20(Jangan%20Dihapus)/UMKM%20v2/docs/ARCHTECTURE.md): Arsitektur teknis, skema Firebase Firestore, struktur direktori, dan deployment.
+- [docs/ARCHTECTURE.md](file:///d:/NADIYA%20ZHAFIRAH%20(Jangan%20Dihapus)/UMKM%20v2/docs/ARCHTECTURE.md): Arsitektur teknis, skema Supabase PostgreSQL, struktur direktori, dan deployment.
 - [docs/DESIGN_SYSTEM.md](file:///d:/NADIYA%20ZHAFIRAH%20(Jangan%20Dihapus)/UMKM%20v2/docs/DESIGN_SYSTEM.md): Desain visual *Soft Pastel Aesthetic*, palet warna, tipografi, dan spesifikasi komponen.
 
 ---
@@ -48,12 +48,12 @@ Agen AI tidak boleh melanggar atau mengubah aturan bisnis inti berikut tanpa izi
    - Proyek ini dikendalikan oleh 5 berkas spesifikasi utama: `docs/PRD.md`, `docs/ARCHTECTURE.md`, `docs/DESIGN_SYSTEM.md`, `AGENTS.md`, dan `docs/INSTALLATION_GUIDE.md`.
    - Setiap kali terjadi penambahan fitur baru, perubahan skema database, modifikasi alur bisnis, maupun pembaruan arsitektur pada salah satu berkas, seluruh Agen AI **WAJIB** secara otomatis dan serempak memperbarui berkas spesifikasi lainnya agar seluruh dokumentasi selalu 100% selaras tanpa kontradiksi.
 9. **Pengelolaan Testimoni Terpusat di Admin (Centralized Testimonials Management):**
-   - Konten ulasan pelanggan wajib dikelola secara dinamis melalui portal admin (`src/pages/admin/AdminTestimonialsPage.tsx`) dan tersimpan di koleksi Firestore `testimonials`. Dilarang keras menuliskan ulasan secara kaku (*hardcoded*) di antarmuka publik.
+   - Konten ulasan pelanggan wajib dikelola secara dinamis melalui portal admin (`src/pages/admin/AdminTestimonialsPage.tsx`) dan tersimpan di tabel database Supabase `testimonials`. Dilarang keras menuliskan ulasan secara kaku (*hardcoded*) di antarmuka publik.
 10. **Standar Rekayasa Junior-Friendly & Pemisahan Error (Junior-Friendly Engineering Mandate):**
     - **Bahasa Penamaan (Industry-Standard English Naming):** Seluruh nama variabel, konstanta, fungsi, parameter, interface/tipe data, nama berkas (*files*), dan nama direktori (*folders*) **WAJIB 100% menggunakan Bahasa Inggris standar industri** (misal: `calculateTotalPrice()`, `isFreeShipping`, `orderPayload`, `ProductCard.tsx`). Dilarang keras mencampur bahasa (*Indoglish*) pada nama teknis (misal: dilarang `hitungTotal`, `dataBarang`, `simpanProduk`).
     - **Bahasa Komentar & Penjelasan Kode (Beginner-Friendly Indonesian Comments):** Seluruh komentar penjelasan di dalam kode **WAJIB 100% menggunakan Bahasa Indonesia yang ramah pemula, komunikatif, edukatif, dan memiliki nomor urut langkah pengerjaan yang runtut** (contoh: `// Langkah 1: Memeriksa validasi input form pembeli`, `// Langkah 2: Menghitung rincian pembayaran`, `// Langkah 3: Mengirim pesan ke WhatsApp`).
     - **Pemisahan Ketat Penanganan Error (Strict Error Separation):**
-      - **Untuk Pengguna (User-Facing):** Selalu gunakan pesan yang aman, ramah, menenangkan, tidak teknis, dan tidak spesifik (misal: *"Maaf, terjadi kendala saat memuat katalog produk. Silakan coba beberapa saat lagi atau hubungi kami via WhatsApp."*). Dilarang keras mengekspos stack trace, raw query, atau kode internal Firebase/database ke layar pengguna.
+      - **Untuk Pengguna (User-Facing):** Selalu gunakan pesan yang aman, ramah, menenangkan, tidak teknis, dan tidak spesifik (misal: *"Maaf, terjadi kendala saat memuat katalog produk. Silakan coba beberapa saat lagi atau hubungi kami via WhatsApp."*). Dilarang keras mengekspos stack trace, raw query, atau kode internal Supabase/database ke layar pengguna.
       - **Untuk Pengembang (Developer-Facing):** Wajib mencatat (*log*) rincian teknis error secara lengkap di konsol pengembang (mencakup tag modul/fungsi, status kode, `error.code`, `error.message`, payload input, dan `error.stack`) untuk mempercepat proses *debugging*.
 
 ---
@@ -68,10 +68,10 @@ Agen AI tidak boleh melanggar atau mengubah aturan bisnis inti berikut tanpa izi
 - **Ikonografi Dual-Library:**
   - **Lucide React (v0.475.0):** Untuk semua kontrol antarmuka UI sistem (navigasi, search, filter, badge, modal, CRUD).
   - **React Icons (v5.5.0):** Khusus untuk logo resmi aplikasi & brand media sosial (`react-icons/fa6` untuk `FaWhatsapp`, `FaInstagram`, `FaTiktok`).
-- **Google Firebase (v11.3.0):**
-  - `firebase/firestore`: Penyimpanan data dokumen produk dan konfigurasi.
-  - `firebase/storage`: Penyimpanan foto produk yang diunggah.
-  - `firebase/auth`: Autentikasi pengelola/admin.
+- **Supabase (v2.49.x via `@supabase/supabase-js`):**
+  - `PostgreSQL Relational Database`: Penyimpanan data dokumen produk, testimoni, dan konfigurasi dengan Row Level Security (RLS).
+  - `Supabase Storage`: Penyimpanan berbasis bucket untuk foto produk dan foto testimoni.
+  - `Supabase Auth`: Autentikasi pengelola/admin berbasis token sesi JWT.
 - **Utility:** `clsx (v2.1.1)` dan `tailwind-merge (v3.0.1)`.
 
 ### 3.2. Disiplin Kode (Code Quality)
@@ -83,10 +83,10 @@ Agen AI tidak boleh melanggar atau mengubah aturan bisnis inti berikut tanpa izi
   - Pastikan seluruh elemen interaktif pada mobile memiliki target sentuhan (*touch target*) minimal 44x44px, navigasi jempol yang ergonomis, serta tombol WhatsApp yang selalu mudah dijangkau (*thumb-friendly*).
 - **Optimasi Gambar:**
   - Gunakan `react-lazy-load-image-component` untuk rendering gambar katalog secara responsif dan hemat data.
-  - Pastikan upload foto dari HP dikompresi ke format WebP/JPEG sebelum dikirim ke Firebase Storage untuk menghemat kuota dan mempercepat *loading speed*.
-- **Keamanan Firebase:**
-  - Jangan mengekspos kredensial rahasia di repositori publik.
-  - Gunakan file environment `.env` atau `.env.local` dengan prefix `VITE_` (misal `VITE_FIREBASE_API_KEY`) yang diakses via `import.meta.env`.
+  - Pastikan upload foto dari HP dikompresi ke format WebP/JPEG sebelum dikirim ke Supabase Storage untuk menghemat kuota dan mempercepat *loading speed*.
+- **Keamanan Supabase:**
+  - Jangan mengekspos kredensial rahasia (seperti service role key) di repositori publik.
+  - Gunakan file environment `.env` atau `.env.local` dengan prefix `VITE_` (`VITE_SUPABASE_URL` dan `VITE_SUPABASE_ANON_KEY`) yang diakses via `import.meta.env`.
 
 ### 3.3. Penerapan Desain Sistem (Design System Fidelity)
 - Terapkan tema **Soft Pastel Aesthetic**:
@@ -180,16 +180,16 @@ Bila tugas dikerjakan secara modular atau paralel oleh beberapa agen AI:
   - Menerapkan penyesuaian font responsif secara disiplin (Display 30px -> 40px -> 52px; Body 14px -> 15px -> 16px; Badge 11px -> 12px) agar hierarki visual seimbang dan nyaman dibaca.
   - Membangun Hero Section, Katalog Filter (Souvenir, Aksesoris, Rajutan, Ready/PO), dan Footer mulai dari tampilan layar ponsel.
   - Mengimplementasikan modal kalkulator pemesanan & DP (format bottom-sheet pada mobile: lunas 100% tanpa DP untuk Ready Stock, DP 20% untuk PO) dan generator URL WhatsApp terstruktur.
-  - Mengimplementasikan section ulasan dinamis di `src/components/landing/Testimonials.tsx` dan `src/components/landing/TestimonialCard.tsx` yang bersumber dari Firestore.
+  - Mengimplementasikan section ulasan dinamis di `src/components/landing/Testimonials.tsx` dan `src/components/landing/TestimonialCard.tsx` yang bersumber dari Supabase.
   - Membangun tampilan peta interaktif workshop di `src/components/landing/LocationMapSection.tsx` (Google Maps embed & tombol buka peta).
 
 ### B. Admin & Backend Agent
 - **Tanggung Jawab:**
-  - Menginisialisasi koneksi Firebase di `src/lib/firebase/`.
-  - Membangun halaman login admin dan proteksi rute dashboard (`src/pages/admin/` via `ProtectedRoute`).
+  - Menginisialisasi koneksi Supabase di `src/lib/supabase/client.ts`.
+  - Membangun halaman login admin dan proteksi rute dashboard (`src/pages/admin/` via `ProtectedRoute` dan Supabase Auth).
   - Mengimplementasikan fitur CRUD produk yang responsif dan nyaman digunakan dari layar smartphone pemilik usaha: Tambah produk, edit harga dinamis, ubah status Ready/PO, serta durasi PO per kategori.
-  - Membangun antarmuka Manajemen Testimoni (`src/pages/admin/AdminTestimonialsPage.tsx`), komponen `TestimonialTable.tsx`, form modal tambah/edit testimoni, serta fungsi upload foto profil pembeli/bukti chat ke Firebase Storage.
-  - Membangun komponen `ImageUploader` yang memungkinkan pemilihan foto langsung dari galeri HP/laptop dan mengunggahnya ke Firebase Storage.
+  - Membangun antarmuka Manajemen Testimoni (`src/pages/admin/AdminTestimonialsPage.tsx`), komponen `TestimonialTable.tsx`, form modal tambah/edit testimoni, serta fungsi upload foto profil pembeli/bukti chat ke Supabase Storage.
+  - Membangun komponen `ImageUploader` yang memungkinkan pemilihan foto langsung dari galeri HP/laptop dan mengunggahnya ke Supabase Storage bucket `products`.
   - Membangun antarmuka Pengaturan Usaha (`src/pages/admin/AdminSettingsPage.tsx`) lengkap: profil brand, nomor WhatsApp, alamat workshop Padang, link Google Maps & iframe embed URL, rekening bank transfer DP, dan konfigurasi default PO per kategori.
 
 ### C. QA & Verification Agent
@@ -208,21 +208,21 @@ Setiap agen yang mengimplementasikan kode proyek harus mengikuti urutan langkah 
 
 1. **Langkah 1: Inisialisasi Proyek & Dependensi**
    - Setup project Vite (v6.2.x) + React 19 (v19.0.0) + TypeScript (v5.7.3).
-   - Install dependencies pendukung (`react-router-dom@^7.2.0`, `tailwindcss@^4.0.9`, `@tailwindcss/vite@^4.0.9`, `react-lazy-load-image-component@^1.6.2`, `firebase@^11.3.0`, `lucide-react@^0.475.0`, `react-icons@^5.5.0`, `clsx@^2.1.1`, `tailwind-merge@^3.0.1`).
+   - Install dependencies pendukung (`react-router-dom@^7.2.0`, `tailwindcss@^4.0.9`, `@tailwindcss/vite@^4.0.9`, `react-lazy-load-image-component@^1.6.2`, `@supabase/supabase-js@^2.49.1`, `lucide-react@^0.475.0`, `react-icons@^5.5.0`, `clsx@^2.1.1`, `tailwind-merge@^3.0.1`).
    - Setup konfigurasi token warna Soft Pastel pada `src/index.css` (Tailwind v4 `@theme`).
    - Setup font Plus Jakarta Sans pada `index.html`.
 
-2. **Langkah 2: Konfigurasi Firebase**
-   - Buat helper inisialisasi di `src/lib/firebase/config.ts`.
-   - Buat fungsi query Firestore untuk produk (`getProducts`, `addProduct`, `updateProduct`, `deleteProduct`).
-   - Buat fungsi query Firestore untuk testimoni (`getTestimonials`, `addTestimonial`, `updateTestimonial`, `deleteTestimonial`).
-   - Buat fungsi storage untuk upload dan delete foto produk serta foto testimoni.
+2. **Langkah 2: Konfigurasi Supabase**
+   - Buat helper inisialisasi di `src/lib/supabase/client.ts`.
+   - Buat fungsi query Supabase untuk produk (`getProducts`, `addProduct`, `updateProduct`, `deleteProduct`).
+   - Buat fungsi query Supabase untuk testimoni (`getTestimonials`, `addTestimonial`, `updateTestimonial`, `deleteTestimonial`).
+   - Buat fungsi storage untuk upload dan delete foto produk serta foto testimoni di Supabase Storage buckets (`products`, `testimonials`).
 
 3. **Langkah 3: Pembuatan Komponen Publik (Landing Page) — Mobile-First**
    - Buat komponen `HeroSection.tsx`, `CatalogSection.tsx`, `ProductCard.tsx` dengan basis tampilan mobile terlebih dahulu sebelum menambahkan styling tablet (`md:`) dan desktop (`lg:`).
    - Implementasikan filter kategori (Souvenir, Aksesoris, Rajutan) dan status (Ready / PO) dalam format scrollable pills untuk mobile dan wrapping flex untuk tablet/desktop.
    - Buat `OrderModal.tsx` dengan kalkulator pembayaran adaptif (Ready Stock lunas 100% tanpa DP, Pre-Order DP 20% otomatis) dan pilihan lokasi kirim (Padang = Gratis Ongkir, Luar Padang = Ekspedisi).
-   - Buat komponen `Testimonials.tsx` dan `TestimonialCard.tsx` untuk menampilkan ulasan dinamis dari Firestore.
+   - Buat komponen `Testimonials.tsx` dan `TestimonialCard.tsx` untuk menampilkan ulasan dinamis dari Supabase.
    - Buat komponen `LocationMapSection.tsx` untuk menampilkan peta interaktif Google Maps lokasi workshop.
    - Buat generator teks WhatsApp di `src/lib/utils/whatsapp.ts`.
 
