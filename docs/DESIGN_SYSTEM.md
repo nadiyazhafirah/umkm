@@ -73,22 +73,25 @@ Palet warna menggunakan kombinasi *Dusty Pink*, *Soft Lilac*, dan *Cream* dengan
 
 Seluruh sistem menggunakan jenis huruf **Plus Jakarta Sans**, yang memiliki proporsi modern, ramah, dan sedikit membulat di setiap sudutnya sehingga selaras dengan estetika kriya rajutan.
 
-### 3.1. Spesifikasi Skala Huruf
+### 3.1. Spesifikasi Skala Huruf Responsif (Responsive Typographic Scale)
 ```css
 /* Font Family Utama */
 font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
 ```
 
-| Skala | Ukuran | Weight | Line Height | Penerapan |
-|:---|:---|:---|:---|:---|
-| **Display** | 3rem (48px) | Bold (700) | 1.15 | Headline Hero Section |
-| **Heading 1** | 2.25rem (36px) | Bold (700) | 1.25 | Judul Section (Katalog, Tentang, dll.) |
-| **Heading 2** | 1.5rem (24px) | SemiBold (600) | 1.35 | Judul Kartu Produk, Judul Modal |
-| **Heading 3** | 1.125rem (18px) | SemiBold (600) | 1.4 | Subjudul Filter, Nama Kategori |
-| **Body Large** | 1.125rem (18px) | Regular (400) | 1.6 | Teks pengantar Hero, Deskripsi penting |
-| **Body Normal** | 1rem (16px) | Regular (400) | 1.5 | Deskripsi produk, form label, konten ulasan |
-| **Caption / Small**| 0.875rem (14px) | Medium (500) | 1.4 | Catatan DP PO 20%, instruksi bayar lunas ready stock, estimasi PO, keterangan kaki |
-| **Badge Text** | 0.75rem (12px) | SemiBold (600) | 1 | Label badge kategori & status pengiriman |
+Sistem menerapkan skala tipografi 3 tingkatan adaptif dengan pendekatan **Mobile-First** (ukuran mobile sebagai kelas dasar *unprefixed*, kemudian ditingkatkan dengan prefix `md:` untuk tablet dan `lg:` / `xl:` untuk desktop):
+
+| Skala Tipografi | Elemen Antarmuka (Penerapan) | Mobile (< 768px) [Base] | Tablet (768px - 1023px) [`md:`] | Desktop (>= 1024px) [`lg:` / `xl:`] | Weight & Line Height | Rekomendasi Kelas Tailwind |
+|:---|:---|:---|:---|:---|:---|:---|
+| **Display** | Headline Utama Hero Section | **1.875rem (30px)** | **2.5rem (40px)** | **3.25rem (52px)** | Bold (700) / ExtraBold (800)<br>Line Height: 1.15 - 1.2 | `text-3xl md:text-4xl lg:text-5xl font-bold leading-tight` |
+| **Heading 1** | Judul Section (Katalog, Peta, Testimoni) | **1.5rem (24px)** | **1.875rem (30px)** | **2.25rem (36px)** | Bold (700)<br>Line Height: 1.2 - 1.25 | `text-2xl md:text-3xl lg:text-4xl font-bold leading-snug` |
+| **Heading 2** | Judul Modal Form, Sub-section, Judul Kartu Unggulan | **1.25rem (20px)** | **1.375rem (22px)** | **1.5rem (24px)** | SemiBold (600)<br>Line Height: 1.3 | `text-xl md:text-[22px] lg:text-2xl font-semibold` |
+| **Heading 3** | Judul Kartu Produk, Filter Pill Text, Nama Ulasan | **0.875rem - 1rem (14px - 16px)** | **1rem - 1.0625rem (16px - 17px)** | **1.125rem (18px)** | SemiBold (600)<br>Line Height: 1.35 | `text-sm sm:text-base lg:text-lg font-semibold` |
+| **Body Large** | Sub-headline Hero, Teks Pengantar Deskriptif | **0.9375rem (15px)** | **1.0625rem (17px)** | **1.125rem - 1.25rem (18px - 20px)** | Regular (400) / Medium (500)<br>Line Height: 1.5 - 1.6 | `text-[15px] md:text-base lg:text-lg leading-relaxed` |
+| **Body Normal** | Deskripsi Produk, Form Label, Konten Ulasan | **0.875rem (14px)** | **0.9375rem (15px)** | **1rem (16px)** | Regular (400)<br>Line Height: 1.5 | `text-sm md:text-[15px] lg:text-base leading-normal` |
+| **Caption / Small** | Catatan DP 20%, Info Ongkir, Alamat Workshop, Form Hint | **0.75rem - 0.8125rem (12px - 13px)** | **0.8125rem (13px)** | **0.875rem (14px)** | Medium (500)<br>Line Height: 1.4 | `text-xs md:text-sm leading-normal` |
+| **Badge / Micro** | Badge Kategori, Badge PO Rajutan/Aksesoris, Tag Ready Stock | **0.6875rem (11px)** | **0.75rem (12px)** | **0.75rem - 0.8125rem (12px - 13px)** | SemiBold (600) / Bold (700)<br>Line Height: 1 | `text-[11px] md:text-xs font-semibold` |
+| **Button Text** | Tombol CTA Hero, Tombol Pesan, Tombol WhatsApp | **0.875rem (14px)** | **0.875rem - 0.9375rem (14px - 15px)** | **1rem (16px)** | SemiBold (600)<br>Line Height: 1 | `text-sm md:text-sm lg:text-base font-semibold` |
 
 ---
 
@@ -236,6 +239,16 @@ Sistem tata letak Shafina Craft dirancang dengan pendekatan *Mobile-First* yang 
 
 #### 1. Layout Mobile (< 768px)
 - **Container & Padding:** `px-4` (16px), lebar fluida 100%.
+- **Tipografi & Skala Teks Mobile (Base Unprefixed):**
+  - Display (Hero Headline): `text-3xl` (30px), line-height 1.2
+  - Heading 1 (Section Title): `text-2xl` (24px), line-height 1.25
+  - Heading 2 (Modal / Sub-section): `text-xl` (20px), line-height 1.3
+  - Heading 3 (Product Title / Filter): `text-sm sm:text-base` (14px - 16px)
+  - Body Large (Hero Subtitle): `text-[15px]` (15px), line-height 1.5
+  - Body Normal (Card Body / Form): `text-sm` (14px), line-height 1.5
+  - Caption / Small (DP Note / Shipping Hint): `text-xs` (12px), line-height 1.4
+  - Badge / Tag Text: `text-[11px]` (11px)
+  - Menjamin judul tidak memakan baris berlebihan (*line-wrap*) dan menjaga elemen CTA tetap terlihat di atas lipatan layar (*above the fold*).
 - **Header & Navigasi:**
   - Header ramping dengan logo Shafina Craft di sisi kiri dan tombol menu hamburger di sisi kanan.
   - Filter kategori ditampilkan dalam bentuk *horizontal scrollable pill buttons* yang dapat digeser menggunakan jempol tangan.
@@ -256,6 +269,16 @@ Sistem tata letak Shafina Craft dirancang dengan pendekatan *Mobile-First* yang 
 
 #### 2. Layout Tablet (768px - 1023px / Breakpoint `md:`)
 - **Container & Padding:** `px-6` (24px) hingga `px-8` (32px), lebar konten `max-w-4xl`.
+- **Tipografi & Skala Teks Tablet (Prefix `md:`):**
+  - Display (Hero Headline): `md:text-4xl` (40px), line-height 1.15
+  - Heading 1 (Section Title): `md:text-3xl` (30px), line-height 1.2
+  - Heading 2 (Modal / Sub-section): `md:text-[22px]` (22px), line-height 1.3
+  - Heading 3 (Product Title / Filter): `md:text-base` (16px)
+  - Body Large (Hero Subtitle): `md:text-base` (16px - 17px)
+  - Body Normal (Card Body / Form): `md:text-[15px]` (15px)
+  - Caption / Small (DP Note / Shipping Hint): `md:text-sm` (13px - 14px)
+  - Badge / Tag Text: `md:text-xs` (12px)
+  - Memberikan proporsi visual seimbang untuk orientasi portrait maupun landscape.
 - **Header & Navigasi:**
   - Navigasi semi-horizontal atau drawer samping (*slide-over sheet*).
   - Filter kategori disajikan dalam bentuk deret tombol pil dengan pembungkusan otomatis (*wrapping flex pills*, `flex-wrap gap-2.5`).
@@ -276,6 +299,16 @@ Sistem tata letak Shafina Craft dirancang dengan pendekatan *Mobile-First* yang 
 
 #### 3. Layout Desktop (>= 1024px / Breakpoint `lg:` & `xl:`)
 - **Container & Padding:** `max-w-7xl mx-auto px-8` (32px) hingga `px-12` (48px).
+- **Tipografi & Skala Teks Desktop (Prefix `lg:` & `xl:`):**
+  - Display (Hero Headline): `lg:text-5xl xl:text-[52px]` (48px - 52px), line-height 1.15
+  - Heading 1 (Section Title): `lg:text-4xl` (36px), line-height 1.2
+  - Heading 2 (Modal / Sub-section): `lg:text-2xl` (24px), line-height 1.3
+  - Heading 3 (Product Title / Filter): `lg:text-lg` (18px)
+  - Body Large (Hero Subtitle): `lg:text-lg` (18px - 20px), line-height 1.6
+  - Body Normal (Card Body / Form): `lg:text-base` (16px), line-height 1.6
+  - Caption / Small (DP Note / Shipping Hint): `text-sm` (14px), line-height 1.4
+  - Badge / Tag Text: `text-xs` (12px - 13px)
+  - Menghadirkan kontras hierarki visual berkelas khas karya kriya handmade premium.
 - **Header & Navigasi:**
   - Header navbar permanen dengan logo di kiri, tautan navigasi utama di tengah, dan tombol aksi WhatsApp di kanan.
   - Bar pencarian interaktif dan filter kategori tertata rapi di atas katalog produk.

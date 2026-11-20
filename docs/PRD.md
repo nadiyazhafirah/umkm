@@ -194,6 +194,7 @@ Halaman khusus bagi pemilik usaha untuk mengelola ulasan kepuasan pelanggan yang
 | 7 | **Finalisasi Transaksi** | Dilakukan via WhatsApp Admin untuk konfirmasi detail desain, validasi bukti transfer pembayaran/DP, dan update progres pengerjaan kriya. |
 | 8 | **Manajemen Testimoni Terpusat** | Konten ulasan pelanggan dikelola secara dinamis melalui dashboard admin (bukan hardcoded), dengan kontrol kurasi, rating bintang, asal kota, dan upload bukti ulasan. |
 | 9 | **Standar Rekayasa Junior-Friendly & Pemisahan Error** | Identifier teknis 100% Bahasa Inggris standar industri. Komentar kode 100% Bahasa Indonesia edukatif bernomor langkah. Pesan error antarmuka pengguna wajib aman, ramah, dan bebas kebocoran teknis, sedangkan pencatatan teknis pengembang mencatat log lengkap untuk debugging. |
+| 10 | **Tipografi Responsif Tiga Tingkatan** | Skala huruf wajib adaptif berdasarkan matriks Mobile-First (Display 30px -> 40px -> 52px; Body 14px -> 15px -> 16px; Badge 11px -> 12px) untuk menjaga keterbacaan, ergonomi satu tangan di smartphone, dan estetika visual di layar lebar. |
 
 ---
 
@@ -203,6 +204,7 @@ Halaman khusus bagi pemilik usaha untuk mengelola ulasan kepuasan pelanggan yang
 - **Akurasi Leads:** 90%+ pesan WhatsApp yang masuk sudah berisi spesifikasi lengkap, kategori produk, lokasi pengiriman, status pembayaran (Lunas 100% untuk Ready Stock atau rincian DP 20% untuk PO), dan estimasi durasi PO kategori yang relevan.
 - **Kemudahan Pengelolaan:** Pemilik Shafina Craft dapat memperbarui katalog, foto produk, durasi PO, dan data alamat/rekening toko dalam waktu kurang dari 3 menit melalui smartphone.
 - **Zero Broken Image:** Foto produk dimuat dengan cepat dan andal menggunakan penyimpanan cloud modern.
+- **Kenyamanan Membaca & Responsivitas Visual (Visual Readability Score):** Teks pada ponsel pintar (< 768px) tidak mengalami line-wrap berlebihan ataupun teks terpotong pada kartu 2-kolom, memastikan navigasi jempol yang ergonomis dan rasio kontras visual yang seimbang di seluruh perangkat.
 - **Keterbacaan Kode & Maintainability:** Arsitektur kode terstruktur ramah pengembang junior dengan konvensi penamaan Bahasa Inggris standar industri dan dokumentasi komentar Bahasa Indonesia bernomor urut langkah.
 - **Keamanan Informasi Error (Zero Technical Leaks):** Tidak ada kebocoran pesan teknis mentah (stack trace, pesan internal Firebase, error code) ke layar pengguna demi kenyamanan pembeli dan keamanan aplikasi.
 

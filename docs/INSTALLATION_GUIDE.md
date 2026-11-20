@@ -442,6 +442,8 @@ export function handleAppError(context: string, error: unknown, fallbackMessage?
    - Seluruh nama variabel, konstanta, fungsi, parameter, nama berkas, dan folder wajib 100% menggunakan Bahasa Inggris standar industri.
    - Seluruh komentar penjelasan di dalam kode wajib 100% menggunakan Bahasa Indonesia komunikatif bernomor langkah pengerjaan (`// Langkah 1: ...`, `// Langkah 2: ...`).
    - Penanganan error wajib memisahkan pesan aman, ramah, dan bebas istilah teknis untuk pengguna vs log teknis lengkap untuk konsol pengembang.
+5. **Skala Tipografi Responsif 3 Tingkatan (Mobile-First):**
+   - Seluruh teks antarmuka wajib mengadopsi skala responsif: Display (`text-3xl md:text-4xl lg:text-5xl`), Heading 1 (`text-2xl md:text-3xl lg:text-4xl`), Heading 2 (`text-xl md:text-[22px] lg:text-2xl`), Body (`text-sm md:text-[15px] lg:text-base`), Caption (`text-xs md:text-sm`), dan Badge (`text-[11px] md:text-xs`).
 
 ---
 

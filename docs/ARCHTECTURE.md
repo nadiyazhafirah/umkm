@@ -66,7 +66,7 @@ Sistem Shafina Craft dirancang dengan pendekatan **Fullstack Modern & Decoupled 
 | **UI Library Core** | React & React DOM | `^19.0.0` | Versi stabil React dengan dukungan Action state, hooks modern, dan integrasi penuh Vite. |
 | **Client Routing** | React Router (DOM) | `^7.2.0` | Standar industri routing deklaratif untuk SPA, mendukung nested layouts dan ProtectedRoute. |
 | **Bahasa Pemrograman** | TypeScript | `^5.7.3` | Menjamin tipe data yang konsisten (tipe produk, pesanan, dan konfigurasi) untuk meminimalkan runtime error. |
-| **Styling Engine** | Tailwind CSS | `^4.0.9` | CSS-first modern engine v4 terbaru menggunakan plugin native `@tailwindcss/vite` tanpa file postcss.config.js. |
+| **Styling Engine** | Tailwind CSS | `^4.0.9` | CSS-first modern engine v4 terbaru menggunakan plugin native `@tailwindcss/vite` tanpa file postcss.config.js. Mendukung tipografi adaptif 3 tingkatan (Mobile, Tablet, Desktop) berbasis token font Plus Jakarta Sans. |
 | **Optimasi Gambar** | react-lazy-load-image-component | `^1.6.2` | Lazy loading foto katalog interaktif dengan efek transisi blur-up dan intersection observer. |
 | **Ikonografi UI Sistem** | Lucide React | `^0.475.0` | Khusus ikon antarmuka umum (pencarian, navigasi, filter keranjang, upload, delete, edit, status). |
 | **Ikonografi Brand & App** | React Icons | `^5.5.0` | Khusus ikon logo resmi aplikasi dan media sosial (WhatsApp `FaWhatsapp`, Instagram `FaInstagram`, TikTok `FaTiktok`). |
@@ -454,6 +454,8 @@ Arsitektur kode Shafina Craft dirancang secara eksplisit agar ramah bagi pengemb
 2. **Komentar Penjelasan (Beginner-Friendly Indonesian with Step Numbers):**
    - Setiap fungsi logika bisnis atau hook interaktif wajib memiliki komentar berbahasa Indonesia yang mendidik, runtut, dan komunikatif.
    - Struktur komentar wajib menyertakan nomor urut langkah (contoh: `// Langkah 1: Validasi input data`, `// Langkah 2: Proses mutasi data`, `// Langkah 3: Perbarui state UI`).
+3. **Penerapan Skala Tipografi Responsif 3 Tingkatan:**
+   - Komponen antarmuka wajib mengadopsi kelas tipografi adaptif sesuai spesifikasi [docs/DESIGN_SYSTEM.md](file:///d:/NADIYA%20ZHAFIRAH%20(Jangan%20Dihapus)/UMKM%20v2/docs/DESIGN_SYSTEM.md) (`text-3xl md:text-4xl lg:text-5xl` untuk headline hero; `text-2xl md:text-3xl lg:text-4xl` untuk judul section; `text-sm md:text-base` untuk body text) guna menjamin estetika visual dan keterbacaan yang ergonomis pada perangkat smartphone, tablet, maupun layar komputer lebar.
 
 ### 6.4. Arsitektur Penanganan Error Terpusat & Pemisahan Logika (User vs Developer)
 Untuk mencegah kebocoran informasi teknis ke calon pembeli sekaligus memberikan pengalaman *debugging* yang cepat bagi pengembang, proyek menerapkan pemisahan ketat pada `src/lib/utils/errorHandler.ts`:

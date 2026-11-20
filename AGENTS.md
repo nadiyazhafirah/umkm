@@ -95,6 +95,18 @@ Agen AI tidak boleh melanggar atau mengubah aturan bisnis inti berikut tanpa izi
   - Teks: Charcoal Espresso (`#2E2427`) untuk keterbacaan tinggi yang lembut.
   - Font: **Plus Jakarta Sans**.
   - Sudut elemen: Membulat lembut (`rounded-2xl`, `rounded-3xl`, `rounded-full`).
+- **Skala Tipografi Responsif 3 Tingkatan (Mobile-First):**
+  - Seluruh komponen UI **WAJIB** menerapkan kelas skala tipografi adaptif dari [docs/DESIGN_SYSTEM.md](file:///d:/NADIYA%20ZHAFIRAH%20(Jangan%20Dihapus)/UMKM%20v2/docs/DESIGN_SYSTEM.md):
+    - Display (Hero Headline): `text-3xl md:text-4xl lg:text-5xl font-bold leading-tight`
+    - Heading 1 (Section Title): `text-2xl md:text-3xl lg:text-4xl font-bold leading-snug`
+    - Heading 2 (Modal & Sub-section): `text-xl md:text-[22px] lg:text-2xl font-semibold`
+    - Heading 3 (Product Title & Filter): `text-sm sm:text-base lg:text-lg font-semibold`
+    - Body Large (Hero Subtitle): `text-[15px] md:text-base lg:text-lg leading-relaxed`
+    - Body Normal (Card Body & Form): `text-sm md:text-[15px] lg:text-base leading-normal`
+    - Caption / Small (DP Note & Hints): `text-xs md:text-sm leading-normal`
+    - Badge / Micro Text: `text-[11px] md:text-xs font-semibold`
+    - Button Text: `text-sm md:text-sm lg:text-base font-semibold`
+  - Dilarang keras menggunakan ukuran font statis desktop pada tampilan mobile agar terhindar dari *line-wrap* berlebihan dan elemen terpotong.
 
 ### 3.4. Pedoman Kode Junior-Friendly, Komentar Edukatif & Penanganan Error Terstruktur
 Setiap penulisan modul, komponen, fungsi utilitas, dan layanan backend **WAJIB** mengikuti pola berikut:
@@ -164,7 +176,8 @@ Bila tugas dikerjakan secara modular atau paralel oleh beberapa agen AI:
 ### A. Frontend & UI Agent
 - **Tanggung Jawab:**
   - Mengimplementasikan seluruh komponen UI publik di `src/components/landing/` dan `src/components/ui/` dengan pendekatan **Mobile-First** secara mutlak.
-  - Memastikan keselarasan 100% dengan [docs/DESIGN_SYSTEM.md](file:///d:/NADIYA%20ZHAFIRAH%20(Jangan%20Dihapus)/UMKM%20v2/docs/DESIGN_SYSTEM.md) untuk tiga tingkatan layout: Mobile, Tablet, dan Desktop.
+  - Memastikan keselarasan 100% dengan [docs/DESIGN_SYSTEM.md](file:///d:/NADIYA%20ZHAFIRAH%20(Jangan%20Dihapus)/UMKM%20v2/docs/DESIGN_SYSTEM.md) untuk tiga tingkatan layout dan skala tipografi responsif: Mobile, Tablet, dan Desktop.
+  - Menerapkan penyesuaian font responsif secara disiplin (Display 30px -> 40px -> 52px; Body 14px -> 15px -> 16px; Badge 11px -> 12px) agar hierarki visual seimbang dan nyaman dibaca.
   - Membangun Hero Section, Katalog Filter (Souvenir, Aksesoris, Rajutan, Ready/PO), dan Footer mulai dari tampilan layar ponsel.
   - Mengimplementasikan modal kalkulator pemesanan & DP (format bottom-sheet pada mobile: lunas 100% tanpa DP untuk Ready Stock, DP 20% untuk PO) dan generator URL WhatsApp terstruktur.
   - Mengimplementasikan section ulasan dinamis di `src/components/landing/Testimonials.tsx` dan `src/components/landing/TestimonialCard.tsx` yang bersumber dari Firestore.
