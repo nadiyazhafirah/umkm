@@ -48,9 +48,9 @@ Agen AI tidak boleh melanggar atau mengubah aturan bisnis inti berikut tanpa izi
    - Proyek ini dikendalikan oleh 5 berkas spesifikasi utama: `docs/PRD.md`, `docs/ARCHTECTURE.md`, `docs/DESIGN_SYSTEM.md`, `AGENTS.md`, dan `docs/INSTALLATION_GUIDE.md`.
    - Setiap kali terjadi penambahan fitur baru, perubahan skema database, modifikasi alur bisnis, maupun pembaruan arsitektur pada salah satu berkas, seluruh Agen AI **WAJIB** secara otomatis dan serempak memperbarui berkas spesifikasi lainnya agar seluruh dokumentasi selalu 100% selaras tanpa kontradiksi.
 9. **Pengelolaan Testimoni Terpusat di Admin (Centralized Testimonials Management):**
-   - Konten ulasan pelanggan wajib dikelola secara dinamis melalui portal admin (`src/pages/admin/AdminTestimonialsPage.tsx`) dan tersimpan di tabel database Supabase `testimonials`. Dilarang keras menuliskan ulasan secara kaku (*hardcoded*) di antarmuka publik.
+   - Konten ulasan pelanggan wajib dikelola secara dinamis melalui portal admin (`src/pages/admin/AdminTestimonialsPage.jsx`) dan tersimpan di tabel database Supabase `testimonials`. Dilarang keras menuliskan ulasan secara kaku (*hardcoded*) di antarmuka publik.
 10. **Standar Rekayasa Junior-Friendly & Pemisahan Error (Junior-Friendly Engineering Mandate):**
-    - **Bahasa Penamaan (Industry-Standard English Naming):** Seluruh nama variabel, konstanta, fungsi, parameter, interface/tipe data, nama berkas (*files*), dan nama direktori (*folders*) **WAJIB 100% menggunakan Bahasa Inggris standar industri** (misal: `calculateTotalPrice()`, `isFreeShipping`, `orderPayload`, `ProductCard.tsx`). Dilarang keras mencampur bahasa (*Indoglish*) pada nama teknis (misal: dilarang `hitungTotal`, `dataBarang`, `simpanProduk`).
+    - **Bahasa Penamaan (Industry-Standard English Naming):** Seluruh nama variabel, konstanta, fungsi, parameter, nama berkas (*files*), dan nama direktori (*folders*) **WAJIB 100% menggunakan Bahasa Inggris standar industri** (misal: `calculateTotalPrice()`, `isFreeShipping`, `orderPayload`, `ProductCard.jsx`). Dilarang keras mencampur bahasa (*Indoglish*) pada nama teknis (misal: dilarang `hitungTotal`, `dataBarang`, `simpanProduk`).
     - **Bahasa Komentar & Penjelasan Kode (Beginner-Friendly Indonesian Comments):** Seluruh komentar penjelasan di dalam kode **WAJIB 100% menggunakan Bahasa Indonesia yang ramah pemula, komunikatif, edukatif, dan memiliki nomor urut langkah pengerjaan yang runtut** (contoh: `// Langkah 1: Memeriksa validasi input form pembeli`, `// Langkah 2: Menghitung rincian pembayaran`, `// Langkah 3: Mengirim pesan ke WhatsApp`).
     - **Pemisahan Ketat Penanganan Error (Strict Error Separation):**
       - **Untuk Pengguna (User-Facing):** Selalu gunakan pesan yang aman, ramah, menenangkan, tidak teknis, dan tidak spesifik (misal: *"Maaf, terjadi kendala saat memuat katalog produk. Silakan coba beberapa saat lagi atau hubungi kami via WhatsApp."*). Dilarang keras mengekspos stack trace, raw query, atau kode internal Supabase/database ke layar pengguna.
@@ -61,22 +61,22 @@ Agen AI tidak boleh melanggar atau mengubah aturan bisnis inti berikut tanpa izi
 ## 3. Standar Koding & Pedoman Teknis
 
 ### 3.1. Framework & Stack (Dengan Versi Spesifik)
-- **Vite (v6.2.x)** dengan **React 19 (v19.0.0)** dan **TypeScript (v5.7.3)** sebagai Single Page Application (SPA).
-- **React Router DOM (v7.2.x):** Untuk sistem routing deklaratif (halaman publik dan Protected Route admin).
-- **Tailwind CSS (v4.0.9):** Menggunakan plugin native `@tailwindcss/vite` untuk modern CSS `@theme` styling (tanpa postcss.config.js).
-- **Optimasi Gambar:** `react-lazy-load-image-component (v1.6.2)` untuk lazy loading foto katalog interaktif.
+- **Vite** dengan **React 19 (v19.3.x)** dan **JavaScript (ESNext/JSX)** sebagai Single Page Application (SPA).
+- **React Router DOM (v7.18.x):** Untuk sistem routing deklaratif (halaman publik dan Protected Route admin).
+- **Tailwind CSS (v4.3.x):** Menggunakan plugin native `@tailwindcss/vite` untuk modern CSS `@theme` styling (tanpa postcss.config.js).
+- **Optimasi Gambar:** `react-lazy-load-image-component (v1.6.3)` untuk lazy loading foto katalog interaktif.
 - **Ikonografi Dual-Library:**
-  - **Lucide React (v0.475.0):** Untuk semua kontrol antarmuka UI sistem (navigasi, search, filter, badge, modal, CRUD).
-  - **React Icons (v5.5.0):** Khusus untuk logo resmi aplikasi & brand media sosial (`react-icons/fa6` untuk `FaWhatsapp`, `FaInstagram`, `FaTiktok`).
-- **Supabase (v2.49.x via `@supabase/supabase-js`):**
+  - **Lucide React (v1.76.x):** Untuk semua kontrol antarmuka UI sistem (navigasi, search, filter, badge, modal, CRUD).
+  - **React Icons (v5.7.x):** Khusus untuk logo resmi aplikasi & brand media sosial (`react-icons/fa6` untuk `FaWhatsapp`, `FaInstagram`, `FaTiktok`).
+- **Supabase (v2.119.x via `@supabase/supabase-js`):**
   - `PostgreSQL Relational Database`: Penyimpanan data dokumen produk, testimoni, dan konfigurasi dengan Row Level Security (RLS).
   - `Supabase Storage`: Penyimpanan berbasis bucket untuk foto produk dan foto testimoni.
   - `Supabase Auth`: Autentikasi pengelola/admin berbasis token sesi JWT.
-- **Utility:** `clsx (v2.1.1)` dan `tailwind-merge (v3.0.1)`.
+- **Utility:** `clsx (v2.1.1)` dan `tailwind-merge (v3.7.x)`.
 
 ### 3.2. Disiplin Kode (Code Quality)
 - **Zero Emoji in Code & UI:** Dilarang menyisipkan emoji Unicode ke dalam antarmuka, teks notifikasi, maupun kode program. Setiap badge (Gratis Ongkir, Estimasi PO, Ready Stock) wajib dirender menggunakan icon SVG resmi (`lucide-react` atau `react-icons`).
-- **Strict TypeScript:** Hindari penggunaan `any`. Selalu buat tipe data di direktori `src/types/` (misal `Product`, `BusinessSettings`, `OrderPayload`).
+- **Junior-Friendly JavaScript:** Menggunakan JavaScript modern (ESNext/JSX) yang bersih, modular, dan terstruktur. Gunakan komentar dokumentasi JSDoc untuk menjelaskan struktur objek data kompleks (misal `Product`, `BusinessSettings`, `OrderPayload`) di direktori `src/constants/` atau fungsi layanan.
 - **Disiplin Ketat Mobile-First:**
   - Kode antarmuka wajib dirancang dari ukuran layar terkecil (smartphone 360px - 414px) sebagai styling default tanpa prefix breakpoint Tailwind.
   - Terapkan prefix `md:` secara disiplin hanya untuk adaptasi layout Tablet (768px - 1023px) dan prefix `lg:` / `xl:` untuk Desktop (>= 1024px).
@@ -111,29 +111,29 @@ Agen AI tidak boleh melanggar atau mengubah aturan bisnis inti berikut tanpa izi
 ### 3.4. Pedoman Kode Junior-Friendly, Komentar Edukatif & Penanganan Error Terstruktur
 Setiap penulisan modul, komponen, fungsi utilitas, dan layanan backend **WAJIB** mengikuti pola berikut:
 
-```typescript
-// Contoh Pola Penulisan Junior-Friendly:
+```javascript
+// Contoh Pola Penulisan Junior-Friendly (JavaScript):
 
-// Langkah 1: Tentukan tipe data dengan Bahasa Inggris standar industri
-interface OrderSummaryPayload {
-  productId: string;
-  unitPrice: number;
-  orderQuantity: number;
-  productType: "ready" | "po";
-}
+/**
+ * @typedef {Object} OrderSummaryPayload
+ * @property {string} productId - ID produk
+ * @property {number} unitPrice - Harga satuan produk
+ * @property {number} orderQuantity - Jumlah pesanan
+ * @property {"ready" | "po"} productType - Status ketersediaan produk
+ */
 
-// Langkah 2: Buat fungsi dengan nama deskriptif berbahasa Inggris dan komentar edukatif berbahasa Indonesia
-export function calculatePaymentBreakdown(payload: OrderSummaryPayload) {
+// Langkah 1: Buat fungsi dengan nama deskriptif berbahasa Inggris dan komentar edukatif berbahasa Indonesia
+export function calculatePaymentBreakdown(payload) {
   try {
-    // Langkah 2.1: Validasi input data pesanan agar tidak terjadi nilai minus atau nol
-    if (payload.orderQuantity <= 0) {
+    // Langkah 1.1: Validasi input data pesanan agar tidak terjadi nilai minus atau nol
+    if (!payload || payload.orderQuantity <= 0) {
       throw new Error("Invalid quantity: Order quantity must be at least 1.");
     }
 
-    // Langkah 2.2: Hitung total belanja produk
+    // Langkah 1.2: Hitung total belanja produk
     const totalAmount = payload.unitPrice * payload.orderQuantity;
 
-    // Langkah 2.3: Terapkan aturan bisnis pembayaran (Ready Stock = Lunas 100%, PO = DP 20%)
+    // Langkah 1.3: Terapkan aturan bisnis pembayaran (Ready Stock = Lunas 100%, PO = DP 20%)
     if (payload.productType === "ready") {
       return {
         totalAmount,
@@ -153,15 +153,15 @@ export function calculatePaymentBreakdown(payload: OrderSummaryPayload) {
       paymentStatus: "DOWN_PAYMENT_20_PERCENT"
     };
 
-  } catch (error: any) {
-    // Langkah 2.4 (Untuk Developer): Catat detail teknis selengkap-lengkapnya di konsol
+  } catch (error) {
+    // Langkah 1.4 (Untuk Developer): Catat detail teknis selengkap-lengkapnya di konsol
     console.error("[calculatePaymentBreakdown] Terjadi kendala saat kalkulasi pesanan:", {
       errorMessage: error?.message,
       errorStack: error?.stack,
       inputPayload: payload
     });
 
-    // Langkah 2.5 (Untuk Pengguna): Kembalikan pesan aman, santun, dan tidak memuat istilah teknis
+    // Langkah 1.5 (Untuk Pengguna): Kembalikan pesan aman, santun, dan tidak memuat istilah teknis
     throw new Error("Maaf, terjadi kendala saat menghitung rincian pesanan. Silakan periksa kembali jumlah pesanan Anda.");
   }
 }
@@ -180,17 +180,17 @@ Bila tugas dikerjakan secara modular atau paralel oleh beberapa agen AI:
   - Menerapkan penyesuaian font responsif secara disiplin (Display 30px -> 40px -> 52px; Body 14px -> 15px -> 16px; Badge 11px -> 12px) agar hierarki visual seimbang dan nyaman dibaca.
   - Membangun Hero Section, Katalog Filter (Souvenir, Aksesoris, Rajutan, Ready/PO), dan Footer mulai dari tampilan layar ponsel.
   - Mengimplementasikan modal kalkulator pemesanan & DP (format bottom-sheet pada mobile: lunas 100% tanpa DP untuk Ready Stock, DP 20% untuk PO) dan generator URL WhatsApp terstruktur.
-  - Mengimplementasikan section ulasan dinamis di `src/components/landing/Testimonials.tsx` dan `src/components/landing/TestimonialCard.tsx` yang bersumber dari Supabase.
-  - Membangun tampilan peta interaktif workshop di `src/components/landing/LocationMapSection.tsx` (Google Maps embed & tombol buka peta).
+  - Mengimplementasikan section ulasan dinamis di `src/components/landing/Testimonials.jsx` dan `src/components/landing/TestimonialCard.jsx` yang bersumber dari Supabase.
+  - Membangun tampilan peta interaktif workshop di `src/components/landing/LocationMapSection.jsx` (Google Maps embed & tombol buka peta).
 
 ### B. Admin & Backend Agent
 - **Tanggung Jawab:**
-  - Menginisialisasi koneksi Supabase di `src/lib/supabase/client.ts`.
+  - Menginisialisasi koneksi Supabase di `src/lib/supabase/client.js`.
   - Membangun halaman login admin dan proteksi rute dashboard (`src/pages/admin/` via `ProtectedRoute` dan Supabase Auth).
   - Mengimplementasikan fitur CRUD produk yang responsif dan nyaman digunakan dari layar smartphone pemilik usaha: Tambah produk, edit harga dinamis, ubah status Ready/PO, serta durasi PO per kategori.
-  - Membangun antarmuka Manajemen Testimoni (`src/pages/admin/AdminTestimonialsPage.tsx`), komponen `TestimonialTable.tsx`, form modal tambah/edit testimoni, serta fungsi upload foto profil pembeli/bukti chat ke Supabase Storage.
+  - Membangun antarmuka Manajemen Testimoni (`src/pages/admin/AdminTestimonialsPage.jsx`), komponen `TestimonialTable.jsx`, form modal tambah/edit testimoni, serta fungsi upload foto profil pembeli/bukti chat ke Supabase Storage.
   - Membangun komponen `ImageUploader` yang memungkinkan pemilihan foto langsung dari galeri HP/laptop dan mengunggahnya ke Supabase Storage bucket `products`.
-  - Membangun antarmuka Pengaturan Usaha (`src/pages/admin/AdminSettingsPage.tsx`) lengkap: profil brand, nomor WhatsApp, alamat workshop Padang, link Google Maps & iframe embed URL, rekening bank transfer DP, dan konfigurasi default PO per kategori.
+  - Membangun antarmuka Pengaturan Usaha (`src/pages/admin/AdminSettingsPage.jsx`) lengkap: profil brand, nomor WhatsApp, alamat workshop Padang, link Google Maps & iframe embed URL, rekening bank transfer DP, dan konfigurasi default PO per kategori.
 
 ### C. QA & Verification Agent
 - **Tanggung Jawab:**
@@ -207,31 +207,31 @@ Bila tugas dikerjakan secara modular atau paralel oleh beberapa agen AI:
 Setiap agen yang mengimplementasikan kode proyek harus mengikuti urutan langkah ini:
 
 1. **Langkah 1: Inisialisasi Proyek & Dependensi**
-   - Setup project Vite (v6.2.x) + React 19 (v19.0.0) + TypeScript (v5.7.3).
-   - Install dependencies pendukung (`react-router-dom@^7.2.0`, `tailwindcss@^4.0.9`, `@tailwindcss/vite@^4.0.9`, `react-lazy-load-image-component@^1.6.2`, `@supabase/supabase-js@^2.49.1`, `lucide-react@^0.475.0`, `react-icons@^5.5.0`, `clsx@^2.1.1`, `tailwind-merge@^3.0.1`).
+   - Setup project Vite + React 19 + JavaScript (ESNext/JSX).
+   - Install dependencies pendukung (`react-router-dom`, `tailwindcss`, `@tailwindcss/vite`, `react-lazy-load-image-component`, `@supabase/supabase-js`, `lucide-react`, `react-icons`, `clsx`, `tailwind-merge`).
    - Setup konfigurasi token warna Soft Pastel pada `src/index.css` (Tailwind v4 `@theme`).
    - Setup font Plus Jakarta Sans pada `index.html`.
 
 2. **Langkah 2: Konfigurasi Supabase**
-   - Buat helper inisialisasi di `src/lib/supabase/client.ts`.
+   - Buat helper inisialisasi di `src/lib/supabase/client.js`.
    - Buat fungsi query Supabase untuk produk (`getProducts`, `addProduct`, `updateProduct`, `deleteProduct`).
    - Buat fungsi query Supabase untuk testimoni (`getTestimonials`, `addTestimonial`, `updateTestimonial`, `deleteTestimonial`).
    - Buat fungsi storage untuk upload dan delete foto produk serta foto testimoni di Supabase Storage buckets (`products`, `testimonials`).
 
 3. **Langkah 3: Pembuatan Komponen Publik (Landing Page) — Mobile-First**
-   - Buat komponen `HeroSection.tsx`, `CatalogSection.tsx`, `ProductCard.tsx` dengan basis tampilan mobile terlebih dahulu sebelum menambahkan styling tablet (`md:`) dan desktop (`lg:`).
+   - Buat komponen `HeroSection.jsx`, `CatalogSection.jsx`, `ProductCard.jsx` dengan basis tampilan mobile terlebih dahulu sebelum menambahkan styling tablet (`md:`) dan desktop (`lg:`).
    - Implementasikan filter kategori (Souvenir, Aksesoris, Rajutan) dan status (Ready / PO) dalam format scrollable pills untuk mobile dan wrapping flex untuk tablet/desktop.
-   - Buat `OrderModal.tsx` dengan kalkulator pembayaran adaptif (Ready Stock lunas 100% tanpa DP, Pre-Order DP 20% otomatis) dan pilihan lokasi kirim (Padang = Gratis Ongkir, Luar Padang = Ekspedisi).
-   - Buat komponen `Testimonials.tsx` dan `TestimonialCard.tsx` untuk menampilkan ulasan dinamis dari Supabase.
-   - Buat komponen `LocationMapSection.tsx` untuk menampilkan peta interaktif Google Maps lokasi workshop.
-   - Buat generator teks WhatsApp di `src/lib/utils/whatsapp.ts`.
+   - Buat `OrderModal.jsx` dengan kalkulator pembayaran adaptif (Ready Stock lunas 100% tanpa DP, Pre-Order DP 20% otomatis) dan pilihan lokasi kirim (Padang = Gratis Ongkir, Luar Padang = Ekspedisi).
+   - Buat komponen `Testimonials.jsx` dan `TestimonialCard.jsx` untuk menampilkan ulasan dinamis dari Supabase.
+   - Buat komponen `LocationMapSection.jsx` untuk menampilkan peta interaktif Google Maps lokasi workshop.
+   - Buat generator teks WhatsApp di `src/lib/utils/whatsapp.js`.
 
 4. **Langkah 4: Pembuatan Dashboard Admin — Mobile-First**
-   - Buat halaman login admin di `src/pages/admin/AdminLoginPage.tsx`.
-   - Buat antarmuka manajemen produk di `src/pages/admin/AdminProductsPage.tsx` yang adaptif di layar smartphone pemilik usaha.
-   - Buat antarmuka manajemen testimoni di `src/pages/admin/AdminTestimonialsPage.tsx` dan `TestimonialTable.tsx`.
-   - Buat form tambah/edit produk lengkap dengan `ImageUploader.tsx`.
-   - Buat form Pengaturan Usaha di `src/pages/admin/AdminSettingsPage.tsx` (profil, kontak, alamat Padang, maps, rekening DP, durasi PO).
+   - Buat halaman login admin di `src/pages/admin/AdminLoginPage.jsx`.
+   - Buat antarmuka manajemen produk di `src/pages/admin/AdminProductsPage.jsx` yang adaptif di layar smartphone pemilik usaha.
+   - Buat antarmuka manajemen testimoni di `src/pages/admin/AdminTestimonialsPage.jsx` dan `TestimonialTable.jsx`.
+   - Buat form tambah/edit produk lengkap dengan `ImageUploader.jsx`.
+   - Buat form Pengaturan Usaha di `src/pages/admin/AdminSettingsPage.jsx` (profil, kontak, alamat Padang, maps, rekening DP, durasi PO).
 
 5. **Langkah 5: Verifikasi & Siap Deploy**
    - Pengujian integrasi lokal (tambah produk & testimoni via admin -> cek muncul di landing page publik -> coba klik order ke WhatsApp).
@@ -243,7 +243,7 @@ Setiap agen yang mengimplementasikan kode proyek harus mengikuti urutan langkah 
 ## 6. Definisi Selesai (Definition of Done - DoD)
 
 Sebuah fitur atau modul dinyatakan selesai jika:
-- [ ] Kode bebas dari TypeScript error dan linting error.
+- [ ] Kode bebas dari kesalahan sintaks dan linting error.
 - [ ] Seluruh kode sumber, string antarmuka, dan dokumentasi 100% bebas dari karakter emoji Unicode (Zero Emoji).
 - [ ] Tampilan antarmuka mengikuti spesifikasi warna, radius, dan tipografi `DESIGN_SYSTEM.md`.
 - [ ] Aturan bisnis (Ready Stock lunas 100% tanpa DP, PO DP 20%, PO Rajutan 1 bulan, Free Ongkir Padang) berjalan secara otomatis dan akurat.

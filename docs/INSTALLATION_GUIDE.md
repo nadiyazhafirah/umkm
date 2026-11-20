@@ -1,5 +1,5 @@
 # Panduan Instalasi Dependensi & Setup Awal Proyek
-## Shafina Craft (Vite + React 19 + TypeScript + Tailwind CSS v4)
+## Shafina Craft (Vite + React 19 + JavaScript + Tailwind CSS v4)
 
 ---
 
@@ -24,197 +24,149 @@ npm -v
 
 Berikut adalah daftar pustaka yang digunakan dalam arsitektur Shafina Craft beserta tautan resmi untuk referensi dokumentasi dan panduan API:
 
-| Pustaka / Ekosistem | Versi Target | Kategori | Tautan Dokumentasi Resmi |
+| Pustaka / Ekosistem | Versi Terpasang | Kategori | Tautan Dokumentasi Resmi |
 |:---|:---|:---|:---|
-| **Vite** | `^6.2.0` | Build Tool & Dev Server | [https://vite.dev/](https://vite.dev/) |
-| **React** | `^19.0.0` | UI Library Core | [https://react.dev/](https://react.dev/) |
-| **React DOM** | `^19.0.0` | DOM Renderer untuk React | [https://react.dev/](https://react.dev/) |
-| **React Router DOM** | `^7.2.0` | Client-Side Routing | [https://reactrouter.com/](https://reactrouter.com/) |
-| **Tailwind CSS** | `^4.0.9` | Styling & CSS Utility Engine | [https://tailwindcss.com/](https://tailwindcss.com/) |
-| **@tailwindcss/vite** | `^4.0.9` | Plugin Native Vite Tailwind v4 | [https://tailwindcss.com/docs/installation/framework-guides/vite](https://tailwindcss.com/docs/installation/framework-guides/vite) |
-| **Supabase JS SDK** | `^2.49.1` | BaaS (PostgreSQL, Storage, Auth) | [https://supabase.com/docs](https://supabase.com/docs) |
-| **Lucide React** | `^0.475.0` | Ikonografi UI Sistem | [https://lucide.dev/](https://lucide.dev/) |
-| **React Icons** | `^5.5.0` | Ikon Brand Resmi & Media Sosial | [https://react-icons.github.io/react-icons/](https://react-icons.github.io/react-icons/) |
+| **Vite** | `^8.3.x` | Build Tool & Dev Server | [https://vite.dev/](https://vite.dev/) |
+| **React** | `^19.3.x` | UI Library Core | [https://react.dev/](https://react.dev/) |
+| **React DOM** | `^19.3.x` | DOM Renderer untuk React | [https://react.dev/](https://react.dev/) |
+| **React Router DOM** | `^7.18.x` | Client-Side Routing | [https://reactrouter.com/](https://reactrouter.com/) |
+| **Tailwind CSS** | `^4.3.x` | Styling & CSS Utility Engine | [https://tailwindcss.com/](https://tailwindcss.com/) |
+| **@tailwindcss/vite** | `^4.3.x` | Plugin Native Vite Tailwind v4 | [https://tailwindcss.com/docs/installation/framework-guides/vite](https://tailwindcss.com/docs/installation/framework-guides/vite) |
+| **Supabase JS SDK** | `^2.119.x` | BaaS (PostgreSQL, Storage, Auth) | [https://supabase.com/docs](https://supabase.com/docs) |
+| **Lucide React** | `^1.76.x` | Ikonografi UI Sistem | [https://lucide.dev/](https://lucide.dev/) |
+| **React Icons** | `^5.7.x` | Ikon Brand Resmi & Media Sosial | [https://react-icons.github.io/react-icons/](https://react-icons.github.io/react-icons/) |
 | **clsx** | `^2.1.1` | Penggabungan Kelas Kondisional | [https://www.npmjs.com/package/clsx](https://www.npmjs.com/package/clsx) |
-| **tailwind-merge** | `^3.0.1` | Resolusi Konflik Kelas Tailwind | [https://www.npmjs.com/package/tailwind-merge](https://www.npmjs.com/package/tailwind-merge) |
-| **react-lazy-load-image-component** | `^1.6.2` | Optimasi & Lazy Loading Gambar | [https://www.npmjs.com/package/react-lazy-load-image-component](https://www.npmjs.com/package/react-lazy-load-image-component) |
-| **TypeScript** | `^5.7.3` | Type System & Static Checking | [https://www.typescriptlang.org/](https://www.typescriptlang.org/) |
+| **tailwind-merge** | `^3.7.x` | Resolusi Konflik Kelas Tailwind | [https://www.npmjs.com/package/tailwind-merge](https://www.npmjs.com/package/tailwind-merge) |
+| **react-lazy-load-image-component** | `^1.6.3` | Optimasi & Lazy Loading Gambar | [https://www.npmjs.com/package/react-lazy-load-image-component](https://www.npmjs.com/package/react-lazy-load-image-component) |
 
 ---
 
-## 3. Alur Instalasi Perintah CLI Bertahap (Opsi B)
+## 3. Alur Instalasi Perintah CLI
 
-Jalankan perintah-perintah berikut di terminal pada direktori utama proyek:
+Berikut adalah alur perintah yang dijalankan untuk menginisialisasi proyek di direktori saat ini:
 
 ```powershell
 cd "d:\NADIYA ZHAFIRAH (Jangan Dihapus)\UMKM v2"
 ```
 
-### Langkah 1: Inisialisasi `package.json` (Jika Belum Ada)
-
-Bila direktori proyek belum memiliki berkas `package.json`, inisialisasi terlebih dahulu dengan:
-
+### 3.1. Inisialisasi Proyek Vite React JavaScript
 ```powershell
-npm init -y
+npm create vite@latest .
+```
+*(Saat muncul dialog interaktif di terminal: pilih **Ignore files and continue** -> pilih framework **React** -> pilih varian **JavaScript**)*
+
+### 3.2. Instalasi Dependensi Dasar Proyek
+```powershell
+npm install
 ```
 
-### Langkah 2: Instalasi Dependensi Produksi (Production Dependencies)
-
-Pustaka-pustaka ini akan digunakan saat aplikasi berjalan di peramban (browser) pengguna:
-
+### 3.3. Instalasi Paket Dependensi Pendukung
 ```powershell
-npm install react@^19.0.0 react-dom@^19.0.0 react-router-dom@^7.2.0 @supabase/supabase-js@^2.49.1 lucide-react@^0.475.0 react-icons@^5.5.0 clsx@^2.1.1 tailwind-merge@^3.0.1 react-lazy-load-image-component@^1.6.2
-```
-
-**Rincian dependensi yang terpasang:**
-- `react` & `react-dom`: Mesin utama antarmuka berbasis komponen React 19.
-- `react-router-dom`: Pengatur routing SPA (rute publik dan dashboard admin).
-- `@supabase/supabase-js`: SDK komunikasi ke database PostgreSQL Supabase, Supabase Storage, dan Supabase Authentication.
-- `lucide-react`: Ikon navigasi, aksi CRUD, pencarian, dan status sistem.
-- `react-icons`: Ikon logo resmi aplikasi WhatsApp, Instagram, dan TikTok.
-- `clsx` & `tailwind-merge`: Pustaka pembantu fungsi `cn()` untuk kelas dinamis bebas konflik.
-- `react-lazy-load-image-component`: Komponen rendering gambar hemat data dengan efek transisi blur.
-
-### Langkah 3: Instalasi Dependensi Pengembangan (DevDependencies)
-
-Pustaka-pustaka ini digunakan untuk kebutuhan kompilasi, build tool, tipe data TypeScript, dan bundling:
-
-```powershell
-npm install -D vite@^6.2.0 @vitejs/plugin-react@^4.3.4 tailwindcss@^4.0.9 @tailwindcss/vite@^4.0.9 typescript@^5.7.3 @types/node@^22.13.0 @types/react@^19.0.10 @types/react-dom@^19.0.4 @types/react-lazy-load-image-component@^1.6.4
-```
-
-**Rincian devDependencies yang terpasang:**
-- `vite`: Server pengembang cepat dan bundler produksi berbasis Rollup/esbuild.
-- `@vitejs/plugin-react`: Plugin resmi React untuk Fast Refresh dan JSX transformer pada Vite.
-- `tailwindcss` & `@tailwindcss/vite`: Engine Tailwind CSS v4 terbaru beserta plugin native untuk integrasi langsung tanpa PostCSS.
-- `typescript` & paket `@types/*`: Definisi tipe data statis untuk mencegah bug saat pengembangan.
-
----
-
-### Alternatif: Instalasi Sekaligus (All-in-One CLI)
-
-Bila Anda ingin menginstal seluruh dependensi sekaligus dalam satu kali eksekusi:
-
-```powershell
-npm install react@^19.0.0 react-dom@^19.0.0 react-router-dom@^7.2.0 @supabase/supabase-js@^2.49.1 lucide-react@^0.475.0 react-icons@^5.5.0 clsx@^2.1.1 tailwind-merge@^3.0.1 react-lazy-load-image-component@^1.6.2 && npm install -D vite@^6.2.0 @vitejs/plugin-react@^4.3.4 tailwindcss@^4.0.9 @tailwindcss/vite@^4.0.9 typescript@^5.7.3 @types/node@^22.13.0 @types/react@^19.0.10 @types/react-dom@^19.0.4 @types/react-lazy-load-image-component@^1.6.4
+npm i react-router-dom
+npm install tailwindcss @tailwindcss/vite
+npm install lucide-react
+npm install react-icons --save
+npm i react-lazy-load-image-component
+npm i clsx
+npm i tailwind-merge
+npm install @supabase/supabase-js
 ```
 
 ---
 
 ## 4. Konfigurasi Awal Berkas Proyek
 
-Setelah seluruh paket terpasang, siapkan berkas-berkas konfigurasi berikut di direktori proyek:
-
 ### 4.1. Berkas `package.json`
 
-Pastikan bagian `scripts` dan `"type": "module"` sudah sesuai:
+Hasil manifest `package.json` proyek yang telah terpasang:
 
 ```json
 {
-  "name": "shafina-craft",
-  "version": "0.1.0",
+  "name": "umkm-shafina-craft",
   "private": true,
+  "version": "0.1.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
+    "build": "vite build",
+    "lint": "eslint .",
     "preview": "vite preview"
   },
   "dependencies": {
-    "@supabase/supabase-js": "^2.49.1",
+    "@supabase/supabase-js": "^2.119.2",
+    "@tailwindcss/vite": "^4.3.5",
     "clsx": "^2.1.1",
-    "lucide-react": "^0.475.0",
-    "react": "^19.0.0",
-    "react-dom": "^19.0.0",
-    "react-icons": "^5.5.0",
-    "react-lazy-load-image-component": "^1.6.2",
-    "react-router-dom": "^7.2.0",
-    "tailwind-merge": "^3.0.1"
+    "lucide-react": "^1.76.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-icons": "^5.7.0",
+    "react-lazy-load-image-component": "^1.6.3",
+    "react-router-dom": "^7.18.6",
+    "tailwind-merge": "^3.7.1",
+    "tailwindcss": "^4.3.5"
   },
   "devDependencies": {
-    "@tailwindcss/vite": "^4.0.9",
-    "@types/node": "^22.13.0",
-    "@types/react": "^19.0.10",
-    "@types/react-dom": "^19.0.4",
-    "@types/react-lazy-load-image-component": "^1.6.4",
-    "@vitejs/plugin-react": "^4.3.4",
-    "tailwindcss": "^4.0.9",
-    "typescript": "^5.7.3",
-    "vite": "^6.2.0"
+    "@eslint/js": "^10.0.1",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.1.2",
+    "eslint": "^10.14.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "eslint-plugin-react-refresh": "^0.5.7",
+    "globals": "^17.13.0",
+    "vite": "^8.3.6"
   }
 }
 ```
 
 ---
 
-### 4.2. Berkas `vite.config.ts`
+### 4.2. Berkas `vite.config.js`
 
-Buat berkas `vite.config.ts` di direktori akar untuk mengaktifkan plugin React, Tailwind v4, dan path alias `@`:
+Berkas konfigurasi Vite dengan plugin `@tailwindcss/vite`, plugin React, serta konfigurasi path alias `@`:
 
-```typescript
-import { defineConfig } from "vite";
-import react from "@vitejs/plugin-react";
-import tailwindcss from "@tailwindcss/vite";
-import path from "path";
+```javascript
+import { defineConfig } from 'vite'
+import react from '@vitejs/plugin-react'
+import tailwindcss from '@tailwindcss/vite'
+import path from 'path'
+import { fileURLToPath } from 'url'
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url))
 
 export default defineConfig({
-  plugins: [
-    react(),
-    tailwindcss(),
-  ],
+  plugins: [react(), tailwindcss()],
   resolve: {
     alias: {
-      "@": path.resolve(__dirname, "./src"),
+      '@': path.resolve(__dirname, './src'),
     },
   },
-});
+})
 ```
 
 ---
 
-### 4.3. Berkas `tsconfig.json`
+### 4.3. Struktur Modul & Penataan Ekstensi Berkas (JavaScript & JSX)
 
-Buat berkas konfigurasi TypeScript `tsconfig.json`:
+Seluruh komponen UI antarmuka menggunakan format ekstensi `.jsx` (misalnya `src/App.jsx`, `src/pages/public/HomePage.jsx`, `src/components/landing/ProductCard.jsx`), sedangkan file modul logika dan layanan backend menggunakan ekstensi `.js` (misalnya `src/lib/supabase/client.js`, `src/lib/utils/cn.js`).
 
-```json
-{
-  "compilerOptions": {
-    "target": "ES2022",
-    "useDefineForClassFields": true,
-    "lib": ["ES2022", "DOM", "DOM.Iterable"],
-    "module": "ESNext",
-    "skipLibCheck": true,
-    "moduleResolution": "bundler",
-    "allowImportingTsExtensions": true,
-    "resolveJsonModule": true,
-    "isolatedModules": true,
-    "noEmit": true,
-    "jsx": "react-jsx",
-    "strict": true,
-    "noUnusedLocals": true,
-    "noUnusedParameters": true,
-    "noFallthroughCasesInSwitch": true,
-    "baseUrl": ".",
-    "paths": {
-      "@/*": ["src/*"]
-    }
-  },
-  "include": ["src", "vite.config.ts"]
-}
-```
+Dengan menggunakan JavaScript modern (ESNext/JSX):
+- Tidak diperlukan file konfigurasi `tsconfig.json`.
+- Tidak diperlukan dependensi `@types/*`.
+- Proses build dan development berjalan sangat cepat dengan perintah `vite` dan `vite build`.
 
 ---
 
 ### 4.4. Berkas `index.html`
 
-Buat berkas `index.html` di direktori akar:
+Berkas `index.html` di direktori akar memuat preconnect Google Fonts, font Plus Jakarta Sans, dan mounting script `/src/main.jsx`:
 
 ```html
 <!doctype html>
 <html lang="id">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.ico" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Shafina Craft — Kriya &amp; Rajutan Handmade Padang</title>
     <!-- Google Fonts: Plus Jakarta Sans -->
@@ -227,7 +179,7 @@ Buat berkas `index.html` di direktori akar:
   </head>
   <body class="bg-[#FFF9F5] text-[#2E2427] antialiased selection:bg-[#E89BA7] selection:text-white">
     <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
+    <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>
 ```
@@ -280,16 +232,16 @@ body {
 
 ---
 
-### 4.6. Berkas `src/lib/utils/cn.ts`
+### 4.6. Berkas `src/lib/utils/cn.js`
 
-Buat fungsi helper penggabung kelas dinamis di `src/lib/utils/cn.ts` dengan pola penamaan Bahasa Inggris dan komentar edukatif berbahasa Indonesia:
+Buat fungsi helper penggabung kelas dinamis di `src/lib/utils/cn.js` dengan pola penamaan Bahasa Inggris dan komentar edukatif berbahasa Indonesia:
 
-```typescript
-import { clsx, type ClassValue } from "clsx";
+```javascript
+import { clsx } from "clsx";
 import { twMerge } from "tailwind-merge";
 
 // Langkah 1: Fungsi utilitas untuk menggabungkan class Tailwind secara dinamis dan aman
-export function cn(...inputs: ClassValue[]) {
+export function cn(...inputs) {
   // Langkah 2: Gabungkan input argumen kelas dengan clsx, kemudian selesaikan konflik spesifisitas dengan tailwind-merge
   return twMerge(clsx(inputs));
 }
@@ -326,85 +278,69 @@ Buat berkas `vercel.json` di root direktori untuk menangani routing SPA saat dep
 
 ---
 
-### 4.9. Berkas Definisi Tipe Testimoni (`src/types/testimonial.ts`)
+### 4.9. Skema Objek Testimoni & Pengaturan Usaha (JSDoc di `src/constants/models.js`)
 
-Buat berkas tipe data TypeScript di `src/types/testimonial.ts` untuk mendukung fitur manajemen testimoni di admin dan landing page publik:
+Struktur data pada JavaScript didokumentasikan menggunakan komentar JSDoc untuk panduan pengembang tanpa memerlukan compiler TypeScript:
 
-```typescript
-export interface Testimonial {
-  id: string;                    // UUID Supabase
-  customerName: string;          // Nama pembeli, misal: "Rina S."
-  customerCity?: string;         // Asal kota/wilayah, misal: "Padang"
-  rating: number;                // Skor kepuasan (1 - 5)
-  reviewText: string;            // Teks ulasan pembeli
-  productName?: string;          // Nama produk kriya yang dipesan (opsional)
-  avatarUrl?: string;            // URL publik foto pembeli dari Supabase Storage
-  avatarStoragePath?: string;    // Path file di Supabase Storage untuk penghapusan
-  isActive: boolean;             // Menentukan apakah tampil di landing page publik
-  isFeatured: boolean;           // Menentukan apakah tampil di highlight utama / carousel
-  createdAt: string;
-}
+```javascript
+/**
+ * @typedef {Object} Testimonial
+ * @property {string} id - UUID Supabase
+ * @property {string} customerName - Nama pembeli, misal: "Rina S."
+ * @property {string} [customerCity="Kota Padang"] - Asal kota/wilayah
+ * @property {number} rating - Skor kepuasan (1 - 5)
+ * @property {string} reviewText - Teks ulasan pembeli
+ * @property {string} [productName] - Nama produk kriya yang dipesan
+ * @property {string} [avatarUrl] - URL publik foto pembeli dari Supabase Storage
+ * @property {string} [avatarStoragePath] - Path file di Supabase Storage
+ * @property {boolean} isActive - Status tampil di landing page publik
+ * @property {boolean} isFeatured - Status tampil di highlight utama
+ * @property {string} createdAt - Tanggal ulasan dibuat
+ */
+
+/**
+ * @typedef {Object} BusinessSettings
+ * @property {string} brandName - "Shafina Craft"
+ * @property {string} tagline - "Kriya & Rajutan Handmade Khas Padang"
+ * @property {string} description - Deskripsi profil toko
+ * @property {string} [logoUrl] - URL logo dari Supabase Storage
+ * @property {string} whatsappNumber - Nomor WhatsApp utama pesanan
+ * @property {string} [altWhatsappNumber] - Nomor WhatsApp alternatif
+ * @property {string} fullAddress - Alamat fisik workshop di Padang
+ * @property {string} city - "Kota Padang"
+ * @property {string} [googleMapsUrl] - Tautan Google Maps untuk aplikasi HP
+ * @property {string} [googleMapsEmbedUrl] - URL Iframe Embed Google Maps untuk web
+ * @property {string} workshopHours - Jam operasional workshop
+ * @property {string} freeShippingCoverage - Cakupan Gratis Ongkir Padang
+ * @property {string[]} supportedCouriers - Daftar ekspedisi pengiriman luar Padang
+ * @property {number} defaultDpPercent - Persentase minimal DP untuk PO (default: 20)
+ * @property {number} defaultPoDurationRajutanDays - Durasi standar PO Rajutan (30 hari)
+ * @property {number} defaultPoDurationAksesorisDays - Durasi standar PO Aksesoris (14 hari)
+ * @property {number} defaultPoDurationSouvenirDays - Durasi standar PO Souvenir (14 hari)
+ * @property {Array<{bankName: string, accountNumber: string, accountHolder: string}>} bankAccounts - Rekening bank
+ * @property {string} [instagramUrl] - Link Instagram
+ * @property {string} [tiktokUrl] - Link TikTok
+ */
 ```
 
 ---
 
-### 4.10. Berkas Definisi Tipe Pengaturan Usaha (`src/types/settings.ts`)
+### 4.10. Berkas Helper Penanganan Error Terpusat (`src/lib/utils/errorHandler.js`)
 
-Buat berkas tipe data TypeScript di `src/types/settings.ts` yang mencakup profil brand, rekening transfer (lunas & DP), durasi PO default, dan URL peta Google Maps:
+Buat berkas helper penanganan error di `src/lib/utils/errorHandler.js` yang mempraktikkan pemisahan pesan aman untuk pengguna vs detail teknis untuk developer:
 
-```typescript
-export interface BusinessSettings {
-  brandName: string;                     // "Shafina Craft"
-  tagline: string;                       // "Kriya & Rajutan Handmade Khas Padang"
-  description: string;                   // Deskripsi profil toko
-  logoUrl?: string;                      // URL logo dari Supabase Storage
-  whatsappNumber: string;                // Nomor WhatsApp utama pesanan
-  altWhatsappNumber?: string;            // Nomor WhatsApp alternatif
-  fullAddress: string;                   // Alamat fisik workshop di Padang
-  city: string;                          // "Kota Padang"
-  googleMapsUrl?: string;                // Tautan Google Maps untuk aplikasi HP
-  googleMapsEmbedUrl?: string;           // URL Iframe Embed Google Maps untuk web
-  workshopHours?: string;                // Jam operasional workshop
-  freeShippingCoverage: string;          // Cakupan Gratis Ongkir Padang
-  supportedCouriers: string[];           // Daftar ekspedisi pengiriman luar Padang
-  defaultDpPercent: number;              // Persentase minimal DP untuk PO (default: 20)
-  defaultPoDurationRajutanDays: number;  // Durasi standar PO Rajutan (30 hari)
-  defaultPoDurationAksesorisDays: number;// Durasi standar PO Aksesoris (14 hari)
-  defaultPoDurationSouvenirDays: number; // Durasi standar PO Souvenir (14 hari)
-  bankAccounts: Array<{
-    bankName: string;
-    accountNumber: string;
-    accountHolder: string;
-  }>;
-  instagramUrl?: string;
-  tiktokUrl?: string;
-  marketplaceUrl?: string;
-  updatedAt: any;
-}
-```
-
----
-
-### 4.11. Berkas Helper Penanganan Error Terpusat (`src/lib/utils/errorHandler.ts`)
-
-Buat berkas helper penanganan error di `src/lib/utils/errorHandler.ts` yang mempraktikkan pemisahan pesan aman untuk pengguna vs detail teknis untuk developer:
-
-```typescript
-// Langkah 1: Definisikan tipe struktur balikan error yang aman
-export interface AppErrorResponse {
-  userMessage: string;
-  developerDetails?: unknown;
-}
-
-// Langkah 2: Buat fungsi penanganan error yang mencatat log teknis dan mengembalikan pesan ramah pengguna
-export function handleAppError(context: string, error: unknown, fallbackMessage?: string): AppErrorResponse {
-  // Langkah 2.1 (Developer-Facing): Catat detail error teknis selengkapnya ke konsol developer
+```javascript
+// Langkah 1: Buat fungsi penanganan error yang mencatat log teknis dan mengembalikan pesan ramah pengguna
+export function handleAppError(context, error, fallbackMessage) {
+  // Langkah 1.1 (Developer-Facing): Catat detail error teknis selengkapnya ke konsol developer
   console.error(`[${context}] Terjadi kendala teknis:`, {
     rawError: error,
+    errorMessage: error?.message,
+    errorStack: error?.stack,
     timestamp: new Date().toISOString()
   });
 
-  // Langkah 2.2 (User-Facing): Siapkan pesan aman, ramah, dan solutif tanpa istilah teknis
+  // Langkah 1.2 (User-Facing): Siapkan pesan aman, ramah, dan solutif tanpa istilah teknis
   let safeUserMessage = fallbackMessage || "Maaf, terjadi kendala saat memproses permintaan Anda. Silakan coba kembali beberapa saat lagi.";
 
   if (error instanceof Error) {
@@ -413,17 +349,17 @@ export function handleAppError(context: string, error: unknown, fallbackMessage?
     }
   }
 
-  // Langkah 2.3: Kembalikan objek respon
+  // Langkah 1.3: Kembalikan objek respon
   return {
     userMessage: safeUserMessage,
-    developerDetails: process.env.NODE_ENV === "development" ? error : undefined
+    developerDetails: import.meta.env.DEV ? error : undefined
   };
 }
 ```
 
 ---
 
-### 4.12. Panduan Setup Database & Storage Supabase
+### 4.11. Panduan Setup Database & Storage Supabase
 
 Lakukan konfigurasi backend pada dashboard [Supabase](https://supabase.com/):
 

@@ -7,7 +7,7 @@
 
 Sistem Shafina Craft dirancang dengan pendekatan **Fullstack Modern & Decoupled Backend-as-a-Service (BaaS)** yang ringan, berbiaya efisien, dan memiliki skalabilitas tinggi untuk skala UMKM. 
 
-- **Frontend & Application Layer:** Vite + React 19 + TypeScript + Tailwind CSS v4
+- **Frontend & Application Layer:** Vite + React 19 + JavaScript (ESNext/JSX) + Tailwind CSS v4
 - **Backend & Database:** Supabase (PostgreSQL Relational Database, Supabase Storage, Supabase Authentication)
 - **Deployment & Hosting:**
   - **Fase Awal (MVP):** Vercel (Static SPA Hosting, Edge CDN, SSL otomatis, zero-maintenance)
@@ -65,7 +65,7 @@ Sistem Shafina Craft dirancang dengan pendekatan **Fullstack Modern & Decoupled 
 | **Build Tool & Dev Server** | Vite | `^6.2.0` | Build tool generasi baru dengan HMR (Hot Module Replacement) instan berbasis ES modules. |
 | **UI Library Core** | React & React DOM | `^19.0.0` | Versi stabil React dengan dukungan Action state, hooks modern, dan integrasi penuh Vite. |
 | **Client Routing** | React Router (DOM) | `^7.2.0` | Standar industri routing deklaratif untuk SPA, mendukung nested layouts dan ProtectedRoute. |
-| **Bahasa Pemrograman** | TypeScript | `^5.7.3` | Menjamin tipe data yang konsisten (tipe produk, pesanan, dan konfigurasi) untuk meminimalkan runtime error. |
+| **Bahasa Pemrograman** | JavaScript (ESNext / JSX) | Modern ECMAScript | Bahasa standar web yang fleksibel, cepat, ramah pemula, bebas kendala kompilasi tipe data statis, dan didukung penuh oleh ekosistem React 19 & Vite. |
 | **Styling Engine** | Tailwind CSS | `^4.0.9` | CSS-first modern engine v4 terbaru menggunakan plugin native `@tailwindcss/vite` tanpa file postcss.config.js. Mendukung tipografi adaptif 3 tingkatan (Mobile, Tablet, Desktop) berbasis token font Plus Jakarta Sans. |
 | **Optimasi Gambar** | react-lazy-load-image-component | `^1.6.2` | Lazy loading foto katalog interaktif dengan efek transisi blur-up dan intersection observer. |
 | **Ikonografi UI Sistem** | Lucide React | `^0.475.0` | Khusus ikon antarmuka umum (pencarian, navigasi, filter keranjang, upload, delete, edit, status). |
@@ -83,58 +83,61 @@ Sistem Shafina Craft dirancang dengan pendekatan **Fullstack Modern & Decoupled 
 
 ```json
 {
-  "name": "shafina-craft",
-  "version": "0.1.0",
+  "name": "umkm-shafina-craft",
   "private": true,
+  "version": "0.1.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
-    "preview": "vite preview",
-    "lint": "eslint ."
+    "build": "vite build",
+    "lint": "eslint .",
+    "preview": "vite preview"
   },
   "dependencies": {
-    "react": "^19.0.0",
-    "react-dom": "^19.0.0",
-    "react-router-dom": "^7.2.0",
-    "@supabase/supabase-js": "^2.49.1",
-    "lucide-react": "^0.475.0",
-    "react-icons": "^5.5.0",
+    "@supabase/supabase-js": "^2.119.2",
+    "@tailwindcss/vite": "^4.3.5",
     "clsx": "^2.1.1",
-    "tailwind-merge": "^3.0.1",
-    "react-lazy-load-image-component": "^1.6.2"
+    "lucide-react": "^1.76.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-icons": "^5.7.0",
+    "react-lazy-load-image-component": "^1.6.3",
+    "react-router-dom": "^7.18.6",
+    "tailwind-merge": "^3.7.1",
+    "tailwindcss": "^4.3.5"
   },
   "devDependencies": {
-    "vite": "^6.2.0",
-    "@vitejs/plugin-react": "^4.3.4",
-    "tailwindcss": "^4.0.9",
-    "@tailwindcss/vite": "^4.0.9",
-    "typescript": "^5.7.3",
-    "@types/react": "^19.0.10",
-    "@types/react-dom": "^19.0.4",
-    "@types/react-lazy-load-image-component": "^1.6.4"
+    "@eslint/js": "^10.0.1",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.1.2",
+    "eslint": "^10.14.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "eslint-plugin-react-refresh": "^0.5.7",
+    "globals": "^17.13.0",
+    "vite": "^8.3.6"
   }
 }
 ```
 
-#### Konfigurasi `vite.config.ts`
-```typescript
-import { defineConfig } from "vite";
-import react from "@vitejs/plugin-react";
-import tailwindcss from "@tailwindcss/vite";
-import path from "path";
+#### Konfigurasi `vite.config.js`
+```javascript
+import { defineConfig } from 'vite'
+import react from '@vitejs/plugin-react'
+import tailwindcss from '@tailwindcss/vite'
+import path from 'path'
+import { fileURLToPath } from 'url'
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url))
 
 export default defineConfig({
-  plugins: [
-    react(),
-    tailwindcss(),
-  ],
+  plugins: [react(), tailwindcss()],
   resolve: {
     alias: {
-      "@": path.resolve(__dirname, "./src"),
+      '@': path.resolve(__dirname, './src'),
     },
   },
-});
+})
 ```
 
 ---
@@ -156,12 +159,12 @@ Untuk menjaga estetika dan akurasi representasi brand, proyek ini menerapkan pem
      - Social Footer Links: `<FaInstagram />`, `<FaTiktok />`
      - Layanan Ekspedisi: `<FaTruckFast />`
 
-```typescript
-// Contoh implementasi di src/components/landing/HeroSection.tsx atau OrderModal.tsx
+```jsx
+// Contoh implementasi di src/components/landing/HeroSection.jsx atau OrderModal.jsx
 import { ArrowRight, Sparkles, Clock, Check } from "lucide-react";
 import { FaWhatsapp, FaInstagram, FaTiktok } from "react-icons/fa6";
 
-export function WhatsappOrderButton({ onClick }: { onClick: () => void }) {
+export function WhatsappOrderButton({ onClick }) {
   return (
     <button
       onClick={onClick}
@@ -178,7 +181,7 @@ export function WhatsappOrderButton({ onClick }: { onClick: () => void }) {
 
 ## 4. Struktur Database Relasional (Supabase PostgreSQL Schema)
 
-Supabase menggunakan database relasional **PostgreSQL**. Berikut adalah spesifikasi skrip SQL Data Definition Language (DDL) serta definisi antarmuka TypeScript untuk aplikasi:
+Supabase menggunakan database relasional **PostgreSQL**. Berikut adalah spesifikasi skrip SQL Data Definition Language (DDL) serta definisi struktur skema data JavaScript untuk aplikasi:
 
 ### 4.1. Skrip Migrasi SQL Tabel Database (PostgreSQL DDL)
 
@@ -263,103 +266,96 @@ CREATE TABLE public.order_inquiries (
 );
 ```
 
-### 4.2. Definisi Tipe Data Entitas TypeScript
+### 4.2. Struktur Skema Objek Data JavaScript & JSDoc (Data Models)
 
-```typescript
-// Entitas Produk (Mapping dari tabel products)
-export interface Product {
-  id: string;                    // UUID Supabase
-  name: string;                  // Nama produk, misal: "Tas Rajut Selempang Pastel"
-  slug: string;                  // URL-friendly identifier
-  category: "souvenir" | "aksesoris" | "rajutan";
-  type: "ready" | "po";
-  price: number;
-  isPriceFlexible: boolean;
-  poDurationDays?: number;
-  customPoDurationText?: string;
-  minDpPercent?: number;         // Default 20 untuk PO, tidak berlaku untuk ready stock
-  imageUrl: string;              // URL publik gambar dari Supabase Storage
-  imageStoragePath: string;      // Path storage bucket untuk penghapusan gambar
-  description: string;
-  isFeatured: boolean;
-  isActive: boolean;
-  createdAt: string;             // ISO 8601 string
-  updatedAt: string;
-}
+```javascript
+/**
+ * Struktur Entitas Produk (Mapping dari tabel products)
+ * @typedef {Object} Product
+ * @property {string} id - UUID Supabase
+ * @property {string} name - Nama produk, misal: "Tas Rajut Selempang Pastel"
+ * @property {string} slug - URL-friendly identifier
+ * @property {"souvenir" | "aksesoris" | "rajutan"} category - Kategori produk
+ * @property {"ready" | "po"} type - Status ketersediaan produk
+ * @property {number} price - Harga produk
+ * @property {boolean} isPriceFlexible - Apakah harga berstatus "Mulai dari..."
+ * @property {number} [poDurationDays] - Durasi hari PO (khusus produk PO)
+ * @property {string} [customPoDurationText] - Teks kustom durasi PO
+ * @property {number} [minDpPercent=20] - Minimal DP (khusus produk PO)
+ * @property {string} imageUrl - URL publik foto dari Supabase Storage
+ * @property {string} imageStoragePath - Path file foto di bucket Supabase Storage
+ * @property {string} description - Deskripsi produk
+ * @property {boolean} isFeatured - Tampil di highlight utama
+ * @property {boolean} isActive - Status aktif di katalog
+ * @property {string} createdAt - Waktu pembuatan (ISO string)
+ * @property {string} updatedAt - Waktu pembaruan terakhir
+ */
 
-// Entitas Pengaturan Usaha (Mapping dari tabel business_settings)
-export interface BusinessSettings {
-  id: number;
-  brandName: string;
-  tagline: string;
-  description: string;
-  logoUrl?: string;
-  whatsappNumber: string;
-  altWhatsappNumber?: string;
-  fullAddress: string;
-  city: string;
-  googleMapsUrl?: string;
-  googleMapsEmbedUrl?: string;
-  workshopHours: string;
-  freeShippingCoverage: string;
-  supportedCouriers: string[];
-  defaultDpPercent: number;
-  defaultPoDurationRajutanDays: number;
-  defaultPoDurationAksesorisDays: number;
-  defaultPoDurationSouvenirDays: number;
-  bankAccounts: Array<{
-    bankName: string;
-    accountNumber: string;
-    accountHolder: string;
-  }>;
-  instagramUrl?: string;
-  tiktokUrl?: string;
-  marketplaceUrl?: string;
-  updatedAt: string;
-}
+/**
+ * Struktur Entitas Pengaturan Usaha (Mapping dari tabel business_settings)
+ * @typedef {Object} BusinessSettings
+ * @property {number} id - Selalu bernilai 1 (single-row configuration)
+ * @property {string} brandName - Nama brand toko ("Shafina Craft")
+ * @property {string} tagline - Tagline brand
+ * @property {string} description - Profil toko
+ * @property {string} [logoUrl] - URL logo toko dari Supabase Storage
+ * @property {string} whatsappNumber - Nomor WhatsApp resmi
+ * @property {string} [altWhatsappNumber] - Nomor WhatsApp cadangan
+ * @property {string} fullAddress - Alamat workshop Padang
+ * @property {string} city - Kota ("Kota Padang")
+ * @property {string} [googleMapsUrl] - Tautan navigasi Google Maps
+ * @property {string} [googleMapsEmbedUrl] - URL iframe embed peta Google Maps
+ * @property {string} workshopHours - Jam operasional workshop
+ * @property {string} freeShippingCoverage - Cakupan wilayah gratis ongkir
+ * @property {string[]} supportedCouriers - Daftar ekspedisi pengiriman
+ * @property {number} defaultDpPercent - Default persentase DP PO (20%)
+ * @property {number} defaultPoDurationRajutanDays - Default PO Rajutan (30 hari)
+ * @property {number} defaultPoDurationAksesorisDays - Default PO Aksesoris (14 hari)
+ * @property {number} defaultPoDurationSouvenirDays - Default PO Souvenir (14 hari)
+ * @property {Array<{bankName: string, accountNumber: string, accountHolder: string}>} bankAccounts - Rekening bank resmi
+ * @property {string} [instagramUrl] - Link Instagram
+ * @property {string} [tiktokUrl] - Link TikTok
+ * @property {string} [marketplaceUrl] - Link Shopee/Tokopedia
+ * @property {string} updatedAt - Waktu pembaruan
+ */
 
-// Entitas Testimoni (Mapping dari tabel testimonials)
-export interface Testimonial {
-  id: string;                    // UUID Supabase
-  customerName: string;
-  customerCity?: string;
-  rating: number;
-  reviewText: string;
-  productName?: string;
-  avatarUrl?: string;
-  avatarStoragePath?: string;
-  isFeatured: boolean;
-  isActive: boolean;
-  createdAt: string;
-}
+/**
+ * Struktur Entitas Testimoni (Mapping dari tabel testimonials)
+ * @typedef {Object} Testimonial
+ * @property {string} id - UUID Supabase
+ * @property {string} customerName - Nama pembeli
+ * @property {string} [customerCity="Kota Padang"] - Kota pembeli
+ * @property {number} rating - Skor kepuasan (1 - 5)
+ * @property {string} reviewText - Teks ulasan
+ * @property {string} [productName] - Produk yang diulas
+ * @property {string} [avatarUrl] - URL foto testimoni
+ * @property {string} [avatarStoragePath] - Path file foto di bucket Supabase Storage
+ * @property {boolean} isFeatured - Tampil di highlight depan
+ * @property {boolean} isActive - Status aktif ulasan
+ * @property {string} createdAt - Tanggal ulasan dibuat
+ */
 
-// Entitas Inquiry (Mapping dari tabel order_inquiries)
-export interface OrderInquiry {
-  id: string;
-  customerName: string;
-  customerPhone: string;
-  shippingArea: "padang" | "luar_padang";
-  shippingAddress?: string;
-  items: Array<{
-    productId: string;
-    productName: string;
-    category: string;
-    type: "ready" | "po";
-    price: number;
-    customNotes?: string;
-  }>;
-  paymentType: "full" | "dp";
-  totalEstimatedPrice: number;
-  calculatedDpAmount?: number;
-  remainingAmount?: number;
-  isFreeShipping: boolean;
-  createdAt: string;
-}
+/**
+ * Struktur Entitas Inquiry Pemesanan (Mapping dari tabel order_inquiries)
+ * @typedef {Object} OrderInquiry
+ * @property {string} id - UUID Supabase
+ * @property {string} customerName - Nama pemesan
+ * @property {string} customerPhone - Nomor HP / WhatsApp
+ * @property {"padang" | "luar_padang"} shippingArea - Wilayah pengiriman
+ * @property {string} [shippingAddress] - Alamat kirim lengkap
+ * @property {Array<Object>} items - Rincian produk yang dipesan
+ * @property {"full" | "dp"} paymentType - Skema pembayaran (Lunas 100% atau DP 20%)
+ * @property {number} totalEstimatedPrice - Total belanja
+ * @property {number} [calculatedDpAmount] - Jumlah DP yang harus dibayar (bila PO)
+ * @property {number} [remainingAmount] - Sisa pelunasan (bila PO)
+ * @property {boolean} isFreeShipping - Penanda gratis ongkir Padang
+ * @property {string} createdAt - Tanggal inquiry dibuat
+ */
 ```
 
 ---
 
-## 5. Struktur Direktori Proyek (Vite + React SPA)
+## 5. Struktur Direktori Proyek (Vite + React SPA JavaScript)
 
 ```
 UMKM/
@@ -371,66 +367,63 @@ UMKM/
 ├── AGENTS.md
 ├── index.html                        # Entry point HTML aplikasi web Vite
 ├── public/
-│   ├── favicon.ico
-│   ├── logo-shafina.svg
+│   ├── favicon.svg
 │   └── placeholders/
 ├── src/
-│   ├── main.tsx                      # Bootstrap React & Root element mounting
+│   ├── main.jsx                      # Bootstrap React & Root element mounting
 │   ├── index.css                     # Directive @import "tailwindcss"; & token @theme
 │   ├── routes/
-│   │   ├── AppRoutes.tsx             # Konfigurasi rute React Router v7
-│   │   └── ProtectedRoute.tsx        # Auth Guard pembungkus rute khusus admin
+│   │   ├── AppRoutes.jsx             # Konfigurasi rute React Router v7
+│   │   └── ProtectedRoute.jsx        # Auth Guard pembungkus rute khusus admin
 │   ├── layouts/
-│   │   ├── PublicLayout.tsx          # Layout navbar & footer publik
-│   │   └── AdminLayout.tsx           # Layout sidebar & header admin
+│   │   ├── PublicLayout.jsx          # Layout navbar & footer publik
+│   │   └── AdminLayout.jsx           # Layout sidebar & header admin
 │   ├── pages/
 │   │   ├── public/
-│   │   │   └── HomePage.tsx          # Landing Page Utama (Hero, Katalog, Form, Ketentuan, Testimoni)
+│   │   │   └── HomePage.jsx          # Landing Page Utama (Hero, Katalog, Form, Ketentuan, Testimoni)
 │   │   └── admin/
-│   │       ├── AdminLoginPage.tsx    # Halaman Login Admin
-│   │       ├── AdminDashboardPage.tsx# Statistik & Ringkasan Produk
-│   │       ├── AdminProductsPage.tsx # Daftar Produk (Tabel & Filter)
-│   │       ├── AdminNewProductPage.tsx   # Form Tambah Produk + Upload Foto
-│   │       ├── AdminEditProductPage.tsx  # Form Edit Produk & Update Harga
-│   │       ├── AdminTestimonialsPage.tsx # Manajemen CRUD Testimoni & Review
-│   │       └── AdminSettingsPage.tsx # Pengaturan Profil Bisnis, Kontak & Rekening
+│   │       ├── AdminLoginPage.jsx    # Halaman Login Admin
+│   │       ├── AdminDashboardPage.jsx# Statistik & Ringkasan Produk
+│   │       ├── AdminProductsPage.jsx # Daftar Produk (Tabel & Filter)
+│   │       ├── AdminNewProductPage.jsx   # Form Tambah Produk + Upload Foto
+│   │       ├── AdminEditProductPage.jsx  # Form Edit Produk & Update Harga
+│   │       ├── AdminTestimonialsPage.jsx # Manajemen CRUD Testimoni & Review
+│   │       └── AdminSettingsPage.jsx # Pengaturan Profil Bisnis, Kontak & Rekening
 │   ├── components/
 │   │   ├── ui/                       # Komponen dasar (Button, Input, Badge, Dialog)
 │   │   ├── landing/                  # Komponen Landing Page Publik
-│   │   │   ├── HeroSection.tsx
-│   │   │   ├── CatalogSection.tsx
-│   │   │   ├── ProductCard.tsx
-│   │   │   ├── OrderModal.tsx        # Form Order Hybrid & Kalkulator Pembayaran/DP
-│   │   │   ├── ShippingPolicy.tsx    # Info Free Ongkir Padang vs Ekspedisi
-│   │   │   ├── Testimonials.tsx      # Section ulasan dinamis dari Supabase
-│   │   │   ├── TestimonialCard.tsx   # Komponen kartu testimoni individual
-│   │   │   ├── LocationMapSection.tsx# Tampilan peta interaktif Google Maps workshop
-│   │   │   └── Footer.tsx
+│   │   │   ├── HeroSection.jsx
+│   │   │   ├── CatalogSection.jsx
+│   │   │   ├── ProductCard.jsx
+│   │   │   ├── OrderModal.jsx        # Form Order Hybrid & Kalkulator Pembayaran/DP
+│   │   │   ├── ShippingPolicy.jsx    # Info Free Ongkir Padang vs Ekspedisi
+│   │   │   ├── Testimonials.jsx      # Section ulasan dinamis dari Supabase
+│   │   │   ├── TestimonialCard.jsx   # Komponen kartu testimoni individual
+│   │   │   ├── LocationMapSection.jsx# Tampilan peta interaktif Google Maps workshop
+│   │   │   └── Footer.jsx
 │   │   └── admin/                    # Komponen Khusus Dashboard Admin
-│   │       ├── AdminNav.tsx
-│   │       ├── ImageUploader.tsx     # Komponen upload foto ke Supabase Storage
-│   │       ├── ProductTable.tsx
-│   │       └── TestimonialTable.tsx  # Tabel manajemen ulasan & toggle status aktif
+│   │       ├── AdminNav.jsx
+│   │       ├── ImageUploader.jsx     # Komponen upload foto ke Supabase Storage
+│   │       ├── ProductTable.jsx
+│   │       └── TestimonialTable.jsx  # Tabel manajemen ulasan & toggle status aktif
 │   ├── lib/
 │   │   ├── supabase/
-│   │   │   ├── client.ts             # Inisialisasi Supabase Client (import.meta.env)
-│   │   │   ├── auth.ts               # Hook / Fungsi Login & Logout Supabase Auth
-│   │   │   ├── products.ts           # Query & Mutasi Tabel Products
-│   │   │   ├── testimonials.ts       # Query & Mutasi Tabel Testimonials
-│   │   │   ├── settings.ts           # Query & Mutasi Tabel Settings
-│   │   │   └── storage.ts            # Fungsi Upload & Hapus Foto (Bucket Storage)
+│   │   │   ├── client.js             # Inisialisasi Supabase Client (import.meta.env)
+│   │   │   ├── auth.js               # Hook / Fungsi Login & Logout Supabase Auth
+│   │   │   ├── products.js           # Query & Mutasi Tabel Products
+│   │   │   ├── testimonials.js       # Query & Mutasi Tabel Testimonials
+│   │   │   ├── settings.js           # Query & Mutasi Tabel Settings
+│   │   │   └── storage.js            # Fungsi Upload & Hapus Foto (Bucket Storage)
 │   │   └── utils/
-│   │       ├── cn.ts                 # Helper clsx + tailwind-merge
-│   │       ├── currency.ts           # Format Rupiah (IDR)
-│   │       ├── errorHandler.ts       # Helper penanganan error aman pengguna & log teknis dev
-│   │       └── whatsapp.ts           # Generator Text & URL WhatsApp Terstruktur
-│   └── types/
-│       ├── product.ts
-│       ├── settings.ts
-│       └── testimonial.ts
-├── vite.config.ts
+│   │       ├── cn.js                 # Helper clsx + tailwind-merge
+│   │       ├── currency.js           # Format Rupiah (IDR)
+│   │       ├── errorHandler.js       # Helper penanganan error aman pengguna & log teknis dev
+│   │       └── whatsapp.js           # Generator Text & URL WhatsApp Terstruktur
+│   └── constants/
+│       ├── categories.js             # Daftar kategori produk & opsi durasi default
+│       └── bankAccounts.js           # Daftar bank pendukung transfer
+├── vite.config.js
 ├── vercel.json                       # Konfigurasi SPA rewrite ke index.html
-├── tsconfig.json
 ├── package.json
 └── README.md
 ```
