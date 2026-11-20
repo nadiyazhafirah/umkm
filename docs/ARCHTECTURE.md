@@ -371,7 +371,8 @@ UMKM/
 │   ├── ARCHTECTURE.md
 │   ├── DESIGN_SYSTEM.md
 │   ├── WIREFRAMES.md
-│   └── INSTALLATION_GUIDE.md
+│   ├── INSTALLATION_GUIDE.md
+│   └── IMPLEMENTATION_STEPS.md
 ├── AGENTS.md
 ├── index.html                        # Entry point HTML aplikasi web Vite
 ├── public/

@@ -421,12 +421,19 @@ Setelah menjalankan instalasi dan menyiapkan berkas di atas, lakukan verifikasi:
    ```text
      VITE v6.2.0  ready in 250 ms
 
-     ➜  Local:   http://localhost:5173/
-     ➜  Network: use --host to expose
-     ➜  press h + enter to show help
+     ->  Local:   http://localhost:5173/
+     ->  Network: use --host to expose
+     ->  press h + enter to show help
    ```
 3. **Buka di Browser:**
    Buka `http://localhost:5173` di peramban dan pastikan halaman memuat dengan font Plus Jakarta Sans dan warna latar belakang Warm Cream (`#FFF9F5`) tanpa error pada konsol browser.
 4. **Verifikasi Kalkulator Modal:**
    - Klik tombol pesan pada produk Ready Stock: Pastikan box menampilkan "Total Pembayaran (Lunas 100%)" dan tidak menampilkan baris DP 20%.
    - Klik tombol pesan pada produk Pre-Order: Pastikan box menampilkan Total Estimasi, Minimal DP (20%), dan Sisa Pelunasan (80%).
+
+---
+
+## 7. Panduan Langkah Kerja Implementasi Kode Mandiri
+
+Setelah instalasi dependensi dan penyiapan berkas fondasi di atas selesai, lanjutkan ke tahap penulisan kode modul, layanan query Supabase, dan komponen antarmuka dengan mengikuti panduan terperinci pada:
+- [docs/IMPLEMENTATION_STEPS.md](file:///d:/NADIYA%20ZHAFIRAH%20(Jangan%20Dihapus)/UMKM%20v2/docs/IMPLEMENTATION_STEPS.md)

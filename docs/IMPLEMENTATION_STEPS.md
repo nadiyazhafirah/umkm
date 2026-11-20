@@ -1,0 +1,1031 @@
+# Panduan Langkah Kerja Implementasi Mandiri (Step-by-Step Implementation Guide)
+## Proyek: Shafina Craft (UMKM Kriya & Rajutan Padang)
+
+Dokumen ini disusun sebagai panduan kerja sistematis, runtut, dan terstruktur bagi pengembang untuk mengimplementasikan seluruh kode aplikasi web **Shafina Craft** secara mandiri mulai dari konfigurasi backend Supabase, utilitas logika bisnis, komponen antarmuka publik (*landing page*), hingga portal *dashboard* admin.
+
+Setiap berkas kode yang ditulis **WAJIB** mengikuti standar rekayasa:
+1. **Bahasa Penamaan (Industry-Standard English Naming):** Seluruh variabel, fungsi, objek, berkas, dan folder 100% menggunakan Bahasa Inggris standar industri.
+2. **Bahasa Komentar & Penjelasan (Beginner-Friendly Indonesian Comments):** Komentar di dalam kode 100% menggunakan Bahasa Indonesia bernomor urut langkah kerja yang runtut (`// Langkah 1: ...`, `// Langkah 2: ...`).
+3. **Kebijakan Nol Emoji (Zero Emoji Policy):** Dilarang keras menggunakan karakter emoji Unicode di seluruh kode sumber dan UI. Semua representasi grafis wajib menggunakan ikon SVG resmi (`lucide-react` dan `react-icons`).
+4. **Pendekatan Mobile-First:** Rancang kode UI mulai dari viewport ponsel (< 768px) dengan *unprefixed classes*, lalu tambahkan prefix `md:` untuk tablet (768px - 1023px) dan `lg:` / `xl:` untuk desktop (>= 1024px).
+
+---
+
+## Daftar Isi Panduan Implementasi
+
+- [Fase 1: Konfigurasi Backend & Database Supabase](#fase-1-konfigurasi-backend--database-supabase)
+  - [Langkah 1.1: Penyiapan Environment Variable (.env)](#langkah-11-penyiapan-environment-variable-env)
+  - [Langkah 1.2: Eksekusi Skrip SQL DDL & RLS di Supabase](#langkah-12-eksekusi-skrip-sql-ddl--rls-di-supabase)
+  - [Langkah 1.3: Pembuatan Storage Buckets](#langkah-13-pembuatan-storage-buckets)
+  - [Langkah 1.4: Pembuatan Akun Admin Usaha](#langkah-14-pembuatan-akun-admin-usaha)
+  - [Langkah 1.5: Inisialisasi Supabase Client](#langkah-15-inisialisasi-supabase-client)
+  - [Langkah 1.6: Modul Kompresor Gambar Otomatis ke WebP](#langkah-16-modul-kompresor-gambar-otomatis-ke-webp)
+  - [Langkah 1.7: Modul Storage Supabase](#langkah-17-modul-storage-supabase)
+  - [Langkah 1.8: Layanan Query Produk](#langkah-18-layanan-query-produk)
+  - [Langkah 1.9: Layanan Query Testimoni](#langkah-19-layanan-query-testimoni)
+  - [Langkah 1.10: Layanan Query FAQ](#langkah-110-layanan-query-faq)
+  - [Langkah 1.11: Layanan Query Pengaturan Usaha](#langkah-111-layanan-query-pengaturan-usaha)
+- [Fase 2: Utilitas Bisnis & Manajemen State (Context)](#fase-2-utilitas-bisnis--manajemen-state-context)
+  - [Langkah 2.1: Model Data JSDoc & Konstanta Kategori](#langkah-21-model-data-jsdoc--konstanta-kategori)
+  - [Langkah 2.2: Generator Pesan WhatsApp 3-Mode & Multi-Item](#langkah-22-generator-pesan-whatsapp-3-mode--multi-item)
+  - [Langkah 2.3: Provider Keranjang Belanja Multi-Item (CartContext)](#langkah-23-provider-keranjang-belanja-multi-item-cartcontext)
+- [Fase 3: Pembuatan Antarmuka Publik (Landing Page) — Mobile-First](#fase-3-pembuatan-antarmuka-publik-landing-page--mobile-first)
+  - [Langkah 3.1: Navigasi Header & Burger Menu Drawer](#langkah-31-navigasi-header--burger-menu-drawer)
+  - [Langkah 3.2: Hero Section Responsif](#langkah-32-hero-section-responsif)
+  - [Langkah 3.3: Komponen Kartu Produk (ProductCard)](#langkah-33-komponen-kartu-produk-productcard)
+  - [Langkah 3.4: Seksi Katalog & Search Bar Real-Time](#langkah-34-seksi-katalog--search-bar-real-time)
+  - [Langkah 3.5: Modal Pemesanan 2-Mode (OrderModal)](#langkah-35-modal-pemesanan-2-mode-ordermodal)
+  - [Langkah 3.6: Modal Konsultasi Custom Bebas (CustomRequestModal)](#langkah-36-modal-konsultasi-custom-bebas-customrequestmodal)
+  - [Langkah 3.7: Slide-Over Drawer Keranjang Belanja (CartDrawer)](#langkah-37-slide-over-drawer-keranjang-belanja-cartdrawer)
+  - [Langkah 3.8: Seksi Ketentuan Transparan (TermsSection)](#langkah-38-seksi-ketentuan-transparan-termssection)
+  - [Langkah 3.9: Seksi FAQ Accordion Dinamis (FaqSection)](#langkah-39-seksi-faq-accordion-dinamis-faqsection)
+  - [Langkah 3.10: Seksi Carousel Testimoni Pelanggan (Testimonials)](#langkah-310-seksi-carousel-testimoni-pelanggan-testimonials)
+  - [Langkah 3.11: Seksi Peta Google Maps Workshop (LocationMapSection)](#langkah-311-seksi-peta-google-maps-workshop-locationmapsection)
+  - [Langkah 3.12: Footer Toko (Footer)](#langkah-312-footer-toko-footer)
+  - [Langkah 3.13: Floating Action Button WhatsApp](#langkah-313-floating-action-button-whatsapp)
+  - [Langkah 3.14: Halaman Publik Utama (HomePage)](#langkah-314-halaman-publik-utama-homepage)
+- [Fase 4: Pembuatan Portal Admin — Mobile-First](#fase-4-pembuatan-portal-admin--mobile-first)
+  - [Langkah 4.1: Proteksi Rute Admin (ProtectedRoute)](#langkah-41-proteksi-rute-admin-protectedroute)
+  - [Langkah 4.2: Halaman Login Admin (AdminLoginPage)](#langkah-42-halaman-login-admin-adminloginpage)
+  - [Langkah 4.3: Layout & Navigasi Admin (AdminLayout)](#langkah-43-layout--navigasi-admin-adminlayout)
+  - [Langkah 4.4: Komponen Unggah Foto WebP (ImageUploader)](#langkah-44-komponen-unggah-foto-webp-imageuploader)
+  - [Langkah 4.5: Manajemen Produk Admin (AdminProductsPage)](#langkah-45-manajemen-produk-admin-adminproductspage)
+  - [Langkah 4.6: Manajemen Testimoni Admin (AdminTestimonialsPage)](#langkah-46-manajemen-testimoni-admin-admintestimonialspage)
+  - [Langkah 4.7: Manajemen FAQ Admin (AdminFaqsPage)](#langkah-47-manajemen-faq-admin-adminfaqspage)
+  - [Langkah 4.8: Pengaturan Toko & Usaha (AdminSettingsPage)](#langkah-48-pengaturan-toko--usaha-adminsettingspage)
+- [Fase 5: Routing Aplikasi & Titik Masuk](#fase-5-routing-aplikasi--titik-masuk)
+  - [Langkah 5.1: Konfigurasi App.jsx](#langkah-51-konfigurasi-appjsx)
+  - [Langkah 5.2: Verifikasi Titik Masuk main.jsx](#langkah-52-verifikasi-titik-masuk-mainjsx)
+- [Fase 6: Pengujian Mandiri, Verifikasi & Checklist DoD](#fase-6-pengujian-mandiri-verifikasi--checklist-dod)
+
+---
+
+## Fase 1: Konfigurasi Backend & Database Supabase
+
+### Langkah 1.1: Penyiapan Environment Variable (.env)
+Buat berkas `.env` di direktori akar proyek:
+
+```env
+# Supabase Client Configuration (Shafina Craft)
+VITE_SUPABASE_URL=https://proyek-anda.supabase.co
+VITE_SUPABASE_ANON_KEY=kunci-anon-publik-anda
+```
+
+> [!TIP]
+> Nilai URL dan ANON KEY didapatkan dari dashboard Supabase Anda melalui menu **Project Settings -> API**.
+
+---
+
+### Langkah 1.2: Eksekusi Skrip SQL DDL & RLS di Supabase
+Buka **SQL Editor** pada dashboard Supabase, buat query baru, lalu jalankan skrip berikut secara utuh:
+
+```sql
+-- 1. Tabel Produk Kriya (products)
+CREATE TABLE IF NOT EXISTS public.products (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    name VARCHAR(255) NOT NULL,
+    category VARCHAR(50) NOT NULL CHECK (category IN ('souvenir', 'accessories', 'crochet')),
+    price NUMERIC(12, 2) NOT NULL DEFAULT 0,
+    is_starting_price BOOLEAN NOT NULL DEFAULT false,
+    status VARCHAR(20) NOT NULL DEFAULT 'ready' CHECK (status IN ('ready', 'po')),
+    po_duration_days INTEGER NOT NULL DEFAULT 0,
+    image_url TEXT,
+    storage_path TEXT,
+    description TEXT,
+    is_featured BOOLEAN NOT NULL DEFAULT false,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+
+-- 2. Tabel Testimoni / Ulasan Pelanggan (testimonials)
+CREATE TABLE IF NOT EXISTS public.testimonials (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    customer_name VARCHAR(100) NOT NULL,
+    customer_city VARCHAR(100) DEFAULT 'Kota Padang',
+    rating SMALLINT NOT NULL CHECK (rating >= 1 AND rating <= 5),
+    review_text TEXT NOT NULL,
+    product_name VARCHAR(255),
+    avatar_url TEXT,
+    avatar_storage_path TEXT,
+    is_active BOOLEAN NOT NULL DEFAULT true,
+    is_featured BOOLEAN NOT NULL DEFAULT false,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+
+-- 3. Tabel Tanya Jawab Umum (faqs)
+CREATE TABLE IF NOT EXISTS public.faqs (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    question TEXT NOT NULL,
+    answer TEXT NOT NULL,
+    display_order INTEGER NOT NULL DEFAULT 0,
+    is_active BOOLEAN NOT NULL DEFAULT true,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+
+-- 4. Tabel Pengaturan Usaha (business_settings)
+CREATE TABLE IF NOT EXISTS public.business_settings (
+    id VARCHAR(50) PRIMARY KEY DEFAULT 'default',
+    brand_name VARCHAR(100) NOT NULL DEFAULT 'Shafina Craft',
+    tagline VARCHAR(255) DEFAULT 'Kriya & Rajutan Handmade Cantik Khas Kota Padang',
+    description TEXT DEFAULT 'UMKM Kriya dan Rajutan tangan teliti berbasis di Kota Padang.',
+    logo_url TEXT,
+    whatsapp_number VARCHAR(20) NOT NULL DEFAULT '6281234567890',
+    full_address TEXT NOT NULL DEFAULT 'Jl. Alai Parak Kopi No. 14, Alai Parak Kopi, Kec. Padang Utara, Kota Padang, Sumatera Barat',
+    city VARCHAR(50) NOT NULL DEFAULT 'Kota Padang',
+    google_maps_url TEXT DEFAULT 'https://maps.google.com/?q=-0.9254,100.3652',
+    google_maps_embed_url TEXT DEFAULT 'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3989.314275138243!2d100.3652!3d-0.9254!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zMMKwNTUnMzEuNCJTIDEwMMKwMjEnNTQuNyJF!5e0!3m2!1sid!2sid!4v1700000000000!5m2!1sid!2sid',
+    workshop_hours VARCHAR(100) DEFAULT 'Senin - Sabtu: 09.00 - 17.00 WIB',
+    free_shipping_coverage VARCHAR(100) DEFAULT 'Wilayah Kota Padang',
+    supported_couriers TEXT[] DEFAULT ARRAY['JNE', 'J&T', 'SiCepat'],
+    default_dp_percent SMALLINT NOT NULL DEFAULT 20,
+    default_po_duration_crochet_days INTEGER NOT NULL DEFAULT 30,
+    default_po_duration_accessories_days INTEGER NOT NULL DEFAULT 14,
+    default_po_duration_souvenir_days INTEGER NOT NULL DEFAULT 14,
+    bank_accounts JSONB DEFAULT '[{"bankName": "Bank BCA", "accountNumber": "1234567890", "accountHolder": "Shafina Craft"}]'::jsonb,
+    instagram_url VARCHAR(255) DEFAULT 'https://instagram.com/shafinacraft',
+    tiktok_url VARCHAR(255) DEFAULT 'https://tiktok.com/@shafinacraft',
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+
+-- Data Default Pengaturan Usaha
+INSERT INTO public.business_settings (id) VALUES ('default') ON CONFLICT (id) DO NOTHING;
+
+-- Data Default FAQ
+INSERT INTO public.faqs (question, answer, display_order, is_active) VALUES
+('Berapa lama estimasi waktu pengerjaan untuk pesanan rajutan custom?', 'Pengerjaan rajutan handmade membutuhkan waktu standar 30 hari (1 bulan) karena dikerjakan manual secara teliti dan rapi. Untuk produk aksesoris atau souvenir kustom membutuhkan waktu 1-2 minggu.', 1, true),
+('Bagaimana ketentuan pembayaran Down Payment (DP) 20%?', 'Khusus pesanan Pre-Order (PO) dan kustomisasi, pembeli cukup membayar DP minimal 20% dari estimasi total belanja sebagai komitmen awal. Sisa pembayaran (80%) dilunasi setelah produk selesai dibuat dan siap dikirim.', 2, true),
+('Apakah pengiriman di wilayah Kota Padang benar-benar Gratis Ongkir?', 'Benar! Untuk wilayah Kota Padang kami menyediakan Gratis Ongkir (Free Shipping) yang diantar langsung ke alamat Anda, atau Anda juga dapat memilih opsi ambil sendiri ke workshop fisik kami di Jl. Alai Parak Kopi No. 14, Padang.', 3, true),
+('Bisakah saya memesan model rajutan kustom dari Pinterest atau Instagram?', 'Tentu bisa! Anda dapat menggunakan fitur Konsultasi Desain Custom dengan mengunggah foto referensi model dari galeri perangkat Anda. Admin kami akan mengonfirmasi estimasi biaya dan waktu pengerjaan via WhatsApp.', 4, true)
+ON CONFLICT DO NOTHING;
+
+-- AKTIFKAN ROW LEVEL SECURITY (RLS)
+ALTER TABLE public.products ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.testimonials ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.faqs ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.business_settings ENABLE ROW LEVEL SECURITY;
+
+-- Kebijakan RLS: Publik hanya dapat membaca data yang aktif/tampil
+CREATE POLICY "Public Read Products" ON public.products FOR SELECT USING (true);
+CREATE POLICY "Public Read Testimonials" ON public.testimonials FOR SELECT USING (is_active = true);
+CREATE POLICY "Public Read FAQs" ON public.faqs FOR SELECT USING (is_active = true);
+CREATE POLICY "Public Read Business Settings" ON public.business_settings FOR SELECT USING (true);
+
+-- Kebijakan RLS: Admin terautentikasi memiliki akses penuh (CRUD)
+CREATE POLICY "Admin Full Access Products" ON public.products FOR ALL TO authenticated USING (true) WITH CHECK (true);
+CREATE POLICY "Admin Full Access Testimonials" ON public.testimonials FOR ALL TO authenticated USING (true) WITH CHECK (true);
+CREATE POLICY "Admin Full Access FAQs" ON public.faqs FOR ALL TO authenticated USING (true) WITH CHECK (true);
+CREATE POLICY "Admin Full Access Settings" ON public.business_settings FOR ALL TO authenticated USING (true) WITH CHECK (true);
+```
+
+---
+
+### Langkah 1.3: Pembuatan Storage Buckets
+Buka menu **Storage** di dashboard Supabase:
+1. Buat Bucket `products`: Centang opsi **Public Bucket**.
+2. Buat Bucket `testimonials`: Centang opsi **Public Bucket**.
+3. Buat Bucket `custom-references`: Centang opsi **Public Bucket**.
+
+Tambahkan kebijakan (*Policies*) pada ketiga bucket:
+- **SELECT:** Izinkan untuk publik (`anon` dan `authenticated`).
+- **INSERT, UPDATE, DELETE:** Izinkan untuk pengguna terautentikasi (`authenticated`). Khusus bucket `custom-references`, izinkan juga `INSERT` untuk `anon` agar pembeli umum dapat mengunggah foto referensi custom.
+
+---
+
+### Langkah 1.4: Pembuatan Akun Admin Usaha
+1. Buka menu **Authentication -> Users** di Supabase.
+2. Klik **Add User -> Create User**.
+3. Masukkan email pengelola (misal: `admin@shafinacraft.com`) dan password yang aman.
+
+---
+
+### Langkah 1.5: Inisialisasi Supabase Client
+Buat berkas `src/lib/supabase/client.js`:
+
+```javascript
+import { createClient } from "@supabase/supabase-js";
+
+// Langkah 1: Ambil URL dan Kunci Anonim dari Environment Variables
+const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
+const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
+
+// Langkah 2: Validasi keberadaan kredensial sebelum inisialisasi
+if (!supabaseUrl || !supabaseAnonKey) {
+  console.error("[supabaseClient] Kredensial VITE_SUPABASE_URL atau VITE_SUPABASE_ANON_KEY belum dikonfigurasi di file .env");
+}
+
+// Langkah 3: Inisialisasi klien Supabase tunggal (singleton)
+export const supabase = createClient(supabaseUrl || "", supabaseAnonKey || "", {
+  auth: {
+    persistSession: true,
+    autoRefreshToken: true,
+  },
+});
+```
+
+---
+
+### Langkah 1.6: Modul Kompresor Gambar Otomatis ke WebP
+Buat berkas `src/lib/utils/imageCompressor.js`:
+
+```javascript
+// Langkah 1: Fungsi kompresi dan konversi otomatis file gambar ke format WebP di sisi browser
+export async function compressImageToWebp(file, options = {}) {
+  const { maxWidth = 1200, maxHeight = 1200, quality = 0.85 } = options;
+
+  return new Promise((resolve, reject) => {
+    try {
+      // Langkah 1.1: Validasi tipe file agar benar-benar file gambar
+      if (!file.type.startsWith("image/")) {
+        throw new Error("File yang dipilih bukan merupakan format gambar valid.");
+      }
+
+      const reader = new FileReader();
+      reader.readAsDataURL(file);
+
+      reader.onload = (event) => {
+        const image = new Image();
+        image.src = event.target?.result;
+
+        image.onload = () => {
+          // Langkah 1.2: Hitung rasio dimensi gambar agar tidak melebihi batas maksimal
+          let width = image.width;
+          let height = image.height;
+
+          if (width > maxWidth || height > maxHeight) {
+            if (width > height) {
+              height = Math.round((height * maxWidth) / width);
+              width = maxWidth;
+            } else {
+              width = Math.round((width * maxHeight) / height);
+              height = maxHeight;
+            }
+          }
+
+          // Langkah 1.3: Render ke HTML5 Canvas untuk konversi WebP
+          const canvas = document.createElement("canvas");
+          canvas.width = width;
+          canvas.height = height;
+
+          const context = canvas.getContext("2d");
+          if (!context) {
+            throw new Error("Gagal menginisialisasi canvas context browser.");
+          }
+
+          context.drawImage(image, 0, 0, width, height);
+
+          // Langkah 1.4: Ekspor canvas ke blob WebP dengan tingkat kualitas yang ditentukan
+          canvas.toBlob(
+            (blob) => {
+              if (!blob) {
+                reject(new Error("Gagal mengompresi gambar ke format WebP."));
+                return;
+              }
+
+              // Langkah 1.5: Buat File baru dengan ekstensi .webp
+              const originalBaseName = file.name.substring(0, file.name.lastIndexOf(".")) || file.name;
+              const convertedFile = new File([blob], `${originalBaseName}.webp`, {
+                type: "image/webp",
+                lastModified: Date.now(),
+              });
+
+              resolve({
+                file: convertedFile,
+                previewUrl: URL.createObjectURL(blob),
+                originalSizeKb: Math.round(file.size / 1024),
+                compressedSizeKb: Math.round(convertedFile.size / 1024),
+              });
+            },
+            "image/webp",
+            quality
+          );
+        };
+
+        image.onerror = (err) => reject(new Error("Gagal memuat elemen gambar untuk kompresi."));
+      };
+
+      reader.onerror = (err) => reject(new Error("Gagal membaca file gambar dari perangkat."));
+    } catch (error) {
+      console.error("[compressImageToWebp] Error kompresi gambar:", error);
+      reject(error);
+    }
+  });
+}
+```
+
+---
+
+### Langkah 1.7: Modul Storage Supabase
+Buat berkas `src/lib/supabase/storage.js`:
+
+```javascript
+import { supabase } from "./client";
+import { compressImageToWebp } from "../utils/imageCompressor";
+
+// Langkah 1: Fungsi unggah gambar yang otomatis mengompresi ke WebP sebelum dikirim ke Supabase
+export async function uploadImageToStorage(file, bucketName = "products", folder = "items") {
+  try {
+    // Langkah 1.1: Kompresi gambar ke WebP terlebih dahulu
+    const { file: webpFile } = await compressImageToWebp(file);
+
+    // Langkah 1.2: Buat nama file unik berbasis timestamp acak
+    const uniqueFileName = `${Date.now()}-${Math.random().toString(36).substring(2, 8)}.webp`;
+    const storagePath = `${folder}/${uniqueFileName}`;
+
+    // Langkah 1.3: Unggah file ke bucket Supabase Storage
+    const { data, error } = await supabase.storage.from(bucketName).upload(storagePath, webpFile, {
+      contentType: "image/webp",
+      upsert: false,
+    });
+
+    if (error) throw error;
+
+    // Langkah 1.4: Dapatkan URL publik file gambar
+    const { data: publicUrlData } = supabase.storage.from(bucketName).getPublicUrl(storagePath);
+
+    return {
+      publicUrl: publicUrlData.publicUrl,
+      storagePath,
+    };
+  } catch (error) {
+    console.error(`[uploadImageToStorage] Gagal mengunggah gambar ke bucket ${bucketName}:`, error);
+    throw new Error("Gagal mengunggah foto. Pastikan ukuran file sesuai dan coba kembali.");
+  }
+}
+
+// Langkah 2: Fungsi hapus gambar dari storage berdasarkan path
+export async function deleteImageFromStorage(bucketName, storagePath) {
+  try {
+    if (!storagePath) return;
+    const { error } = await supabase.storage.from(bucketName).remove([storagePath]);
+    if (error) throw error;
+  } catch (error) {
+    console.error(`[deleteImageFromStorage] Gagal menghapus file ${storagePath}:`, error);
+  }
+}
+```
+
+---
+
+### Langkah 1.8: Layanan Query Produk
+Buat berkas `src/lib/supabase/products.js`:
+
+```javascript
+import { supabase } from "./client";
+
+// Langkah 1: Ambil seluruh daftar produk untuk katalog publik dan admin
+export async function getProducts(options = {}) {
+  try {
+    let query = supabase.from("products").select("*").order("created_at", { ascending: false });
+
+    if (options.category && options.category !== "all") {
+      query = query.eq("category", options.category);
+    }
+    if (options.status && options.status !== "all") {
+      query = query.eq("status", options.status);
+    }
+
+    const { data, error } = await query;
+    if (error) throw error;
+    return data || [];
+  } catch (error) {
+    console.error("[getProducts] Error mengambil produk:", error);
+    throw new Error("Maaf, terjadi kendala saat memuat katalog produk.");
+  }
+}
+
+// Langkah 2: Tambah produk baru (Admin)
+export async function addProduct(productPayload) {
+  try {
+    const { data, error } = await supabase.from("products").insert([productPayload]).select().single();
+    if (error) throw error;
+    return data;
+  } catch (error) {
+    console.error("[addProduct] Error menambahkan produk:", error);
+    throw new Error("Gagal menyimpan produk baru. Silakan periksa isian data Anda.");
+  }
+}
+
+// Langkah 3: Update produk yang sudah ada (Admin)
+export async function updateProduct(productId, updatedFields) {
+  try {
+    const { data, error } = await supabase
+      .from("products")
+      .update({ ...updatedFields, updated_at: new Date().toISOString() })
+      .eq("id", productId)
+      .select()
+      .single();
+    if (error) throw error;
+    return data;
+  } catch (error) {
+    console.error("[updateProduct] Error memperbarui produk:", error);
+    throw new Error("Gagal memperbarui data produk.");
+  }
+}
+
+// Langkah 4: Hapus produk dari database (Admin)
+export async function deleteProduct(productId) {
+  try {
+    const { error } = await supabase.from("products").delete().eq("id", productId);
+    if (error) throw error;
+    return true;
+  } catch (error) {
+    console.error("[deleteProduct] Error menghapus produk:", error);
+    throw new Error("Gagal menghapus produk.");
+  }
+}
+```
+
+---
+
+### Langkah 1.9: Layanan Query Testimoni
+Buat berkas `src/lib/supabase/testimonials.js`:
+
+```javascript
+import { supabase } from "./client";
+
+// Langkah 1: Ambil daftar ulasan pelanggan untuk landing page (hanya yang aktif) atau admin (semua)
+export async function getTestimonials(onlyActive = true) {
+  try {
+    let query = supabase.from("testimonials").select("*").order("created_at", { ascending: false });
+
+    if (onlyActive) {
+      query = query.eq("is_active", true);
+    }
+
+    const { data, error } = await query;
+    if (error) throw error;
+    return data || [];
+  } catch (error) {
+    console.error("[getTestimonials] Error mengambil testimoni:", error);
+    throw new Error("Maaf, terjadi kendala saat memuat ulasan pelanggan.");
+  }
+}
+
+// Langkah 2: Tambah testimoni baru (Admin)
+export async function addTestimonial(testimonialPayload) {
+  try {
+    const { data, error } = await supabase.from("testimonials").insert([testimonialPayload]).select().single();
+    if (error) throw error;
+    return data;
+  } catch (error) {
+    console.error("[addTestimonial] Error menambah testimoni:", error);
+    throw new Error("Gagal menambahkan ulasan pelanggan.");
+  }
+}
+
+// Langkah 3: Update ulasan testimoni (Admin)
+export async function updateTestimonial(testimonialId, updatedFields) {
+  try {
+    const { data, error } = await supabase
+      .from("testimonials")
+      .update({ ...updatedFields, updated_at: new Date().toISOString() })
+      .eq("id", testimonialId)
+      .select()
+      .single();
+    if (error) throw error;
+    return data;
+  } catch (error) {
+    console.error("[updateTestimonial] Error memperbarui testimoni:", error);
+    throw new Error("Gagal memperbarui ulasan pelanggan.");
+  }
+}
+
+// Langkah 4: Hapus ulasan testimoni (Admin)
+export async function deleteTestimonial(testimonialId) {
+  try {
+    const { error } = await supabase.from("testimonials").delete().eq("id", testimonialId);
+    if (error) throw error;
+    return true;
+  } catch (error) {
+    console.error("[deleteTestimonial] Error menghapus testimoni:", error);
+    throw new Error("Gagal menghapus ulasan pelanggan.");
+  }
+}
+```
+
+---
+
+### Langkah 1.10: Layanan Query FAQ
+Buat berkas `src/lib/supabase/faqs.js`:
+
+```javascript
+import { supabase } from "./client";
+
+// Langkah 1: Ambil daftar FAQ terurut berdasarkan nomor urut tampil
+export async function getFaqs(onlyActive = true) {
+  try {
+    let query = supabase.from("faqs").select("*").order("display_order", { ascending: true });
+
+    if (onlyActive) {
+      query = query.eq("is_active", true);
+    }
+
+    const { data, error } = await query;
+    if (error) throw error;
+    return data || [];
+  } catch (error) {
+    console.error("[getFaqs] Error mengambil FAQ:", error);
+    throw new Error("Maaf, terjadi kendala saat memuat daftar pertanyaan FAQ.");
+  }
+}
+
+// Langkah 2: Tambah pertanyaan FAQ baru (Admin)
+export async function addFaq(faqPayload) {
+  try {
+    const { data, error } = await supabase.from("faqs").insert([faqPayload]).select().single();
+    if (error) throw error;
+    return data;
+  } catch (error) {
+    console.error("[addFaq] Error menambahkan FAQ:", error);
+    throw new Error("Gagal menambahkan pertanyaan FAQ baru.");
+  }
+}
+
+// Langkah 3: Update pertanyaan FAQ (Admin)
+export async function updateFaq(faqId, updatedFields) {
+  try {
+    const { data, error } = await supabase
+      .from("faqs")
+      .update({ ...updatedFields, updated_at: new Date().toISOString() })
+      .eq("id", faqId)
+      .select()
+      .single();
+    if (error) throw error;
+    return data;
+  } catch (error) {
+    console.error("[updateFaq] Error memperbarui FAQ:", error);
+    throw new Error("Gagal memperbarui pertanyaan FAQ.");
+  }
+}
+
+// Langkah 4: Hapus pertanyaan FAQ (Admin)
+export async function deleteFaq(faqId) {
+  try {
+    const { error } = await supabase.from("faqs").delete().eq("id", faqId);
+    if (error) throw error;
+    return true;
+  } catch (error) {
+    console.error("[deleteFaq] Error menghapus FAQ:", error);
+    throw new Error("Gagal menghapus pertanyaan FAQ.");
+  }
+}
+```
+
+---
+
+### Langkah 1.11: Layanan Query Pengaturan Usaha
+Buat berkas `src/lib/supabase/settings.js`:
+
+```javascript
+import { supabase } from "./client";
+
+// Langkah 1: Ambil data pengaturan usaha Shafina Craft
+export async function getBusinessSettings() {
+  try {
+    const { data, error } = await supabase
+      .from("business_settings")
+      .select("*")
+      .eq("id", "default")
+      .single();
+
+    if (error) throw error;
+    return data;
+  } catch (error) {
+    console.error("[getBusinessSettings] Error mengambil pengaturan toko:", error);
+    throw new Error("Maaf, terjadi kendala saat memuat pengaturan usaha.");
+  }
+}
+
+// Langkah 2: Perbarui pengaturan usaha (Admin)
+export async function updateBusinessSettings(updatedFields) {
+  try {
+    const { data, error } = await supabase
+      .from("business_settings")
+      .update({ ...updatedFields, updated_at: new Date().toISOString() })
+      .eq("id", "default")
+      .select()
+      .single();
+
+    if (error) throw error;
+    return data;
+  } catch (error) {
+    console.error("[updateBusinessSettings] Error memperbarui pengaturan toko:", error);
+    throw new Error("Gagal memperbarui pengaturan usaha.");
+  }
+}
+```
+
+---
+
+## Fase 2: Utilitas Bisnis & Manajemen State (Context)
+
+### Langkah 2.1: Model Data JSDoc & Konstanta Kategori
+Periksa berkas `src/constants/categories.js`:
+
+```javascript
+// Langkah 1: Daftar kategori kriya dan rajutan Shafina Craft
+export const CATEGORIES = [
+  { id: "all", label: "Semua Kategori" },
+  { id: "crochet", label: "Rajutan" },
+  { id: "accessories", label: "Aksesoris" },
+  { id: "souvenir", label: "Souvenir" },
+];
+
+// Langkah 2: Opsi filter status stok etalase
+export const STATUS_FILTERS = [
+  { id: "all", label: "Semua Tipe" },
+  { id: "ready", label: "Ready Stock" },
+  { id: "po", label: "Pre-Order (PO)" },
+];
+```
+
+Buat berkas `src/constants/models.js` untuk dokumentasi JSDoc model data utama (seperti yang tercantum pada [docs/INSTALLATION_GUIDE.md](file:///d:/NADIYA%20ZHAFIRAH%20(Jangan%20Dihapus)/UMKM%20v2/docs/INSTALLATION_GUIDE.md#L281-L325)).
+
+---
+
+### Langkah 2.2: Generator Pesan WhatsApp 3-Mode & Multi-Item
+Buat berkas `src/lib/utils/whatsapp.js`:
+
+```javascript
+// Langkah 1: Fungsi utilitas pemformat mata uang Rupiah
+export function formatRupiah(amount) {
+  return new Intl.NumberFormat("id-ID", {
+    style: "currency",
+    currency: "IDR",
+    maximumFractionDigits: 0,
+  }).format(amount);
+}
+
+// Langkah 2: Generator Pesan WhatsApp Tunggal (Single Item)
+export function generateSingleOrderWhatsappUrl(phone, orderData) {
+  const {
+    productName,
+    orderQuantity,
+    unitPrice,
+    orderType, // 'ready' | 'custom_catalog' | 'custom_free'
+    customNotes,
+    colorVariant,
+    nameInitial,
+    referenceImageUrl,
+    shippingRegion, // 'padang' | 'outside_padang'
+    padangDeliveryMethod, // 'delivery' | 'pickup'
+    estimatedDuration,
+  } = orderData;
+
+  const totalAmount = unitPrice * orderQuantity;
+  const isReady = orderType === "ready";
+  const dpAmount = isReady ? 0 : Math.round(totalAmount * 0.2);
+  const remainingAmount = isReady ? 0 : totalAmount - dpAmount;
+
+  let message = `Halo Admin Shafina Craft, saya ingin memesan produk kriya berikut:\n\n`;
+  message += `Detail Pesanan:\n`;
+  message += `- Produk: ${productName}\n`;
+  message += `- Jumlah: ${orderQuantity} pcs\n`;
+  message += `- Harga Satuan: ${formatRupiah(unitPrice)}\n`;
+  message += `- Total Harga: ${formatRupiah(totalAmount)}\n`;
+
+  if (isReady) {
+    message += `- Tipe: Ready Stock (Siap Kirim)\n`;
+    message += `- Pembayaran: Lunas 100% (${formatRupiah(totalAmount)})\n`;
+  } else {
+    message += `- Tipe: Pre-Order (PO Kustom)\n`;
+    if (estimatedDuration) message += `- Estimasi Pengerjaan: ~${estimatedDuration}\n`;
+    if (colorVariant) message += `- Pilihan Warna: ${colorVariant}\n`;
+    if (nameInitial) message += `- Inisial Bordir: ${nameInitial}\n`;
+    if (customNotes) message += `- Catatan Khusus: ${customNotes}\n`;
+    message += `- Skema Pembayaran: Wajib DP 20% (${formatRupiah(dpAmount)}) | Sisa Pelunasan: ${formatRupiah(remainingAmount)}\n`;
+  }
+
+  if (referenceImageUrl) {
+    message += `- Foto Referensi Model: ${referenceImageUrl}\n`;
+    message += `  (File foto asli juga saya lampirkan di chat ini)\n`;
+  }
+
+  message += `\nPengiriman:\n`;
+  if (shippingRegion === "padang") {
+    if (padangDeliveryMethod === "pickup") {
+      message += `- Wilayah: Kota Padang (Ambil Sendiri di Workshop Alai Parak Kopi)\n`;
+    } else {
+      message += `- Wilayah: Kota Padang (Diantar ke Alamat - Gratis Ongkir)\n`;
+    }
+  } else {
+    message += `- Wilayah: Luar Kota Padang (Ongkir ekspedisi ditanggung pembeli, mohon konfirmasi ongkir)\n`;
+  }
+
+  message += `\nMohon informasi ketersediaan dan nomor rekening untuk transfer. Terima kasih!`;
+
+  const cleanPhone = phone.replace(/\D/g, "");
+  return `https://wa.me/${cleanPhone}?text=${encodeURIComponent(message)}`;
+}
+
+// Langkah 3: Generator Pesan WhatsApp Keranjang Belanja Multi-Item
+export function generateCartWhatsappUrl(phone, cartData) {
+  const { items, summary, shippingRegion, padangDeliveryMethod } = cartData;
+
+  let message = `Halo Admin Shafina Craft, saya ingin memesan beberapa produk kriya dalam keranjang belanja saya:\n\n`;
+  message += `Daftar Produk:\n`;
+
+  items.forEach((item, index) => {
+    const isItemReady = item.status === "ready";
+    message += `${index + 1}. ${item.name} (${item.quantity} pcs) - ${formatRupiah(item.price * item.quantity)}\n`;
+    message += `   Status: ${isItemReady ? "Ready Stock" : "Pre-Order (PO)"}\n`;
+    if (item.customNotes) message += `   Catatan: ${item.customNotes}\n`;
+  });
+
+  message += `\nRingkasan Pembayaran:\n`;
+  message += `- Total Belanja: ${formatRupiah(summary.totalPrice)}\n`;
+  if (summary.hasPoItems) {
+    message += `- Total Porsi Ready Stock (Lunas): ${formatRupiah(summary.readyTotal)}\n`;
+    message += `- Total Porsi Pre-Order: ${formatRupiah(summary.poTotal)}\n`;
+    message += `- Minimal DP 20% PO: ${formatRupiah(summary.poDpAmount)}\n`;
+    message += `- Total Transfer Awal: ${formatRupiah(summary.initialPaymentAmount)} (Lunas Ready + DP 20% PO)\n`;
+    message += `- Sisa Pelunasan PO: ${formatRupiah(summary.poRemainingAmount)} (dibayar saat selesai sebelum dikirim)\n`;
+  } else {
+    message += `- Pembayaran: Lunas 100% (${formatRupiah(summary.totalPrice)})\n`;
+  }
+
+  message += `\nPengiriman:\n`;
+  if (shippingRegion === "padang") {
+    if (padangDeliveryMethod === "pickup") {
+      message += `- Wilayah: Kota Padang (Ambil Sendiri di Workshop Alai Parak Kopi)\n`;
+    } else {
+      message += `- Wilayah: Kota Padang (Diantar ke Alamat - Gratis Ongkir)\n`;
+    }
+  } else {
+    message += `- Wilayah: Luar Kota Padang (Ongkir ekspedisi ditanggung pembeli, mohon konfirmasi ongkir)\n`;
+  }
+
+  message += `\nMohon konfirmasi pesanan dan instruksi pembayaran rekening toko. Terima kasih!`;
+
+  const cleanPhone = phone.replace(/\D/g, "");
+  return `https://wa.me/${cleanPhone}?text=${encodeURIComponent(message)}`;
+}
+```
+
+---
+
+### Langkah 2.3: Provider Keranjang Belanja Multi-Item (CartContext)
+Buat berkas `src/context/CartContext.jsx`:
+
+```javascript
+import { createContext, useContext, useState, useEffect } from "react";
+
+// Langkah 1: Inisialisasi Context
+const CartContext = createContext(null);
+
+// Langkah 2: Buat CartProvider dengan persistensi localStorage
+export function CartProvider({ children }) {
+  const [cartItems, setCartItems] = useState(() => {
+    try {
+      const saved = localStorage.getItem("shafina_cart");
+      return saved ? JSON.parse(saved) : [];
+    } catch (e) {
+      return [];
+    }
+  });
+
+  const [isCartOpen, setIsCartOpen] = useState(false);
+
+  // Langkah 2.1: Simpan ke localStorage setiap kali cartItems berubah
+  useEffect(() => {
+    try {
+      localStorage.setItem("shafina_cart", JSON.stringify(cartItems));
+    } catch (e) {
+      console.error("[CartProvider] Gagal menyimpan keranjang ke localStorage:", e);
+    }
+  }, [cartItems]);
+
+  // Langkah 2.2: Fungsi tambah item ke keranjang
+  const addToCart = (product, quantity = 1, options = {}) => {
+    setCartItems((prevItems) => {
+      const existingIndex = prevItems.findIndex(
+        (item) => item.id === product.id && item.customNotes === (options.customNotes || "")
+      );
+
+      if (existingIndex > -1) {
+        const updated = [...prevItems];
+        updated[existingIndex].quantity += quantity;
+        return updated;
+      }
+
+      return [
+        ...prevItems,
+        {
+          id: product.id,
+          name: product.name,
+          price: product.price,
+          category: product.category,
+          status: product.status,
+          imageUrl: product.image_url,
+          poDurationDays: product.po_duration_days,
+          quantity,
+          customNotes: options.customNotes || "",
+          colorVariant: options.colorVariant || "",
+          nameInitial: options.nameInitial || "",
+        },
+      ];
+    });
+    setIsCartOpen(true);
+  };
+
+  // Langkah 2.3: Fungsi ubah kuantitas
+  const updateQuantity = (itemId, newQuantity) => {
+    if (newQuantity <= 0) {
+      removeFromCart(itemId);
+      return;
+    }
+    setCartItems((prev) =>
+      prev.map((item) => (item.id === itemId ? { ...item, quantity: newQuantity } : item))
+    );
+  };
+
+  // Langkah 2.4: Fungsi hapus item
+  const removeFromCart = (itemId) => {
+    setCartItems((prev) => prev.filter((item) => item.id !== itemId));
+  };
+
+  // Langkah 2.5: Fungsi bersihkan keranjang
+  const clearCart = () => setCartItems([]);
+
+  // Langkah 2.6: Kalkulator Pintar Pembayaran Campuran (Mixed Cart)
+  const calculateCartSummary = () => {
+    const totalCount = cartItems.reduce((sum, item) => sum + item.quantity, 0);
+    const totalPrice = cartItems.reduce((sum, item) => sum + item.price * item.quantity, 0);
+
+    const readyItems = cartItems.filter((item) => item.status === "ready");
+    const poItems = cartItems.filter((item) => item.status === "po");
+
+    const readyTotal = readyItems.reduce((sum, item) => sum + item.price * item.quantity, 0);
+    const poTotal = poItems.reduce((sum, item) => sum + item.price * item.quantity, 0);
+
+    const hasPoItems = poItems.length > 0;
+    const poDpAmount = Math.round(poTotal * 0.2);
+    const poRemainingAmount = poTotal - poDpAmount;
+
+    // Total bayar di awal = Lunas Ready + DP 20% PO
+    const initialPaymentAmount = readyTotal + poDpAmount;
+
+    return {
+      totalCount,
+      totalPrice,
+      readyTotal,
+      poTotal,
+      hasPoItems,
+      poDpAmount,
+      poRemainingAmount,
+      initialPaymentAmount,
+    };
+  };
+
+  return (
+    <CartContext.Provider
+      value={{
+        cartItems,
+        isCartOpen,
+        setIsCartOpen,
+        addToCart,
+        updateQuantity,
+        removeFromCart,
+        clearCart,
+        cartSummary: calculateCartSummary(),
+      }}
+    >
+      {children}
+    </CartContext.Provider>
+  );
+}
+
+// Langkah 3: Custom hook pemanggil context
+export function useCart() {
+  const context = useContext(CartContext);
+  if (!context) {
+    throw new Error("useCart harus digunakan di dalam CartProvider.");
+  }
+  return context;
+}
+```
+
+---
+
+## Fase 3: Pembuatan Antarmuka Publik (Landing Page) — Mobile-First
+
+> [!IMPORTANT]
+> Setiap komponen antarmuka publik harus dirancang dari resolusi **Mobile (< 768px)** terlebih dahulu menggunakan kelas Tailwind dasar tanpa prefix, baru kemudian ditambahkan prefix `md:` untuk **Tablet** dan `lg:` untuk **Desktop**. Pastikan **tidak ada badge dekoratif** di atas judul seksi.
+
+### Ringkasan Urutan Pembuatan Komponen Landing Page:
+1. `src/components/landing/Navbar.jsx` & `MobileDrawer.jsx`: Navigasi sticky, logo, tombol tas keranjang dengan counter badge, tombol WhatsApp, dan burger toggle menu.
+2. `src/components/landing/HeroSection.jsx`: Headline 3-tingkatan, CTA Jelajahi Katalog dan Konsultasi Custom, showcase foto produk 4:3.
+3. `src/components/landing/ProductCard.jsx`: Kartu produk berasio 1:1, badge Ready Stock/PO, badge Terfavorit, harga dengan label "Mulai dari Rp...", tombol pesan langsung dan tambah ke keranjang.
+4. `src/components/landing/CatalogSection.jsx`: Header seksi bersih (hanya H2 & deskripsi), kolom pencarian instan dengan ikon `<Search />`, pills filter scrollable horizontal pada mobile, dan grid produk adaptif (`grid-cols-2` mobile, `grid-cols-3` tablet, `grid-cols-4` desktop).
+5. `src/components/landing/OrderModal.jsx`: Modal pemesanan 2-mode (Tab Ready Stock lunas 100% tanpa DP & Tab Kustomisasi PO DP 20%), pilihan lokasi Padang (antar alamat vs ambil workshop) vs Luar Padang.
+6. `src/components/landing/CustomRequestModal.jsx`: Modal konsultasi desain kustom bebas dengan tombol unggah foto referensi langsung dari galeri HP ke Supabase Storage bucket `custom-references`.
+7. `src/components/landing/CartDrawer.jsx`: Slide-over drawer samping dengan daftar item belanja, tombol `-` / `+`, kalkulator porsi ready stock vs DP 20% PO, dan tombol checkout WhatsApp gabungan.
+8. `src/components/landing/TermsSection.jsx`: 3 kartu edukasi transparan (DP 20% PO, Durasi Rajutan 1 bulan vs Aksesoris 1-2 minggu, dan Gratis Ongkir Padang).
+9. `src/components/landing/FaqSection.jsx`: Accordion interaktif pertanyaan yang sering diajukan yang memuat data dinamis dari Supabase `faqs`.
+10. `src/components/landing/Testimonials.jsx` & `TestimonialCard.jsx`: Interactive Slide Carousel ulasan dengan auto-play 4 detik, pause on hover/touch, dan swipe jempol.
+11. `src/components/landing/LocationMapSection.jsx`: Split panel informasi workshop Jl. Alai Parak Kopi No. 14, tombol salin alamat satu-klik, dan frame embed Google Maps interaktif.
+12. `src/components/landing/Footer.jsx`: Profil usaha kriya, tautan navigasi, tautan media sosial resmi, dan hak cipta.
+13. `src/components/landing/FloatingWhatsapp.jsx`: Tombol melayang WhatsApp (`fixed bottom-5 right-5 z-40`) dengan animasi lembut.
+14. `src/pages/public/HomePage.jsx`: Halaman orkestrasi yang menggabungkan seluruh seksi di atas menjadi satu halaman landing yang utuh dan responsif.
+
+---
+
+## Fase 4: Pembuatan Portal Admin — Mobile-First
+
+Portal admin berada pada rute privat `/admin` dan tidak boleh memiliki tombol tautan dari navbar publik (akses langsung via URL).
+
+### Ringkasan Urutan Pembuatan Portal Admin:
+1. `src/components/admin/ProtectedRoute.jsx`: Komponen pemeriksa sesi login Supabase Auth. Jika sesi kosong, otomatis redirect ke `/admin/login`.
+2. `src/pages/admin/AdminLoginPage.jsx`: Form login email & password admin dengan tampilan pastel lembut dan penanganan error ramah.
+3. `src/components/admin/AdminLayout.jsx`: Layout dashboard dengan navigasi thumb-friendly tab atas pada mobile (< 768px), header tab pada tablet, dan fixed sidebar 260px pada desktop.
+4. `src/components/admin/ImageUploader.jsx`: Komponen pemilih foto langsung dari kamera/galeri HP dengan preview dan kompresi WebP otomatis.
+5. `src/pages/admin/AdminProductsPage.jsx`: Halaman CRUD produk kriya (tambah, edit harga dinamis, toggle status Ready/PO, badge Terfavorit, dan hapus).
+6. `src/pages/admin/AdminTestimonialsPage.jsx` & `TestimonialTable.jsx`: Halaman manajemen ulasan pelanggan (tambah, edit, toggle `is_active`, dan hapus).
+7. `src/pages/admin/AdminFaqsPage.jsx`, `FaqTable.jsx`, & `FaqModal.jsx`: Halaman manajemen tanya jawab FAQ (tambah, edit pertanyaan & jawaban, nomor urut tampil `display_order`, dan toggle `is_active`).
+8. `src/pages/admin/AdminSettingsPage.jsx`: Form pengaturan profil brand, nomor WhatsApp, alamat workshop, embed maps, rekening bank DP, dan durasi default PO per kategori.
+
+---
+
+## Fase 5: Routing Aplikasi & Titik Masuk
+
+### Langkah 5.1: Konfigurasi App.jsx
+Perbarui `src/App.jsx` untuk mengintegrasikan React Router DOM dan CartProvider:
+
+```jsx
+import { Routes, Route, Navigate } from "react-router-dom";
+import { CartProvider } from "./context/CartContext";
+import HomePage from "./pages/public/HomePage";
+import AdminLoginPage from "./pages/admin/AdminLoginPage";
+import AdminLayout from "./components/admin/AdminLayout";
+import AdminProductsPage from "./pages/admin/AdminProductsPage";
+import AdminTestimonialsPage from "./pages/admin/AdminTestimonialsPage";
+import AdminFaqsPage from "./pages/admin/AdminFaqsPage";
+import AdminSettingsPage from "./pages/admin/AdminSettingsPage";
+import ProtectedRoute from "./components/admin/ProtectedRoute";
+
+export default function App() {
+  return (
+    <CartProvider>
+      <Routes>
+        {/* Rute Publik */}
+        <Route path="/" element={<HomePage />} />
+
+        {/* Rute Login Admin */}
+        <Route path="/admin/login" element={<AdminLoginPage />} />
+
+        {/* Rute Terproteksi Dashboard Admin */}
+        <Route
+          path="/admin"
+          element={
+            <ProtectedRoute>
+              <AdminLayout />
+            </ProtectedRoute>
+          }
+        >
+          <Route index element={<Navigate to="/admin/products" replace />} />
+          <Route path="products" element={<AdminProductsPage />} />
+          <Route path="testimonials" element={<AdminTestimonialsPage />} />
+          <Route path="faqs" element={<AdminFaqsPage />} />
+          <Route path="settings" element={<AdminSettingsPage />} />
+        </Route>
+
+        {/* Fallback ke Home */}
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </CartProvider>
+  );
+}
+```
+
+---
+
+## Fase 6: Pengujian Mandiri, Verifikasi & Checklist DoD
+
+Setelah menyelesaikan penulisan kode, lakukan pengujian mandiri menggunakan checklist berikut:
+
+### 1. Pengujian Alur Bisnis:
+- [ ] **Ready Stock:** Klik pesan produk Ready Stock -> Modal menampilkan total lunas 100% dan **TIDAK** ada baris DP 20% -> WhatsApp menghasilkan format lunas 100%.
+- [ ] **Pre-Order (PO):** Klik pesan produk PO / Kustomisasi -> Modal menampilkan estimasi durasi kategori (Rajutan ~30 hari, Aksesoris ~14 hari), minimal DP 20%, dan sisa pelunasan 80% -> WhatsApp menghasilkan format rincian DP 20%.
+- [ ] **Custom Bebas Desain:** Klik *"Konsultasi Desain Custom"* -> Unggah foto model Pinterest dari galeri -> File terunggah ke Supabase Storage bucket `custom-references` -> Link foto tersemat di draf pesan WhatsApp.
+- [ ] **Keranjang Campuran (Mixed Cart):** Masukkan 1 barang Ready Stock dan 1 barang PO ke keranjang -> Drawer keranjang menghitung transfer awal = Lunas Ready + DP 20% PO -> WhatsApp merangkum seluruh daftar pesanan dalam 1 pesan.
+- [ ] **Wilayah Pengiriman Padang:** Pilih Kota Padang -> Tersedia 2 opsi: "Diantar ke Alamat (Gratis Ongkir)" vs "Ambil Sendiri ke Workshop Jl. Alai Parak Kopi".
+
+### 2. Pengujian Tampilan Responsif (Mobile-First):
+- [ ] **Mobile (< 768px):** Buka peramban pada mode Inspect Element (resolusi 360px - 414px). Periksa bahwa burger menu berfungsi membuka drawer navigasi cepat, tidak ada teks terpotong (*overflow*), touch target tombol minimal 44x44px, dan tombol WhatsApp melayang mudah dijangkau jempol.
+- [ ] **Tablet (768px - 1023px):** Periksa bahwa navbar menampilkan tautan horizontal, katalog menampilkan 3 kolom produk, dan modal tampil di tengah layar (*centered dialog*).
+- [ ] **Desktop (>= 1024px):** Periksa bahwa katalog menampilkan 4 kolom produk dan dashboard admin menampilkan fixed sidebar 260px.
+
+### 3. Pengujian Fitur Tambahan & Admin:
+- [ ] **Pencarian Cepat Katalog:** Ketik nama produk di search bar -> Etalase menyaring produk secara real-time tanpa reload.
+- [ ] **FAQ Accordion:** Klik pertanyaan FAQ -> Jawaban terbuka dengan transisi halus -> Coba edit/tambah FAQ via admin `/admin/faqs` dan pastikan langsung terupdate di landing page.
+- [ ] **Carousel Testimoni:** Ulasan bergeser otomatis setiap 4 detik -> Menjeda saat mouse di atas kartu -> Swipe jempol berfungsi di mobile.
+- [ ] **Peta Workshop Padang:** Frame peta Google Maps termuat responsif dan tombol salin alamat menampilkan konfirmasi "Tersalin!".
+
+### 4. Standar Kode & Disiplin:
+- [ ] **Zero Emoji:** Pastikan tidak ada karakter emoji Unicode di kode sumber dan UI.
+- [ ] **Bahasa Penamaan:** Seluruh variabel, fungsi, berkas, dan folder menggunakan Bahasa Inggris standar industri.
+- [ ] **Komentar Edukatif:** Komentar kode menggunakan Bahasa Indonesia komunikatif bernomor langkah.
+- [ ] **Build Check:** Jalankan perintah `npm run build` di terminal untuk memastikan tidak ada kesalahan kompilasi sebelum deploy.

@@ -17,6 +17,7 @@ Setiap Agen AI yang bekerja pada repositori ini **WAJIB** membaca dan mematuhi d
 - [docs/DESIGN_SYSTEM.md](file:///d:/NADIYA%20ZHAFIRAH%20(Jangan%20Dihapus)/UMKM%20v2/docs/DESIGN_SYSTEM.md): Desain visual *Soft Pastel Aesthetic*, palet warna, tipografi, dan spesifikasi komponen.
 - [docs/WIREFRAMES.md](file:///d:/NADIYA%20ZHAFIRAH%20(Jangan%20Dihapus)/UMKM%20v2/docs/WIREFRAMES.md): Cetak biru wireframe tata letak visual 3 tingkatan (Mobile, Tablet, Desktop).
 - [docs/INSTALLATION_GUIDE.md](file:///d:/NADIYA%20ZHAFIRAH%20(Jangan%20Dihapus)/UMKM%20v2/docs/INSTALLATION_GUIDE.md): Panduan instalasi paket dependensi dan setup awal proyek.
+- [docs/IMPLEMENTATION_STEPS.md](file:///d:/NADIYA%20ZHAFIRAH%20(Jangan%20Dihapus)/UMKM%20v2/docs/IMPLEMENTATION_STEPS.md): Panduan langkah demi langkah implementasi kode mandiri bagi pengembang.
 
 ---
 
@@ -50,7 +51,7 @@ Agen AI tidak boleh melanggar atau mengubah aturan bisnis inti berikut tanpa izi
    - Dilarang keras menerapkan pendekatan *desktop-first* (menata tampilan layar lebar terlebih dahulu lalu merampingkannya).
    - Peningkatan ke ukuran layar lebih besar (*progressive enhancement*) dilakukan bertahap menggunakan prefix `md:` khusus untuk **Tablet (768px - 1023px)** dan prefix `lg:` / `xl:` untuk **Desktop (>= 1024px)**.
 8. **Kewajiban Sinkronisasi Lintas-Berkas Spesifikasi (Cross-File Specification Invariant):**
-   - Proyek ini dikendalikan oleh 6 berkas spesifikasi utama: `docs/PRD.md`, `docs/ARCHTECTURE.md`, `docs/DESIGN_SYSTEM.md`, `docs/WIREFRAMES.md`, `AGENTS.md`, dan `docs/INSTALLATION_GUIDE.md`.
+   - Proyek ini dikendalikan oleh 7 berkas spesifikasi utama: `docs/PRD.md`, `docs/ARCHTECTURE.md`, `docs/DESIGN_SYSTEM.md`, `docs/WIREFRAMES.md`, `AGENTS.md`, `docs/INSTALLATION_GUIDE.md`, dan `docs/IMPLEMENTATION_STEPS.md`.
    - Setiap kali terjadi penambahan fitur baru, perubahan skema database, modifikasi alur bisnis, maupun pembaruan arsitektur pada salah satu berkas, seluruh Agen AI **WAJIB** secara otomatis dan serempak memperbarui berkas spesifikasi lainnya agar seluruh dokumentasi selalu 100% selaras tanpa kontradiksi.
 9. **Pengelolaan Testimoni Terpusat di Admin (Centralized Testimonials Management):**
    - Konten ulasan pelanggan wajib dikelola secara dinamis melalui portal admin (`src/pages/admin/AdminTestimonialsPage.jsx`) dan tersimpan di tabel database Supabase `testimonials`. Dilarang keras menuliskan ulasan secara kaku (*hardcoded*) di antarmuka publik.
