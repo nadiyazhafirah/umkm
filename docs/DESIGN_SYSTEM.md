@@ -296,7 +296,7 @@ Sistem tata letak Shafina Craft dirancang dengan pendekatan *Mobile-First* yang 
   - Badge / Tag Text: `text-[11px]` (11px)
   - Menjamin judul tidak memakan baris berlebihan (*line-wrap*) dan menjaga elemen CTA tetap terlihat di atas lipatan layar (*above the fold*).
 - **Header & Navigasi:**
-  - Header ramping dengan logo Shafina Craft di sisi kiri dan tombol menu hamburger di sisi kanan.
+  - Header ramping dengan logo Shafina Craft di sisi kiri dan tombol chat WhatsApp di sisi kanan (bebas dari tombol/tautan admin publik demi menjaga kesan retail profesional; akses admin privat secara eksklusif via rute langsung `/admin`).
   - Filter kategori ditampilkan dalam bentuk *horizontal scrollable pill buttons* yang dapat digeser menggunakan jempol tangan.
 - **Hero Section:**
   - Susunan vertikal 1 kolom terpusat.

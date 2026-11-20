@@ -189,6 +189,7 @@ Bila tugas dikerjakan secara modular atau paralel oleh beberapa agen AI:
   - Mengimplementasikan section ulasan dinamis dalam format Interactive Slide Carousel di `src/components/landing/Testimonials.jsx` dan `src/components/landing/TestimonialCard.jsx` (Auto-play 4 detik, pause on hover/touch, swipe jempol, dan dots pagination).
   - Membangun tampilan peta interaktif workshop di `src/components/landing/LocationMapSection.jsx` (Google Maps embed & tombol buka peta).
   - Menegakkan prinsip antarmuka bersih tanpa badge dekoratif redundan di atas judul seksi (meniadakan badge seperti *"Koleksi Pilihan"*, *"Informasi Penting"*, *"Kepuasan Pelanggan"*, *"Lokasi Fisik"*).
+  - Menjaga navbar publik dan landing page 100% bebas dari tombol/tautan Admin (akses dasbor pengelola toko dilakukan privat via rute langsung `/admin`).
 
 ### B. Admin & Backend Agent
 - **Tanggung Jawab:**

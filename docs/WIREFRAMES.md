@@ -7,17 +7,20 @@
 
 Dokumen ini berfungsi sebagai **cetak biru arsitektur visual (*visual layout blueprint*)** bagi pengembang untuk membangun antarmuka web **Shafina Craft** menggunakan React 19, Tailwind CSS v4, dan Lucide React. 
 
-Seluruh skematik dirancang mengikuti **Mandat Mobile-First (Viewport < 768px sebagai basis utama)**, lalu diperluas secara bertahap ke **Tablet (768px - 1023px)** dan **Desktop (>= 1024px)**, serta mematuhi **Kebijakan Peniadaan Badge Dekoratif Judul Seksi**.
+Seluruh skematik dirancang mengikuti **Mandat Mobile-First (Viewport < 768px sebagai basis utama)**, lalu diperluas secara bertahap ke **Tablet (768px - 1023px)** dan **Desktop (>= 1024px)**, mematuhi **Kebijakan Peniadaan Badge Dekoratif Judul Seksi**, serta **Akses Admin Privat via Rute URL Langsung (`/admin`)** tanpa tombol admin publik.
 
 ---
 
 ## 2. Skematik Wireframe Landing Page Publik
 
+> [!NOTE]
+> Seluruh antarmuka publik (Navbar Header & Footer) 100% bebas dari tautan/tombol Admin demi menjaga estetika toko profesional dan keamanan. Pemilik usaha mengakses dashboard manajemen dengan membuka rute langsung `/admin` di bilah URL peramban.
+
 ### 2.1. Tampilan Layar Ponsel Pintar (Mobile Viewport < 768px, Basis 360px - 414px)
 
 ```text
 +-------------------------------------------------------------+
-| [LOGO Shafina Craft]                     [Admin] [Pesan WA] |  <- Navbar Sticky (h-14, px-4)
+| [LOGO Shafina Craft]                             [Pesan WA] |  <- Navbar Sticky (h-14, px-4, Bersih Tanpa Tombol Admin)
 +-------------------------------------------------------------+
 |                                                             |
 | HERO SECTION (py-8 px-4)                                    |

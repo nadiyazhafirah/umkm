@@ -377,7 +377,7 @@ UMKM/
 │   │   ├── AppRoutes.jsx             # Konfigurasi rute React Router v7
 │   │   └── ProtectedRoute.jsx        # Auth Guard pembungkus rute khusus admin
 │   ├── layouts/
-│   │   ├── PublicLayout.jsx          # Layout navbar & footer publik
+│   │   ├── PublicLayout.jsx          # Layout navbar & footer publik (Tanpa tombol admin publik; akses admin via rute /admin)
 │   │   └── AdminLayout.jsx           # Layout sidebar & header admin
 │   ├── pages/
 │   │   ├── public/
