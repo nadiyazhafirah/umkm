@@ -391,15 +391,15 @@ UMKM/
 │   │       └── AdminSettingsPage.jsx # Pengaturan Profil Bisnis, Kontak & Rekening
 │   ├── components/
 │   │   ├── ui/                       # Komponen dasar (Button, Input, Badge, Dialog)
-│   │   ├── landing/                  # Komponen Landing Page Publik
+│   │   ├── landing/                  # Komponen Landing Page Publik (Header bersih tanpa badge dekoratif redundan)
 │   │   │   ├── HeroSection.jsx
-│   │   │   ├── CatalogSection.jsx
+│   │   │   ├── CatalogSection.jsx    # Katalog & filter produk (Header bersih tanpa badge dekoratif)
 │   │   │   ├── ProductCard.jsx
 │   │   │   ├── OrderModal.jsx        # Form Order Hybrid & Kalkulator Pembayaran/DP
-│   │   │   ├── ShippingPolicy.jsx    # Info Free Ongkir Padang vs Ekspedisi
-│   │   │   ├── Testimonials.jsx      # Section ulasan dinamis dari Supabase
+│   │   │   ├── ShippingPolicy.jsx    # Info Free Ongkir Padang & DP (Header bersih tanpa badge dekoratif)
+│   │   │   ├── Testimonials.jsx      # Section ulasan dinamis dari Supabase (Header bersih tanpa badge dekoratif)
 │   │   │   ├── TestimonialCard.jsx   # Komponen kartu testimoni individual
-│   │   │   ├── LocationMapSection.jsx# Tampilan peta interaktif Google Maps workshop
+│   │   │   ├── LocationMapSection.jsx# Peta interaktif Google Maps workshop (Header bersih tanpa badge dekoratif)
 │   │   │   └── Footer.jsx
 │   │   └── admin/                    # Komponen Khusus Dashboard Admin
 │   │       ├── AdminNav.jsx

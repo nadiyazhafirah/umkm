@@ -55,6 +55,10 @@ Agen AI tidak boleh melanggar atau mengubah aturan bisnis inti berikut tanpa izi
     - **Pemisahan Ketat Penanganan Error (Strict Error Separation):**
       - **Untuk Pengguna (User-Facing):** Selalu gunakan pesan yang aman, ramah, menenangkan, tidak teknis, dan tidak spesifik (misal: *"Maaf, terjadi kendala saat memuat katalog produk. Silakan coba beberapa saat lagi atau hubungi kami via WhatsApp."*). Dilarang keras mengekspos stack trace, raw query, atau kode internal Supabase/database ke layar pengguna.
       - **Untuk Pengembang (Developer-Facing):** Wajib mencatat (*log*) rincian teknis error secara lengkap di konsol pengembang (mencakup tag modul/fungsi, status kode, `error.code`, `error.message`, payload input, dan `error.stack`) untuk mempercepat proses *debugging*.
+11. **Kebijakan Peniadaan Badge Dekoratif Judul Seksi (Elimination of Redundant Section Badges):**
+    - Seluruh Agen AI **DILARANG** menyematkan badge pil teks dekoratif di atas judul seksi landing page publik (seperti *"Koleksi Pilihan"*, *"Informasi Penting"*, *"Kepuasan Pelanggan"*, *"Lokasi Fisik"*, atau teks dekoratif sejenis).
+    - Header setiap seksi halaman publik harus bersih dan langsung berfokus pada dua elemen utama: Judul (`<h2>`) dan Deskripsi (`<p>`).
+    - Penggunaan badge semantik hanya diperbolehkan untuk data fungsional: status stok (`Ready Stock` / `PO`), estimasi hari durasi PO, badge penanda `Gratis Ongkir Padang`, serta status kurasi admin.
 
 ---
 
@@ -182,6 +186,7 @@ Bila tugas dikerjakan secara modular atau paralel oleh beberapa agen AI:
   - Mengimplementasikan modal kalkulator pemesanan & DP (format bottom-sheet pada mobile: lunas 100% tanpa DP untuk Ready Stock, DP 20% untuk PO) dan generator URL WhatsApp terstruktur.
   - Mengimplementasikan section ulasan dinamis di `src/components/landing/Testimonials.jsx` dan `src/components/landing/TestimonialCard.jsx` yang bersumber dari Supabase.
   - Membangun tampilan peta interaktif workshop di `src/components/landing/LocationMapSection.jsx` (Google Maps embed & tombol buka peta).
+  - Menegakkan prinsip antarmuka bersih tanpa badge dekoratif redundan di atas judul seksi (meniadakan badge seperti *"Koleksi Pilihan"*, *"Informasi Penting"*, *"Kepuasan Pelanggan"*, *"Lokasi Fisik"*).
 
 ### B. Admin & Backend Agent
 - **Tanggung Jawab:**

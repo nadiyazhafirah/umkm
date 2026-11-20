@@ -1,19 +1,17 @@
-import { Sparkles, ShoppingBag, Heart } from "lucide-react";
+import { ShoppingBag, Heart } from "lucide-react";
 
 export default function App() {
   return (
     <main className="min-h-screen bg-[#FFF9F5] text-[#2E2427] flex flex-col items-center justify-center p-4 selection:bg-[#E89BA7] selection:text-white">
       <div className="max-w-md w-full bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-[#F0E2E7] text-center">
-        {/* Badge Pengenal */}
-        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FCEBEF] text-[#E89BA7] text-xs font-semibold mb-4">
-          <Sparkles className="w-3.5 h-3.5" />
-          <span>Shafina Craft Kota Padang</span>
-        </div>
-
-        {/* Judul Utama */}
+        {/* Judul Utama Bersih (Tanpa Badge Dekoratif) */}
         <h1 className="text-2xl sm:text-3xl font-bold text-[#2E2427] leading-tight mb-3">
-          Kriya &amp; Rajutan Handmade
+          Shafina Craft Padang
         </h1>
+
+        <p className="text-sm font-semibold text-[#E89BA7] mb-2">
+          Kriya &amp; Rajutan Handmade
+        </p>
 
         {/* Deskripsi Singkat */}
         <p className="text-sm sm:text-base text-[#75676B] leading-relaxed mb-6">

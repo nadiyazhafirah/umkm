@@ -195,6 +195,7 @@ Halaman khusus bagi pemilik usaha untuk mengelola ulasan kepuasan pelanggan yang
 | 8 | **Manajemen Testimoni Terpusat** | Konten ulasan pelanggan dikelola secara dinamis melalui dashboard admin (bukan hardcoded), dengan kontrol kurasi, rating bintang, asal kota, dan upload bukti ulasan. |
 | 9 | **Standar Rekayasa Junior-Friendly & Pemisahan Error** | Identifier teknis 100% Bahasa Inggris standar industri. Komentar kode 100% Bahasa Indonesia edukatif bernomor langkah. Pesan error antarmuka pengguna wajib aman, ramah, dan bebas kebocoran teknis, sedangkan pencatatan teknis pengembang mencatat log lengkap untuk debugging. |
 | 10 | **Tipografi Responsif Tiga Tingkatan** | Skala huruf wajib adaptif berdasarkan matriks Mobile-First (Display 30px -> 40px -> 52px; Body 14px -> 15px -> 16px; Badge 11px -> 12px) untuk menjaga keterbacaan, ergonomi satu tangan di smartphone, dan estetika visual di layar lebar. |
+| 11 | **Peniadaan Badge Dekoratif Seksi** | Meniadakan penggunaan badge pil teks dekoratif di atas judul seksi (seperti *"Koleksi Pilihan"*, *"Informasi Penting"*, *"Kepuasan Pelanggan"*, *"Lokasi Fisik"*) demi menyajikan antarmuka yang bersih, fokus, dan bebas clutter visual. Badge hanya diperuntukkan bagi informasi data fungsional (status Ready/PO, estimasi PO, gratis ongkir Padang). |
 
 ---
 

@@ -139,7 +139,25 @@ Menggunakan bayangan lembut bernuansa warna pastel untuk memberi efek melayang y
      - Tautan Profil Sosial: `FaInstagram`, `FaTiktok`
      - Kurir & Ekspedisi: `FaTruckFast` atau `FaMotorcycle`
 
-### 5.2. Kartu Produk (Product Card)
+---
+
+### 5.3. Kebijakan Header Seksi Bersih & Peniadaan Badge Dekoratif (Clean Section Header Policy)
+Untuk menciptakan tampilan antarmuka yang bersih, elegan, modern, dan bebas dari gangguan visual (*visual clutter*), seluruh komponen seksi halaman publik wajib mematuhi aturan berikut:
+- **Peniadaan Badge Dekoratif Redundan:** Dilarang menggunakan badge pil teks dekoratif di atas judul seksi (seperti yang ada pada prototipe awal: *"Koleksi Pilihan"*, *"Informasi Penting"*, *"Kepuasan Pelanggan"*, *"Lokasi Fisik"*, atau penanda dekoratif sejenis).
+- **Struktur Header Seksi Standar:**
+  Header seksi hanya memuat dua elemen:
+  1. **Judul Seksi (`<h2>`):** `text-2xl sm:text-3xl md:text-4xl font-bold text-main`
+  2. **Deskripsi Seksi (`<p>`):** `text-muted text-sm sm:text-base mt-2 max-w-2xl mx-auto leading-relaxed`
+- **Badge Fungsional yang Sah:**
+  Badge hanya digunakan khusus untuk informasi data yang esensial:
+  - Badge ketersediaan produk: `Ready Stock` (rose lembut) dan `Pre-Order` (amber lembut).
+  - Badge estimasi pengerjaan PO: `PO Rajutan ~1 Bulan` dan `PO Aksesoris/Souvenir ~1-2 Minggu`.
+  - Badge penanda pengiriman: `Gratis Ongkir Sekitaran Padang`.
+  - Badge status kurasi admin: `Aktif` / `Nonaktif` dan `Featured`.
+
+---
+
+### 5.4. Kartu Produk (Product Card)
 - **Aspek Rasio Gambar:** 1:1 (persegi) atau 4:5 dengan `object-cover`.
 - **Badge Posisi:** Melayang di atas sudut kiri foto:
   - Ready Stock: Badge warna rose lembut (`Ready Stock`).
@@ -151,7 +169,7 @@ Menggunakan bayangan lembut bernuansa warna pastel untuk memberi efek melayang y
   - Custom / PO: `Mulai Rp 150.000` (disertai keterangan kecil "PO - DP Min. 20%: Rp 30.000").
 - **Tombol Aksi:** Tombol *"Pesan / Custom"* yang memicu pembukaan form kalkulator.
 
-### 5.3. Modal Kalkulator Pemesanan & Pembayaran / DP
+### 5.5. Modal Kalkulator Pemesanan & Pembayaran / DP
 - **Card Wrapper:** Latar putih bersih dengan rounded-3xl dan backdrop blur lembut (`backdrop-blur-md bg-black/30`).
 - **Pilihan Lokasi Pengiriman Interaktif:**
   - Pilihan Radio / Toggle: *"Wilayah Kota Padang"* vs *"Luar Kota Padang"*.
@@ -174,11 +192,11 @@ Menggunakan bayangan lembut bernuansa warna pastel untuk memberi efek melayang y
       - Nomor rekening resmi toko untuk pembayaran transfer DP.
 - **Tombol Submit:** *"Lanjutkan ke WhatsApp"* dengan format teks dinamis sesuai tipe produk.
 
-### 5.4. Formulir Input (Form Controls)
+### 5.6. Formulir Input (Form Controls)
 - Input field dengan latar `bg-white`, border `border-[#F0E2E7]`, dan focus ring `focus:ring-2 focus:ring-[#E89BA7] focus:border-transparent`.
 - Placeholder menggunakan warna `text-[#B3A4A9]`.
 
-### 5.5. Komponen Testimoni Pelanggan (TestimonialCard & Section)
+### 5.7. Komponen Testimoni Pelanggan (TestimonialCard & Section)
 - **Kartu Testimoni (`TestimonialCard`):**
   - Container berlatar putih bersih (`bg-white`), sudut membulat lembut (`rounded-2xl`), border tipis pastel (`border border-[#F0E2E7]`), dan bayangan halus (`shadow-[0_4px_20px_rgba(232,155,167,0.06)]`).
   - Header kartu:
@@ -192,7 +210,7 @@ Menggunakan bayangan lembut bernuansa warna pastel untuk memberi efek melayang y
   - Kontrol interaktif: Switch toggle status `isActive` (hijau saat aktif), tombol edit (icon `<Edit3 />`), dan tombol hapus (icon `<Trash2 />`).
   - Form input testimoni di admin: Form modal atau halaman terpisah dengan rating picker bintang interaktif dan uploader foto bukti ulasan.
 
-### 5.6. Komponen Peta Lokasi Workshop (`LocationMapSection`)
+### 5.8. Komponen Peta Lokasi Workshop (`LocationMapSection`)
 - **Card Wrapper:** Kontainer berlatar putih bersih (`bg-white`), sudut membulat lembut `rounded-3xl`, border tipis pastel (`border border-[#F0E2E7]`), dan bayangan halus (`shadow-[0_4px_20px_rgba(232,155,167,0.06)]`).
 - **Frame Peta Google Maps:**
   - Iframe Google Maps responsif dengan `w-full rounded-2xl overflow-hidden border border-[#F0E2E7]`.
@@ -203,7 +221,7 @@ Menggunakan bayangan lembut bernuansa warna pastel untuk memberi efek melayang y
   - Tombol aksi: *"Buka di Google Maps"* (`inline-flex items-center gap-2 px-5 py-2.5 bg-white border border-[#E89BA7] text-[#D47A88] hover:bg-[#FCEBEF] font-medium rounded-full transition-all text-sm shadow-sm`) disertai ikon `<ExternalLink className="w-4 h-4" />` dari `lucide-react`.
   - Catatan: Tidak memuat penegasan badge Gratis Ongkir Padang agar fokus menyajikan lokasi fisik dan aksesibilitas workshop.
 
-### 5.7. Panduan Copywriting Notifikasi & Pesan Error Pengguna (Feedback & Alert UI)
+### 5.9. Panduan Copywriting Notifikasi & Pesan Error Pengguna (Feedback & Alert UI)
 Untuk memberikan pengalaman yang menyenangkan dan tidak membingungkan pengguna, seluruh antarmuka yang menampilkan pesan peringatan, notifikasi, atau error wajib mengikuti pedoman berikut:
 - **Prinsip Utama Copywriting Pengguna:**
   1. **Aman & Non-Spesifik:** Dilarang menampilkan istilah teknis internal (seperti *stack trace*, *database query*, *NullPointerException*, *Supabase/database error code*).
