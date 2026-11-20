@@ -33,8 +33,8 @@ Agen AI tidak boleh melanggar atau mengubah aturan bisnis inti berikut tanpa izi
    - **Pre-Order (PO / Pesanan Khusus):** Wajib DP minimal **20%** dari total harga estimasi sebagai tanda jadi/komitmen pembuatan. Sisa pembayaran (80%) dilunasi setelah pesanan selesai dibuat dan sebelum produk dikirim.
    - **Keranjang Belanja Campuran (Mixed Cart Multi-Item):** Porsi barang Ready Stock dibayar lunas 100%, porsi barang Pre-Order dibayar DP minimal 20%. Total transfer awal = Lunas Ready + DP 20% PO. Sisa 80% porsi PO dilunasi saat pengerjaan selesai sebelum pesanan dikirim.
 3. **Ketentuan Ongkos Kirim:**
-   - **Sekitaran Kota Padang:** **GRATIS ONGKIR** (*Free Shipping*).
-   - **Luar Kota Padang:** Ongkir **ditanggung oleh pembeli** via jasa ekspedisi (JNE, J&T, SiCepat, dll.).
+   - **Sekitaran Kota Padang:** **GRATIS ONGKIR** (*Free Shipping*) dengan 2 opsi penerimaan: Diantar langsung ke alamat pembeli (Gratis Ongkir) atau Ambil Sendiri ke workshop fisik Shafina Craft (Jl. Alai Parak Kopi No. 14, Padang).
+   - **Luar Kota Padang:** Ongkir **ditanggung oleh pembeli** via jasa ekspedisi (JNE, J&T, SiCepat, dll.). Estimasi ongkir dihitung dan dikonfirmasi langsung oleh admin via WhatsApp setelah pembeli mengirimkan rincian pesanan.
 4. **Fleksibilitas Harga:**
    - Harga produk kriya dan rajutan dapat berubah sewaktu-waktu (*dinamis*).
    - Sistem harus mendukung harga berstatus "Mulai dari Rp..." atau harga tetap yang dapat diubah langsung oleh admin melalui dashboard.
@@ -63,7 +63,9 @@ Agen AI tidak boleh melanggar atau mengubah aturan bisnis inti berikut tanpa izi
 11. **Kebijakan Peniadaan Badge Dekoratif Judul Seksi (Elimination of Redundant Section Badges):**
     - Seluruh Agen AI **DILARANG** menyematkan badge pil teks dekoratif di atas judul seksi landing page publik (seperti *"Koleksi Pilihan"*, *"Informasi Penting"*, *"Kepuasan Pelanggan"*, *"Lokasi Fisik"*, atau teks dekoratif sejenis).
     - Header setiap seksi halaman publik harus bersih dan langsung berfokus pada dua elemen utama: Judul (`<h2>`) dan Deskripsi (`<p>`).
-    - Penggunaan badge semantik hanya diperbolehkan untuk data fungsional: status stok (`Ready Stock` / `PO`), estimasi hari durasi PO, badge penanda `Gratis Ongkir Padang`, serta status kurasi admin.
+    - Penggunaan badge semantik hanya diperbolehkan untuk data fungsional: status stok (`Ready Stock` / `PO`), estimasi hari durasi PO, badge penanda `Gratis Ongkir Padang`, serta status kurasi admin (`Terfavorit`).
+12. **Pengelolaan FAQ Dinamis Terpusat di Admin (Centralized FAQ Management):**
+    - Konten tanya jawab umum (FAQ) wajib dikelola secara dinamis melalui portal admin (`src/pages/admin/AdminFaqsPage.jsx`) dan tersimpan di tabel database Supabase `faqs` (mendukung nomor urut `display_order` dan toggle status publikasi `is_active`). Dilarang keras menuliskan tanya jawab secara kaku (*hardcoded*) di kode antarmuka publik.
 
 ---
 
@@ -187,9 +189,10 @@ Bila tugas dikerjakan secara modular atau paralel oleh beberapa agen AI:
   - Mengimplementasikan seluruh komponen UI publik di `src/components/landing/` dan `src/components/ui/` dengan pendekatan **Mobile-First** secara mutlak.
   - Memastikan keselarasan 100% dengan [docs/DESIGN_SYSTEM.md](file:///d:/NADIYA%20ZHAFIRAH%20(Jangan%20Dihapus)/UMKM%20v2/docs/DESIGN_SYSTEM.md) untuk tiga tingkatan layout dan skala tipografi responsif: Mobile, Tablet, dan Desktop.
   - Menerapkan penyesuaian font responsif secara disiplin (Display 30px -> 40px -> 52px; Body 14px -> 15px -> 16px; Badge 11px -> 12px) agar hierarki visual seimbang dan nyaman dibaca.
-  - Membangun Hero Section, Katalog Filter (Souvenir, Aksesoris, Rajutan, Ready/PO), dan Footer mulai dari tampilan layar ponsel.
+  - Membangun Hero Section, Kolom Pencarian Cepat real-time (`CatalogSection.jsx`), Katalog Filter (Souvenir, Aksesoris, Rajutan, Ready/PO), badge `Terfavorit`, dan Footer mulai dari tampilan layar ponsel.
   - Mengimplementasikan modal pemesanan 2-mode (`OrderModal.jsx`: tab Ready Stock lunas 100% tanpa DP & tab Kustomisasi PO DP 20%) serta modal konsultasi custom bebas (`CustomRequestModal.jsx` dengan unggah foto referensi) dan generator URL WhatsApp terstruktur.
   - Mengimplementasikan sistem keranjang belanja multi-item (`CartContext.jsx` dengan persistensi `localStorage` dan `CartDrawer.jsx` slide-over sheet) yang mendukung akumulasi barang campuran ready stock dan pre-order beserta kalkulator cerdasnya.
+  - Mengimplementasikan seksi FAQ Accordion di `src/components/landing/FaqSection.jsx` dengan transisi buka-tutup halus dan rendering data dinamis dari Supabase.
   - Mengimplementasikan section ulasan dinamis dalam format Interactive Slide Carousel di `src/components/landing/Testimonials.jsx` dan `src/components/landing/TestimonialCard.jsx` (Auto-play 4 detik, pause on hover/touch, swipe jempol, dan dots pagination).
   - Membangun tampilan peta interaktif workshop di `src/components/landing/LocationMapSection.jsx` (Google Maps embed & tombol buka peta).
   - Menegakkan prinsip antarmuka bersih tanpa badge dekoratif redundan di atas judul seksi (meniadakan badge seperti *"Koleksi Pilihan"*, *"Informasi Penting"*, *"Kepuasan Pelanggan"*, *"Lokasi Fisik"*).
@@ -200,8 +203,9 @@ Bila tugas dikerjakan secara modular atau paralel oleh beberapa agen AI:
 - **Tanggung Jawab:**
   - Menginisialisasi koneksi Supabase di `src/lib/supabase/client.js`.
   - Membangun halaman login admin dan proteksi rute dashboard (`src/pages/admin/` via `ProtectedRoute` dan Supabase Auth).
-  - Mengimplementasikan fitur CRUD produk yang responsif dan nyaman digunakan dari layar smartphone pemilik usaha: Tambah produk, edit harga dinamis, ubah status Ready/PO, serta durasi PO per kategori.
+  - Mengimplementasikan fitur CRUD produk yang responsif dan nyaman digunakan dari layar smartphone pemilik usaha: Tambah produk, edit harga dinamis, toggle status Ready/PO, badge featured, serta durasi PO per kategori.
   - Membangun antarmuka Manajemen Testimoni (`src/pages/admin/AdminTestimonialsPage.jsx`), komponen `TestimonialTable.jsx`, form modal tambah/edit testimoni, serta fungsi upload foto profil pembeli/bukti chat ke Supabase Storage.
+  - Membangun antarmuka Manajemen FAQ (`src/pages/admin/AdminFaqsPage.jsx`), komponen `FaqTable.jsx`, modal tambah/edit FAQ (`FaqModal.jsx`), serta fungsi query Supabase di `src/lib/supabase/faqs.js`.
   - Membangun komponen `ImageUploader` yang memungkinkan pemilihan foto langsung dari galeri HP/laptop dan mengunggahnya ke Supabase Storage bucket (`products`, `testimonials`, dan `custom-references`).
   - Membangun antarmuka Pengaturan Usaha (`src/pages/admin/AdminSettingsPage.jsx`) lengkap: profil brand, nomor WhatsApp, alamat workshop Padang, link Google Maps & iframe embed URL, rekening bank transfer DP, dan konfigurasi default PO per kategori.
 
@@ -210,7 +214,8 @@ Bila tugas dikerjakan secara modular atau paralel oleh beberapa agen AI:
   - Memverifikasi kalkulasi matematis (Ready Stock lunas 100% tanpa DP, Pre-Order DP minimal 20% + sisa 80%) dan deteksi Free Ongkir Padang vs Luar Padang.
   - Menguji responsivitas antarmuka secara bertahap mulai dari resolusi mobile (360px - 414px), kemudian tablet (768px - 1023px), dan desktop (1024px+).
   - Memastikan tidak ada *broken link* foto dan seluruh pesan WhatsApp tergenerate dengan format yang rapi dan benar.
-  - Memverifikasi siklus CRUD testimoni dari admin hingga tampil di landing page publik (termasuk verifikasi toggle `isActive` dan `isFeatured`).
+  - Memverifikasi siklus CRUD testimoni dan CRUD FAQ dari admin hingga tampil di landing page publik (termasuk verifikasi toggle `isActive`, `isFeatured`, dan `displayOrder`).
+  - Memverifikasi fungsionalitas pencarian katalog real-time dan opsi pengiriman Padang (antar alamat vs ambil workshop).
   - Memverifikasi tampilan frame Google Maps dan fungsionalitas tombol buka Google Maps.
 
 ---
@@ -229,13 +234,16 @@ Setiap agen yang mengimplementasikan kode proyek harus mengikuti urutan langkah 
    - Buat helper inisialisasi di `src/lib/supabase/client.js`.
    - Buat fungsi query Supabase untuk produk (`getProducts`, `addProduct`, `updateProduct`, `deleteProduct`).
    - Buat fungsi query Supabase untuk testimoni (`getTestimonials`, `addTestimonial`, `updateTestimonial`, `deleteTestimonial`).
-   - Buat fungsi storage untuk upload dan delete foto produk serta foto testimoni di Supabase Storage buckets (`products`, `testimonials`).
+   - Buat fungsi query Supabase untuk FAQ (`getFaqs`, `addFaq`, `updateFaq`, `deleteFaq`) di `src/lib/supabase/faqs.js`.
+   - Buat fungsi storage untuk upload dan delete foto produk serta foto testimoni di Supabase Storage buckets (`products`, `testimonials`, `custom-references`).
 
 3. **Langkah 3: Pembuatan Komponen Publik (Landing Page) — Mobile-First**
-   - Buat komponen `HeroSection.jsx`, `CatalogSection.jsx`, `ProductCard.jsx` dengan basis tampilan mobile terlebih dahulu sebelum menambahkan styling tablet (`md:`) dan desktop (`lg:`).
+   - Buat komponen `HeroSection.jsx`, `CatalogSection.jsx` (lengkap dengan kolom pencarian real-time), `ProductCard.jsx` dengan basis tampilan mobile terlebih dahulu sebelum menambahkan styling tablet (`md:`) dan desktop (`lg:`).
    - Implementasikan filter kategori (Souvenir, Aksesoris, Rajutan) dan status (Ready / PO) dalam format scrollable pills untuk mobile dan wrapping flex untuk tablet/desktop.
-   - Buat `OrderModal.jsx` dengan kalkulator pembayaran adaptif (Ready Stock lunas 100% tanpa DP, Pre-Order DP 20% otomatis) dan pilihan lokasi kirim (Padang = Gratis Ongkir, Luar Padang = Ekspedisi).
-   - Buat komponen `Testimonials.jsx` dan `TestimonialCard.jsx` untuk menampilkan ulasan dinamis dari Supabase.
+   - Buat `OrderModal.jsx` dengan kalkulator pembayaran adaptif (Ready Stock lunas 100% tanpa DP, Pre-Order DP 20% otomatis) dan pilihan lokasi kirim (Padang = Gratis Ongkir [Antar / Ambil Workshop], Luar Padang = Ekspedisi).
+   - Buat komponen `CartDrawer.jsx` slide-over dengan kalkulator cerdas mixed cart.
+   - Buat komponen `FaqSection.jsx` accordion tanya jawab dinamis dari Supabase.
+   - Buat komponen `Testimonials.jsx` dan `TestimonialCard.jsx` slide carousel ulasan pelanggan.
    - Buat komponen `LocationMapSection.jsx` untuk menampilkan peta interaktif Google Maps lokasi workshop.
    - Buat generator teks WhatsApp di `src/lib/utils/whatsapp.js`.
 
@@ -243,11 +251,12 @@ Setiap agen yang mengimplementasikan kode proyek harus mengikuti urutan langkah 
    - Buat halaman login admin di `src/pages/admin/AdminLoginPage.jsx`.
    - Buat antarmuka manajemen produk di `src/pages/admin/AdminProductsPage.jsx` yang adaptif di layar smartphone pemilik usaha.
    - Buat antarmuka manajemen testimoni di `src/pages/admin/AdminTestimonialsPage.jsx` dan `TestimonialTable.jsx`.
+   - Buat antarmuka manajemen FAQ di `src/pages/admin/AdminFaqsPage.jsx`, `FaqTable.jsx`, dan `FaqModal.jsx`.
    - Buat form tambah/edit produk lengkap dengan `ImageUploader.jsx`.
    - Buat form Pengaturan Usaha di `src/pages/admin/AdminSettingsPage.jsx` (profil, kontak, alamat Padang, maps, rekening DP, durasi PO).
 
 5. **Langkah 5: Verifikasi & Siap Deploy**
-   - Pengujian integrasi lokal (tambah produk & testimoni via admin -> cek muncul di landing page publik -> coba klik order ke WhatsApp).
+   - Pengujian integrasi lokal (tambah produk, testimoni, dan FAQ via admin -> cek muncul di landing page publik -> coba klik order ke WhatsApp).
    - Pengujian tampilan mobile-first (360px - 414px), dilanjutkan pengujian tablet dan desktop.
    - Konfigurasi variabel lingkungan untuk deployment Vercel.
 
@@ -262,7 +271,9 @@ Sebuah fitur atau modul dinyatakan selesai jika:
 - [ ] Aturan bisnis (Ready Stock lunas 100% tanpa DP, PO DP 20%, PO Rajutan 1 bulan, Free Ongkir Padang) berjalan secara otomatis dan akurat.
 - [ ] Pengalaman pengguna, tata letak, dan kontrol interaktif terverifikasi sempurna pada resolusi mobile (< 768px) sebelum peningkatan tablet dan desktop.
 - [ ] Foto produk dan foto testimoni berhasil diunggah ke storage dan ditampilkan tanpa kendala.
+- [ ] Fitur pencarian katalog real-time dan badge Terfavorit berfungsi akurat.
 - [ ] Fitur manajemen testimoni admin (CRUD & toggle status aktif) berjalan dengan baik dan tersinkronisasi ke landing page publik.
+- [ ] Fitur manajemen FAQ admin (CRUD, nomor urut display, dan toggle status aktif) berjalan dengan baik dan tersinkronisasi ke accordion FAQ landing page publik.
 - [ ] Peta lokasi workshop (Google Maps embed) berhasil dimuat secara responsif dan tombol buka peta berfungsi akurat.
 - [ ] Tombol pemesanan berhasil membuka chat WhatsApp dengan pesan terformat rapi.
 - [ ] Seluruh identifier (variabel, konstanta, fungsi, parameter, file, direktori) 100% menggunakan Bahasa Inggris standar industri.

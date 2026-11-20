@@ -57,6 +57,8 @@
 - Call to Action (CTA) ganda: *"Jelajahi Katalog"* dan *"Konsultasi Custom Order"*.
 
 #### B. Filter & Penjelajahan Katalog
+- **Bilah Pencarian Cerdas (Search Bar):**
+  - Input teks pencarian instan dengan ikon `<Search />` untuk menyaring produk berdasarkan kata kunci nama kriya (misal: "tas", "dompet", "bros", "gantungan kunci").
 - **Filter Berdasarkan Kategori:**
   - Semua Produk
   - Souvenir
@@ -66,14 +68,15 @@
   - Ready Stock (Siap Kirim)
   - Pre-Order / Custom (Menyesuaikan durasi PO tiap kategori)
 - **Card Produk:**
-  - Foto produk utama (dengan lazy-loading & optimasi gambar)
+  - Foto produk utama (WebP otomatis, lazy-loading)
   - Nama produk
   - Label kategori & badge tipe:
     - *Ready Stock*
     - *PO Rajutan ~1 Bulan* (atau sesuai durasi yang diatur admin)
     - *PO Aksesoris & Souvenir ~1-2 Minggu* (atau sesuai durasi yang diatur admin)
+    - *Badge "Terfavorit"* (khusus produk kurasi admin berflag `is_featured = true`)
   - Label harga (harga tetap untuk ready stock, atau "Mulai dari Rp..." untuk custom)
-  - Tombol aksi: *"Pesan / Custom"*
+  - Tombol aksi ganda: Tombol *"Pesan / Custom"* dan tombol *"+ Keranjang"*
 
 #### C. Formulir Pemesanan Interaktif & Alur 3-Mode (Ready, Custom Katalog, Custom Bebas)
 Sistem pemesanan Shafina Craft mengakomodasi 3 niat beli (*buyer intent*) pelanggan kriya:
@@ -99,12 +102,14 @@ Sistem pemesanan Shafina Craft mengakomodasi 3 niat beli (*buyer intent*) pelang
      - Formulir juga menyajikan instruksi santun bagi pembeli untuk melampirkan file foto aslinya langsung di chat WhatsApp bila diinginkan.
    - **Skema Biaya & Konfirmasi:** Biaya dan estimasi waktu dihitung transparan oleh pengrajin Shafina Craft berdasarkan tingkat kerumitan model foto referensi. Pengerjaan dimulai setelah kesepakatan harga dan pembayaran komitmen DP minimal 20%.
 
-- **Pemilihan Wilayah Pengiriman:**
-  - *Sekitaran Kota Padang:* Menampilkan badge **"Gratis Ongkir"**.
-  - *Luar Kota Padang:* Menampilkan keterangan **"Ongkir Ditanggung Pembeli (Via Ekspedisi Tiki/JNE/J&T)"**.
+- **Pemilihan Wilayah Pengiriman & Metode Serah Terima:**
+  - *Sekitaran Kota Padang:* Menampilkan badge **"Gratis Ongkir"** dengan 2 pilihan metode serah terima:
+    1. Diantar ke Alamat (Gratis Ongkir Sekitaran Padang).
+    2. Ambil Sendiri ke Workshop Padang (Jl. Alai Parak Kopi No. 14).
+  - *Luar Kota Padang:* Pilihan radio Luar Padang dengan keterangan **"Ongkir Ditanggung Pembeli (Via Ekspedisi JNE/J&T/SiCepat - Detail alamat dikonfirmasi admin via WhatsApp)"**.
 - **Generator Pesanan WhatsApp 3-Cabang:**
   - Mengonversi data formulir secara otomatis ke dalam 3 template teks WhatsApp terstruktur bercabang (Ready Stock Lunas 100%, PO Modifikasi Katalog DP 20%, atau Konsultasi Custom Bebas dengan tautan foto referensi).
-  - Membuka tautan direct chat ke nomor resmi WhatsApp Shafina Craft.
+  - Membuka tautan direct chat ke nomor resmi WhatsApp Shafina Craft tanpa mencatat data inquiry mentah ke database untuk mencegah polusi data dari pengunjung yang hanya coba-coba.
 
 #### D. Sistem Keranjang Belanja Multi-Item (*Shopping Cart System*)
 Untuk memenuhi kebutuhan pembelian lebih dari 1 jenis produk dalam 1 pesanan (misal: 1 tas rajut kustom PO ditambah 2 gantungan kunci ready stock), sistem menyediakan fitur keranjang belanja modern:
@@ -130,17 +135,27 @@ Untuk memenuhi kebutuhan pembelian lebih dari 1 jenis produk dalam 1 pesanan (mi
 - Ketentuan pengiriman lokal Padang (Free Ongkir) dan luar kota (ekspedisi).
 - Kebijakan perubahan harga bahan baku yang bersifat dinamis.
 
-#### F. Galeri Portofolio & Ulasan Pelanggan (Interactive Testimonial Carousel)
+#### F. Seksi Tanya Jawab Populer (*Accordion FAQ*)
+- Menyajikan jawaban ringkas seputar pertanyaan yang paling sering diajukan pembeli kriya rajutan guna memangkas pertanyaan berulang di chat WhatsApp.
+- **Format Antarmuka:** Komponen accordion lipat lembut bersudut membulat dengan transisi buka/tutup halus berlatar putih bersih dan border pastel tipis.
+- **Pengelolaan Terpusat di Admin:** Seluruh butir tanya jawab dikelola secara dinamis melalui portal admin (`src/pages/admin/AdminFaqsPage.jsx`) dan tersimpan di tabel database Supabase `faqs` (mendukung pengaturan urutan tampil `display_order` dan switch aktif/nonaktif `is_active`).
+- **Topik Utama Standar:**
+  1. Panduan pencucian dan perawatan produk rajutan handmade agar tidak melar dan warna tetap cerah.
+  2. Batas waktu transfer komitmen DP 20% (1x24 jam untuk mengamankan antrean pengerjaan).
+  3. Konfirmasi opsi ambil pesanan langsung ke workshop Padang (*self pick-up*).
+  4. Penjelasan toleransi warna benang kriya handmade antar-lot pencelupan (*dye lot*).
+
+#### G. Galeri Portofolio & Ulasan Pelanggan (Interactive Testimonial Carousel)
 - Menampilkan foto hasil karya rajutan, aksesoris, dan souvenir yang pernah diproduksi.
 - Ulasan/testimoni dari pelanggan untuk membangun kepercayaan calon pembeli baru, dimuat secara dinamis dari database Supabase (PostgreSQL) yang dikurasi dan dikelola langsung oleh admin.
 - **Format Tampilan Carousel Interaktif (Opsi 1):** Menggunakan slider horizontal responsif yang bergeser otomatis setiap 4 detik (Auto-Play) dengan jeda otomatis saat kursor mouse/sentuhan aktif (*pause-on-hover*), navigasi panah kiri/kanan, indikator titik halaman (*dots*), dan dukungan sapuan jempol (*touch swipe*) pada layar ponsel pintar. Header seksi bersih tanpa badge dekoratif redundan.
 
-#### G. Lokasi Workshop & Peta Interaktif (Google Maps Embed)
+#### H. Lokasi Workshop & Peta Interaktif (Google Maps Embed)
 - Menampilkan frame peta interaktif Google Maps responsif yang menunjukkan lokasi fisik workshop Shafina Craft di Kota Padang.
 - Menampilkan alamat lengkap fisik, patokan lokasi, dan jam operasional workshop.
 - Tombol aksi *"Buka di Google Maps"* yang langsung menghubungkan pengunjung ke aplikasi Google Maps di perangkat mereka untuk penunjuk rute.
 
-#### H. Footer & Informasi Kontak
+#### I. Footer & Informasi Kontak
 - Alamat lengkap workshop / domisili usaha di Padang, Sumatera Barat.
 - Tautan Google Maps untuk memudahkan pelanggan lokal menemukan workshop.
 - Tautan media sosial (Instagram, TikTok) dan kontak WhatsApp.
@@ -211,6 +226,13 @@ Halaman khusus bagi pemilik usaha untuk mengelola ulasan kepuasan pelanggan yang
   - Switch `isActive`: Menentukan apakah ulasan tampil di landing page publik.
   - Switch `isFeatured`: Menjadikan ulasan tampil di deretan terdepan / carousel utama.
 - **Hapus Testimoni:** Menghapus testimoni yang tidak diinginkan beserta file fotonya dari storage secara otomatis.
+
+#### E. Manajemen Tanya Jawab / FAQ (FAQ Management / CRUD)
+Halaman khusus bagi pemilik usaha untuk menambah, mengedit, dan mengatur butir tanya jawab yang tampil pada accordion FAQ di landing page publik (`src/pages/admin/AdminFaqsPage.jsx`):
+- **Daftar FAQ:** Menampilkan seluruh pertanyaan dan jawaban dengan nomor urut tampilan (*display order*) dan switch status aktif.
+- **Tambah / Edit FAQ:** Form pertanyaan (`question`), jawaban lengkap (`answer`), urutan angka (`display_order`), dan status publikasi (`is_active`).
+- **Urutan Tampilan:** Memungkinkan admin menaikkan pertanyaan yang paling mendesak/sering ditanyakan ke posisi paling atas.
+- **Hapus FAQ:** Menghapus butir FAQ yang sudah usang atau tidak relevan lagi.
 
 ---
 

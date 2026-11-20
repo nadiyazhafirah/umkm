@@ -249,20 +249,15 @@ CREATE TABLE public.business_settings (
     updated_at TIMESTAMPTZ NOT NULL DEFAULT timezone('utc'::text, now())
 );
 
--- 4. Tabel Riwayat Inquiry Pemesanan (Optional Leads Logger)
-CREATE TABLE public.order_inquiries (
+-- 4. Tabel Tanya Jawab (Frequently Asked Questions / FAQs)
+CREATE TABLE public.faqs (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    customer_name VARCHAR(150) NOT NULL,
-    customer_phone VARCHAR(50) NOT NULL,
-    shipping_area VARCHAR(50) NOT NULL CHECK (shipping_area IN ('padang', 'luar_padang')),
-    shipping_address TEXT NULL,
-    items JSONB NOT NULL,
-    payment_type VARCHAR(20) NOT NULL CHECK (payment_type IN ('full', 'dp')),
-    total_estimated_price DECIMAL(12, 2) NOT NULL,
-    calculated_dp_amount DECIMAL(12, 2) NULL,
-    remaining_amount DECIMAL(12, 2) NULL,
-    is_free_shipping BOOLEAN NOT NULL DEFAULT false,
-    created_at TIMESTAMPTZ NOT NULL DEFAULT timezone('utc'::text, now())
+    question VARCHAR(255) NOT NULL,
+    answer TEXT NOT NULL,
+    display_order INT NOT NULL DEFAULT 0,
+    is_active BOOLEAN NOT NULL DEFAULT true,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT timezone('utc'::text, now()),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT timezone('utc'::text, now())
 );
 ```
 
@@ -336,20 +331,15 @@ CREATE TABLE public.order_inquiries (
  */
 
 /**
- * Struktur Entitas Inquiry Pemesanan (Mapping dari tabel order_inquiries)
- * @typedef {Object} OrderInquiry
+ * Struktur Entitas Tanya Jawab / FAQ (Mapping dari tabel faqs)
+ * @typedef {Object} FaqItem
  * @property {string} id - UUID Supabase
- * @property {string} customerName - Nama pemesan
- * @property {string} customerPhone - Nomor HP / WhatsApp
- * @property {"padang" | "luar_padang"} shippingArea - Wilayah pengiriman
- * @property {string} [shippingAddress] - Alamat kirim lengkap
- * @property {Array<Object>} items - Rincian produk yang dipesan
- * @property {"full" | "dp"} paymentType - Skema pembayaran (Lunas 100% atau DP 20%)
- * @property {number} totalEstimatedPrice - Total belanja
- * @property {number} [calculatedDpAmount] - Jumlah DP yang harus dibayar (bila PO)
- * @property {number} [remainingAmount] - Sisa pelunasan (bila PO)
- * @property {boolean} isFreeShipping - Penanda gratis ongkir Padang
- * @property {string} createdAt - Tanggal inquiry dibuat
+ * @property {string} question - Teks pertanyaan seputar kriya / toko
+ * @property {string} answer - Jawaban edukatif lengkap
+ * @property {number} displayOrder - Urutan prioritas tampil di accordion
+ * @property {boolean} isActive - Status tampil di landing page publik
+ * @property {string} createdAt - Tanggal dibuat
+ * @property {string} updatedAt - Tanggal pembaruan terakhir
  */
 
 /**
@@ -408,6 +398,7 @@ UMKM/
 │   │       ├── AdminNewProductPage.jsx   # Form Tambah Produk + Upload Foto
 │   │       ├── AdminEditProductPage.jsx  # Form Edit Produk & Update Harga
 │   │       ├── AdminTestimonialsPage.jsx # Manajemen CRUD Testimoni & Review
+│   │       ├── AdminFaqsPage.jsx     # Manajemen Tanya Jawab / FAQ Publik
 │   │       └── AdminSettingsPage.jsx # Pengaturan Profil Bisnis, Kontak & Rekening
 │   ├── components/
 │   │   ├── ui/                       # Komponen dasar (Button, Input, Badge, Dialog)
@@ -416,11 +407,12 @@ UMKM/
 │   │   │   ├── MobileDrawer.jsx      # Slide-over navigation drawer untuk navigasi cepat mobile
 │   │   │   ├── CartDrawer.jsx        # Slide-over shopping cart drawer multi-item
 │   │   │   ├── HeroSection.jsx
-│   │   │   ├── CatalogSection.jsx    # Katalog & filter produk (Header bersih tanpa badge dekoratif)
+│   │   │   ├── CatalogSection.jsx    # Katalog & filter produk dengan Search Bar instan
 │   │   │   ├── ProductCard.jsx
 │   │   │   ├── OrderModal.jsx        # Form Order Hybrid (Tab Ready Stock Lunas vs Kustomisasi PO)
 │   │   │   ├── CustomRequestModal.jsx# Modal Konsultasi Custom Bebas (Upload Foto Referensi Pembeli)
 │   │   │   ├── ShippingPolicy.jsx    # Info Free Ongkir Padang & DP (Header bersih tanpa badge dekoratif)
+│   │   │   ├── FaqSection.jsx        # Accordion tanya jawab populer kriya dinamis
 │   │   │   ├── Testimonials.jsx      # Carousel slider ulasan (Auto-play 4s, swipe, pause on hover)
 │   │   │   ├── TestimonialCard.jsx   # Kartu ulasan individual responsive snap
 │   │   │   ├── LocationMapSection.jsx# Peta interaktif Google Maps workshop (Header bersih tanpa badge dekoratif)
@@ -429,13 +421,16 @@ UMKM/
 │   │       ├── AdminNav.jsx
 │   │       ├── ImageUploader.jsx     # Komponen upload foto ke Supabase Storage
 │   │       ├── ProductTable.jsx
-│   │       └── TestimonialTable.jsx  # Tabel manajemen ulasan & toggle status aktif
+│   │       ├── TestimonialTable.jsx  # Tabel manajemen ulasan & toggle status aktif
+│   │       ├── FaqTable.jsx          # Tabel manajemen FAQ & urutan tampilan
+│   │       └── FaqModal.jsx          # Form modal tambah & edit pertanyaan/jawaban FAQ
 │   ├── lib/
 │   │   ├── supabase/
 │   │   │   ├── client.js             # Inisialisasi Supabase Client (import.meta.env)
 │   │   │   ├── auth.js               # Hook / Fungsi Login & Logout Supabase Auth
 │   │   │   ├── products.js           # Query & Mutasi Tabel Products
 │   │   │   ├── testimonials.js       # Query & Mutasi Tabel Testimonials
+│   │   │   ├── faqs.js               # Query & Mutasi Tabel FAQs
 │   │   │   ├── settings.js           # Query & Mutasi Tabel Settings
 │   │   │   └── storage.js            # Fungsi Upload & Hapus Foto (Bucket Storage)
 │   │   └── utils/
@@ -496,7 +491,7 @@ Status: Ready Stock (Siap Kirim)
 Jumlah: [Jumlah] pcs
 Kondisi: Standar Katalog
 ------------------------------------------
-Wilayah Kirim: [Kota Padang (Gratis Ongkir) / Luar Kota Padang (Ekspedisi)]
+Wilayah Kirim: [Kota Padang (Diantar Gratis) / Ambil ke Workshop Padang / Luar Padang (Ekspedisi)]
 Total Pembayaran: Rp [Total] (Lunas 100% - Tanpa DP)
 ------------------------------------------
 Transfer Pembayaran ke Rekening Resmi Toko:
@@ -519,7 +514,7 @@ RINCIAN KUSTOMISASI:
 - Inisial Nama: [Inisial / Tanpa Inisial]
 - Catatan Tambahan: [Detail perubahan ukuran/tali/furing]
 ------------------------------------------
-Wilayah Kirim: [Kota Padang (Gratis Ongkir) / Luar Kota Padang (Ekspedisi)]
+Wilayah Kirim: [Kota Padang (Diantar Gratis) / Ambil ke Workshop Padang / Luar Padang (Ekspedisi)]
 Estimasi Total: Rp [Total]
 Minimal DP (20%): Rp [DP] (Tanda Jadi Pengerjaan)
 Pelunasan Sebelum Kirim (80%): Rp [Sisa]
@@ -545,7 +540,7 @@ FOTO REFERENSI MODEL:
 [URL Publik Foto dari Supabase Storage / Tautan Foto]
 *(Foto referensi juga saya lampirkan langsung di chat ini)*
 ------------------------------------------
-Wilayah Kirim: [Kota Padang (Gratis Ongkir) / Luar Kota Padang (Ekspedisi)]
+Wilayah Kirim: [Kota Padang (Diantar Gratis) / Ambil ke Workshop Padang / Luar Padang (Ekspedisi)]
 ------------------------------------------
 Mohon informasi estimasi biaya pembuatan dan ketersediaan bahan benangnya ya kak. Terima kasih!
 ```
@@ -642,8 +637,8 @@ export function handleAppError(context: string, error: unknown, customUserMessag
   - Seluruh tabel database dilindungi oleh kebijakan RLS di level PostgreSQL engine:
     - `products`: Pengunjung publik hanya dapat membaca produk yang berstatus aktif (`FOR SELECT USING (is_active = true)`), sedangkan Admin terautentikasi (`auth.role() = 'authenticated'`) memiliki hak akses penuh (CRUD).
     - `testimonials`: Publik hanya dapat membaca ulasan aktif (`is_active = true`), Admin terautentikasi memiliki hak akses penuh untuk kurasi dan moderasi ulasan.
+    - `faqs`: Publik hanya dapat membaca butir tanya jawab yang berstatus aktif (`FOR SELECT USING (is_active = true)`), sedangkan Admin terautentikasi memiliki hak akses penuh (CRUD) untuk menambah, mengedit, mengatur urutan, dan menghapus.
     - `business_settings`: Publik dapat membaca profil usaha toko (`SELECT`), Admin terautentikasi memiliki hak memperbarui profil (`ALL`).
-    - `order_inquiries`: Pengunjung publik dapat mengirim data form pesanan (`INSERT`), hanya Admin terautentikasi yang dapat melihat log riwayat (`SELECT`).
 - **Supabase Storage Security Policies:**
   - Bucket `products` dan `testimonials` disetel sebagai bucket publik untuk hak baca gambar melalui URL CDN publik. Aksi unggah (*Upload*), ganti (*Update*), dan hapus (*Delete*) berkas dibatasi hanya untuk Admin yang terautentikasi (`auth.role() = 'authenticated'`).
   - Bucket `custom-references` disetel sebagai bucket publik: Pengunjung publik diizinkan mengunggah foto referensi pesanan kustom (`anon INSERT`) dan membaca URL foto (`anon SELECT`), sedangkan Admin terautentikasi memiliki kontrol penuh untuk membersihkan berkas yang usang.

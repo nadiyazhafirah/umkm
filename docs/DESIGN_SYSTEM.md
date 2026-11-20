@@ -159,15 +159,21 @@ Untuk menciptakan tampilan antarmuka yang bersih, elegan, modern, dan bebas dari
 
 ### 5.4. Kartu Produk (Product Card)
 - **Aspek Rasio Gambar:** 1:1 (persegi) atau 4:5 dengan `object-cover`.
-- **Badge Posisi:** Melayang di atas sudut kiri foto:
-  - Ready Stock: Badge warna rose lembut (`Ready Stock`).
-  - Custom / PO Rajutan: Badge warna amber/peach lembut (`PO ~1 Bulan` atau sesuai setting dinamis admin).
-  - Custom / PO Aksesoris & Souvenir: Badge warna purple/lilac lembut (`PO ~1-2 Minggu` atau sesuai setting dinamis admin).
+- **Bilah Pencarian Katalog (Search Bar):** Input pencarian instan di atas deretan produk dengan latar `bg-white`, border `border-[#F0E2E7]`, radius `rounded-full`, padding `px-4 py-2.5`, dan ikon `<Search className="w-4 h-4 text-[#A89A9E]" />`.
+- **Badge Posisi:**
+  - Melayang di atas sudut kiri foto:
+    - Ready Stock: Badge warna rose lembut (`Ready Stock`).
+    - Custom / PO Rajutan: Badge warna amber/peach lembut (`PO ~1 Bulan` atau sesuai setting dinamis admin).
+    - Custom / PO Aksesoris & Souvenir: Badge warna purple/lilac lembut (`PO ~1-2 Minggu` atau sesuai setting dinamis admin).
+  - Melayang di atas sudut kanan foto (Khusus Produk Unggulan):
+    - Badge Terfavorit: `bg-white/95 backdrop-blur-sm text-[#D47A88] border border-[#F0E2E7] text-[11px] font-bold px-2.5 py-0.5 rounded-full flex items-center gap-1 shadow-sm` disertai ikon `<Sparkles className="w-3 h-3 text-[#E89BA7]" />`.
 - **Badge Kategori:** Menempel di bawah judul produk (`Souvenir`, `Aksesoris`, atau `Rajutan`).
 - **Format Harga:**
   - Ready stock: `Rp 120.000` (Bold, font size 18px, status Siap Kirim - Bayar Lunas).
   - Custom / PO: `Mulai Rp 150.000` (disertai keterangan kecil "PO - DP Min. 20%: Rp 30.000").
-- **Tombol Aksi:** Tombol *"Pesan / Custom"* yang memicu pembukaan form kalkulator.
+- **Tombol Aksi Ganda:**
+  - Tombol Utama: *"Pesan / Custom"* (membuka modal detail/kustomisasi produk).
+  - Tombol Cepat: *"+ Keranjang"* (`inline-flex items-center gap-1 px-3 py-2 rounded-full border border-[#E89BA7] text-[#D47A88] hover:bg-[#FCEBEF] text-xs font-semibold transition-all`).
 
 ### 5.5. Modal Kalkulator Pemesanan 2-Mode & Konsultasi Custom
 Modal pemesanan dirancang responsif (format *bottom-sheet drawer* pada smartphone, *centered dialog* pada tablet dan desktop) berlatar putih bersih dengan rounded-3xl dan backdrop blur lembut (`backdrop-blur-md bg-black/40`):
@@ -301,6 +307,27 @@ Merujuk pada cetak biru visual di [docs/WIREFRAMES.md](file:///d:/NADIYA%20ZHAFI
    - Wadah Drawer: Meluncur dari sisi kanan layar (`fixed inset-y-0 right-0 w-full sm:max-w-md z-50 bg-[#FFF9F5]/98 backdrop-blur-md shadow-2xl p-6 border-l border-[#F0E2E7] flex flex-col justify-between`).
    - Kartu Item Keranjang: Latar `bg-white`, border `border-[#F0E2E7]`, radius `rounded-2xl`, thumbnail 64x64, kontrol stepper kuantitas `[ - ] [ Qty ] [ + ]`, dan tombol hapus `<Trash2 className="w-4 h-4 text-rose-500 hover:text-rose-600" />`.
    - Box Rincian Pembayaran Campuran: Latar `bg-[#FCEBEF]/60 rounded-2xl p-4 border border-[#F0E2E7]` yang menampilkan porsi lunas Ready Stock, DP 20% Pre-Order, total transfer awal, dan sisa pelunasan secara transparan.
+
+---
+
+### 5.11. Komponen Tanya Jawab Populer (*Accordion FAQ*)
+- **Wadah Item Accordion:** Latar `bg-white`, border `border-[#F0E2E7]`, radius `rounded-2xl`, bayangan halus `shadow-sm`, dan margin antar-item `space-y-3 max-w-3xl mx-auto`.
+- **Tombol Header Pertanyaan:**
+  - Layout: `w-full px-5 py-4 text-left font-semibold text-main flex justify-between items-center text-sm md:text-base hover:text-[#E89BA7] transition-colors`.
+  - Ikon Indikator Buka/Tutup: `<ChevronDown className="w-5 h-5 text-[#E89BA7] transition-transform duration-300" />` (berotasi 180 derajat saat status aktif terbuka).
+- **Wadah Konten Jawaban:**
+  - Layout: `px-5 pb-5 text-muted text-sm md:text-[15px] leading-relaxed border-t border-[#F0E2E7]/40 pt-3 animate-fadeIn`.
+
+---
+
+### 5.12. Antarmuka Pengelolaan FAQ Admin (`FaqTable` & `FaqModal`)
+- **Tabel Pengelolaan FAQ (`FaqTable`):**
+  - Kolom: Urutan (`display_order`), Pertanyaan (`question`), Cuplikan Jawaban (`answer`), Switch Toggle Status (`is_active`), dan Tombol Aksi (`Edit` & `Hapus`).
+  - Responsif: Berbentuk deret kartu kompak di layar smartphone, berbentuk tabel penuh di tablet dan desktop.
+- **Modal Tambah / Edit FAQ (`FaqModal`):**
+  - Form dialog dengan input pertanyaan teks, textarea jawaban edukatif, input angka urutan tampil, dan toggle publikasi aktif.
+
+---
 
 ---
 

@@ -46,6 +46,8 @@ Seluruh skematik dirancang mengikuti **Mandat Mobile-First (Viewport < 768px seb
 | [H1: Katalog Produk & Kreasi Custom]                        |
 | [Sub: Pilih ready stock atau pesan custom sesuai selera]    |
 |                                                             |
+| [Ikon: Search] Cari tas rajut, bros, gantungan kunci...     |  <- Bilah Pencarian Instan (rounded-full)
+|                                                             |
 | Filter Kategori (Horizontal Scrollable Pills, flex-nowrap): |
 | [Semua Kategori] [Rajutan] [Aksesoris] [Souvenir]  -> swipe |
 |                                                             |
@@ -55,11 +57,11 @@ Seluruh skematik dirancang mengikuti **Mandat Mobile-First (Viewport < 768px seb
 | Grid Produk (2 Kolom Kompak, grid-cols-2 gap-3):            |
 | +-------------------------+   +-------------------------+   |
 | | [Foto (1:1, rounded-2xl)|   | [Foto (1:1, rounded-2xl)|   |
-| | [Badge: Ready Stock]    |   | [Badge: PO ~1 Bulan]    |   |
+| | [Ready]   [Terfavorit *]|   | [Badge: PO ~1 Bulan]    |   |
 | | Gantungan Kunci Rajut   |   | Tas Jinjing Lilac       |   |
 | | Kategori: Aksesoris     |   | Kategori: Rajutan       |   |
 | | Rp 35.000 (Lunas)       |   | Mulai Rp 180.000 (PO)   |   |
-| | [ Pesan Sekarang ]      |   | [ Pesan Sekarang ]      |   |
+| | [ Pesan ] [ +Keranjang ]|   | [ Pesan ] [ +Keranjang ]|   |
 | +-------------------------+   +-------------------------+   |
 |                                                             |
 | (Jika Filter Kosong / Empty State):                         |
@@ -82,6 +84,20 @@ Seluruh skematik dirancang mengikuti **Mandat Mobile-First (Viewport < 768px seb
 |    Rajutan ~1 bulan, Souvenir & Aksesoris ~1-2 minggu.      |
 | 3. [Ikon: Truck]    Gratis Ongkir Sekitaran Padang          |
 |    Padang Gratis Ongkir, luar Padang via kurir ekspedisi.   |
+|                                                             |
++-------------------------------------------------------------+
+|                                                             |
+| TANYA JAWAB POPULER / FAQ (py-10 px-4, Header Bersih)       |
+| [H1: Pertanyaan yang Sering Diajukan]                       |
+| [Sub: Jawaban ringkas seputar kriya rajutan & pesanan]      |
+|                                                             |
+| 4 Accordion Items (rounded-2xl, p-4, bg-white):             |
+| [v] Bagaimana cara mencuci & merawat tas rajut agar awet?   |
+|     Cuci lembut dengan tangan dan air dingin, hindari mesin |
+|     cuci, dan jemur mendatar di tempat teduh.               |
+| [>] Berapa batas waktu transfer DP 20% komitmen antrean?    |
+| [>] Apakah pesanan Padang bisa diambil langsung ke workshop?|
+| [>] Apakah warna benang bisa berbeda sedikit dari foto?     |
 |                                                             |
 +-------------------------------------------------------------+
 |                                                             |
@@ -189,8 +205,10 @@ Saat ikon tas belanja `[Tas (2)]` diketuk pada navbar:
 | +---------------------------------------------------------+ |
 |                                                             |
 | WILAYAH PENGIRIMAN:                                         |
-| (*) Kota Padang (Gratis)       ( ) Luar Kota Padang         |
-| [Banner Hijau: GRATIS ONGKIR Wilayah Padang (Hemat)]        |
+| (*) Kota Padang:                                            |
+|     [o] Diantar ke Alamat (Gratis Ongkir Sekitaran Padang)  |
+|     [ ] Ambil Langsung ke Workshop Jl. Alai Parak Kopi      |
+| ( ) Luar Kota Padang (Ekspedisi)                            |
 | ----------------------------------------------------------- |
 | RINCIAN PEMBAYARAN CAMPURAN:                                |
 | Total Nilai Belanja (3 pcs)      : Rp 200.000               |
@@ -226,7 +244,8 @@ Saat tombol *"Pesan Sekarang"* ditekan pada smartphone:
 +-------------------------------------------------------------+
 | (Jika Memilih Tab Beli Standar - Ready Stock):              |
 | Jumlah Pesanan:  [ - ]  1  [ + ]                            |
-| Wilayah Kirim : (*) Kota Padang (Gratis) ( ) Luar Padang    |
+| Wilayah Kirim : (*) Padang (Diantar/Workshop) ( ) Luar      |
+|                 [o] Diantar Gratis   [ ] Ambil di Workshop   |
 | Total Lunas 100%: Rp 150.000 (TIDAK ADA DP)                 |
 +-------------------------------------------------------------+
 | (Jika Memilih Tab Kustomisasi Produk - Pre-Order):          |
@@ -317,6 +336,9 @@ Pada perangkat tablet (iPad, Galaxy Tab, atau tablet layar lipat), tata letak be
 | [H1 md:text-3xl: Katalog Produk & Kreasi Custom]                                      |
 | [Sub md:text-base: Pilih ready stock pengiriman cepat atau pesan kreasi kustom Anda]  |
 |                                                                                       |
+| Kolom Pencarian Cepat (Real-time Instant Search):                                     |
+| [Search] Cari produk kriya atau rajutan...                             [Ikon: Search] |
+|                                                                                       |
 | Filter Kategori (Wrapping Flex Pills, flex-wrap gap-2.5):                             |
 | [ Semua Kategori ]  [ Rajutan ]  [ Aksesoris ]  [ Souvenir ]                          |
 | Filter Status: [ Semua Tipe ]  [ Ready Stock ]  [ Pre-Order (PO) ]                    |
@@ -325,6 +347,7 @@ Pada perangkat tablet (iPad, Galaxy Tab, atau tablet layar lipat), tata letak be
 | +----------------------+  +----------------------+  +----------------------+          |
 | | [Foto 1:1 rounded-2xl|  | [Foto 1:1 rounded-2xl|  | [Foto 1:1 rounded-2xl|          |
 | | [Badge: Ready Stock] |  | [Badge: PO ~1 Bulan] |  | [Badge: PO ~14 Hari] |          |
+| | [Badge: Terfavorit]  |  |                      |  |                      |          |
 | | Gantungan Kunci Bunga|  | Tas Jinjing Lilac    |  | Bros Rajut Cantik    |          |
 | | Kategori: Aksesoris  |  | Kategori: Rajutan    |  | Kategori: Souvenir   |          |
 | | Rp 35.000 (Lunas)    |  | Mulai Rp 180.000 (PO)|  | Rp 20.000 (PO)       |          |
@@ -340,6 +363,27 @@ Pada perangkat tablet (iPad, Galaxy Tab, atau tablet layar lipat), tata letak be
 | | Cukup DP 20% tanda jadi |  | Rajutan ~1 bulan,       |  | Wilayah Padang bebas    | |
 | | komitmen pre-order.     |  | aksesoris 1-2 minggu.   |  | ongkir, luar Padang kurir| |
 | +-------------------------+  +-------------------------+  +-------------------------+ |
+|                                                                                       |
++---------------------------------------------------------------------------------------+
+|                                                                                       |
+| SEKSI FAQ ACCORDION TABLET (py-12 px-6):                                              |
+| [H1 md:text-3xl: Pertanyaan yang Sering Diajukan]                                     |
+| [Sub md:text-base: Temukan jawaban cepat mengenai pemesanan, kustomisasi, & ongkir]   |
+|                                                                                       |
+| +-----------------------------------------------------------------------------------+ |
+| | [HelpCircle] Berapa lama estimasi waktu pengerjaan untuk rajutan custom?     [-]  | |
+| | Pengerjaan rajutan handmade berkisar antara 30 hari (1 bulan) tergantung tingkat  | |
+| | kerumitan motif dan antrean. Aksesoris atau souvenir berkisar 1-2 minggu.         | |
+| +-----------------------------------------------------------------------------------+ |
+| +-----------------------------------------------------------------------------------+ |
+| | [HelpCircle] Bagaimana ketentuan pembayaran Down Payment (DP) 20%?           [+]  | |
+| +-----------------------------------------------------------------------------------+ |
+| +-----------------------------------------------------------------------------------+ |
+| | [HelpCircle] Apakah pengiriman di Kota Padang benar-benar Gratis Ongkir?     [+]  | |
+| +-----------------------------------------------------------------------------------+ |
+| +-----------------------------------------------------------------------------------+ |
+| | [HelpCircle] Bisakah saya memesan rajutan dengan model/foto dari Pinterest?  [+]  | |
+| +-----------------------------------------------------------------------------------+ |
 |                                                                                       |
 +---------------------------------------------------------------------------------------+
 |                                                                                       |
@@ -431,6 +475,9 @@ Pada tablet, modal tampil melayang di tengah layar (*centered dialog*) berlatar 
 | [H1: Katalog Produk & Kreasi Custom]                                                            |
 | [Sub: Pilih ready stock pengiriman cepat atau pesan kreasi kustom Anda]                         |
 |                                                                                                 |
+| Kolom Pencarian Cepat (Real-time Instant Search, max-w-xl mx-auto):                             |
+| [Search] Cari produk kriya atau rajutan pilihan Anda...                          [Ikon: Search] |
+|                                                                                                 |
 | Filter Kategori (Wrapping flex pills di tengah) + Filter Tipe (Ready / PO)                      |
 |                                                                                                 |
 | Grid Produk (4 Kolom, grid-cols-4 gap-6):                                                       |
@@ -438,6 +485,7 @@ Pada tablet, modal tampil melayang di tengah layar (*centered dialog*) berlatar 
 | | [Card Produk 1]  |  | [Card Produk 2]  |  | [Card Produk 3]  |  | [Card Produk 4]  |          |
 | | Foto 1:1         |  | Foto 1:1         |  | Foto 1:1         |  | Foto 1:1         |          |
 | | Ready Stock      |  | PO Rajutan 30 hr |  | PO Aksesoris 14hr|  | Ready Stock      |          |
+| | [Terfavorit]     |  |                  |  |                  |  |                  |          |
 | | Rp 45.000        |  | Mulai Rp 160.000 |  | Rp 25.000        |  | Rp 75.000        |          |
 | | [Pesan Sekarang] |  | [Pesan Sekarang] |  | [Pesan Sekarang] |  | [Pesan Sekarang] |          |
 | +------------------+  +------------------+  +------------------+  +------------------+          |
@@ -450,6 +498,27 @@ Pada tablet, modal tampil melayang di tengah layar (*centered dialog*) berlatar 
 | | Khusus pesanan custom    |  | Rajutan 1 bulan,         |  | Gratis ongkos kirim      |        |
 | | dengan komitmen DP 20%.  |  | aksesoris 1-2 minggu.    |  | wilayah Kota Padang.     |        |
 | +--------------------------+  +--------------------------+  +--------------------------+        |
+|                                                                                                 |
++-------------------------------------------------------------------------------------------------+
+|                                                                                                 |
+| SEKSI FAQ ACCORDION DESKTOP (Maksimal 896px di Tengah, max-w-4xl mx-auto py-12):                |
+| [H1 lg:text-4xl: Pertanyaan yang Sering Diajukan]                                               |
+| [Sub lg:text-lg: Temukan jawaban cepat seputar pemesanan, DP kustomisasi, dan pengiriman kami]  |
+|                                                                                                 |
+| +---------------------------------------------------------------------------------------------+ |
+| | [HelpCircle] Berapa lama estimasi waktu pengerjaan untuk rajutan custom?               [-]  | |
+| | Pengerjaan rajutan handmade membutuhkan waktu standar 30 hari (1 bulan) karena dikerjakan   | |
+| | manual dengan ketelitian tinggi. Produk aksesoris & souvenir membutuhkan waktu 1-2 minggu.  | |
+| +---------------------------------------------------------------------------------------------+ |
+| +---------------------------------------------------------------------------------------------+ |
+| | [HelpCircle] Bagaimana ketentuan pembayaran Down Payment (DP) 20%?                     [+]  | |
+| +---------------------------------------------------------------------------------------------+ |
+| +---------------------------------------------------------------------------------------------+ |
+| | [HelpCircle] Apakah pengiriman di Kota Padang benar-benar Gratis Ongkir?               [+]  | |
+| +---------------------------------------------------------------------------------------------+ |
+| +---------------------------------------------------------------------------------------------+ |
+| | [HelpCircle] Bisakah saya memesan rajutan dengan model/foto dari Pinterest?            [+]  | |
+| +---------------------------------------------------------------------------------------------+ |
 |                                                                                                 |
 +-------------------------------------------------------------------------------------------------+
 |                                                                                                 |
@@ -490,7 +559,7 @@ Pada tablet, modal tampil melayang di tengah layar (*centered dialog*) berlatar 
 | [LOGO Admin Shafina]                 [Halo, Admin] [Keluar] |
 +-------------------------------------------------------------+
 | Menu Tab Cepat:                                             |
-| [ Katalog Produk ]    [ Testimoni ]    [ Pengaturan Toko ]  |
+| [ Produk ]   [ Testimoni ]   [ FAQ ]   [ Pengaturan Toko ]  |
 +-------------------------------------------------------------+
 | Ringkasan Usaha:                                            |
 | [Total: 18 Produk]  [Ready: 8]  [PO: 10]  [Testimoni: 12]   |
@@ -519,7 +588,7 @@ Pada tablet, dashboard menyajikan ringkasan metrik dalam 4 kartu horizontal dan 
 
 ```text
 +---------------------------------------------------------------------------------------+
-| [LOGO Admin Shafina Craft]               [Katalog] [Testimoni] [Pengaturan]  [Keluar] |
+| [LOGO Admin Shafina Craft]          [Katalog] [Testimoni] [FAQ] [Pengaturan]  [Keluar] |
 +---------------------------------------------------------------------------------------+
 | Ringkasan Usaha:                                                                      |
 | +------------------+  +------------------+  +------------------+  +-----------------+ |
@@ -576,13 +645,80 @@ Pada tablet, dashboard menyajikan ringkasan metrik dalam 4 kartu horizontal dan 
 |                            | METRIK USAHA:                                                       |
 | [Katalog Produk] (Aktif)   | [Total Produk: 18]   [Ready: 8]   [Pre-Order: 10]   [Testimoni: 12]     |
 | [Manajemen Testimoni]      |---------------------------------------------------------------------|
-| [Pengaturan Usaha & DP]    | [ + Tambah Produk Baru ]    [ Cari Produk... ]  [ Filter Kategori v ]|
-|                            |                                                                     |
-| Status Toko:               | TABEL PRODUK LENGKAP:                                               |
-| (*) Buka (Menerima Pesanan)| Foto   | Nama Produk          | Kategori  | Harga       | Status    | Aks|
-|                            | [80x80]| Tas Selempang Pastel | Rajutan   | Rp 150.000  | PO (30 hr)| .. |
+| [Manajemen FAQ]            | [ + Tambah Produk Baru ]    [ Cari Produk... ]  [ Filter Kategori v ]|
+| [Pengaturan Usaha & DP]    |                                                                     |
+|                            | TABEL PRODUK LENGKAP:                                               |
+| Status Toko:               | Foto   | Nama Produk          | Kategori  | Harga       | Status    | Aks|
+| (*) Buka (Menerima Pesanan)| [80x80]| Tas Selempang Pastel | Rajutan   | Rp 150.000  | PO (30 hr)| .. |
 | Versi: 2.0 (Supabase RLS)  | [80x80]| Gantungan Kunci Bunga| Aksesoris | Rp  25.000  | Ready Stk | .. |
 +----------------------------+---------------------------------------------------------------------+
+```
+
+---
+
+### 3.5. Manajemen FAQ Admin (AdminFaqsPage.jsx) - Mobile & Desktop
+
+#### A. Tampilan Mobile (< 768px):
+```text
++-------------------------------------------------------------+
+| [LOGO Admin]                                       [Keluar] |
++-------------------------------------------------------------+
+| Menu Tab: [Produk]  [Testimoni]  [FAQ (Aktif)]  [Pengaturan]|
++-------------------------------------------------------------+
+| [ + Tombol: Tambah Pertanyaan FAQ ] (h-12, thumb-friendly)  |
++-------------------------------------------------------------+
+| Daftar FAQ (Card Layout):                                   |
+| +---------------------------------------------------------+ |
+| | [DragHandle] Urutan: 1  |  Status: [Aktif / Switch On]  | |
+| | T: Berapa lama estimasi pengerjaan rajutan custom?      | |
+| | J: Pengerjaan rajutan handmade membutuhkan waktu 30 hr..| |
+| | [ Edit FAQ ]                       [ Hapus FAQ ]        | |
+| +---------------------------------------------------------+ |
+| +---------------------------------------------------------+ |
+| | [DragHandle] Urutan: 2  |  Status: [Aktif / Switch On]  | |
+| | T: Bagaimana ketentuan Down Payment (DP) 20%?           | |
+| | J: Untuk pesanan Pre-Order / kustomisasi wajib DP 20%.. | |
+| | [ Edit FAQ ]                       [ Hapus FAQ ]        | |
+| +---------------------------------------------------------+ |
++-------------------------------------------------------------+
+```
+
+#### B. Tampilan Tablet & Desktop (>= 768px):
+```text
++---------------------------------------------------------------------------------------+
+| SIDEBAR / MENU: [Katalog]  [Testimoni]  [FAQ (Aktif)]  [Pengaturan]                   |
++---------------------------------------------------------------------------------------+
+| HEADER: Manajemen Tanya Jawab (FAQ)                 [ + Tambah FAQ Baru ]             |
+| Kelola daftar pertanyaan yang sering diajukan pembeli pada landing page               |
++---------------------------------------------------------------------------------------+
+| TABEL FAQ (md:block):                                                                 |
+| +--------+------------------------------------+-------------------+---------+-------+ |
+| | Urutan | Pertanyaan                         | Kategori / Topik  | Status  | Aksi  | |
+| +--------+------------------------------------+-------------------+---------+-------+ |
+| |   1    | Berapa lama estimasi pengerjaan?   | Durasi PO         | [Aktif] |[E] [X]| |
+| |   2    | Bagaimana ketentuan DP 20%?        | Pembayaran        | [Aktif] |[E] [X]| |
+| |   3    | Apakah Padang benar-benar gratis?  | Pengiriman        | [Aktif] |[E] [X]| |
+| |   4    | Bisakah pesan model Pinterest?     | Kustom Bebas      | [Aktif] |[E] [X]| |
+| +--------+------------------------------------+-------------------+---------+-------+ |
++---------------------------------------------------------------------------------------+
+```
+
+#### C. Modal Form Tambah / Edit FAQ (FaqModal.jsx):
+```text
++-------------------------------------------------------------+
+| [Tutup X]               Tambah / Edit Pertanyaan FAQ        |
++-------------------------------------------------------------+
+| Pertanyaan (Question):                                      |
+| [ Misal: Berapa lama estimasi pengerjaan rajutan custom?  ] |
+|                                                             |
+| Jawaban (Answer):                                           |
+| [ Jelaskan secara ramah, jelas, dan transparan...         ] |
+|                                                             |
+| Nomor Urut Tampil : [ 1 ]                                   |
+| Status Publikasi  : [x] Tampilkan di Landing Page (Aktif)   |
++-------------------------------------------------------------+
+| [ Batal ]                          [ Simpan Pertanyaan ]    |
++-------------------------------------------------------------+
 ```
 
 ---
