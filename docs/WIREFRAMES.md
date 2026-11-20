@@ -789,13 +789,13 @@ Pada tablet, dashboard menyajikan ringkasan metrik dalam 4 kartu horizontal dan 
 - **Penempatan:** Layar ponsel dan tablet (`fixed bottom-5 right-5 z-40`).
 - **Dimensi:** `w-14 h-14 rounded-full bg-[#25D366] text-white flex items-center justify-center shadow-lg hover:bg-[#1EBE5D] transition-all`.
 - **Ikon:** `<FaWhatsapp className="w-7 h-7" />` dari `react-icons/fa6`.
-- **Animasi:** Efek bayangan lembut melayang (*subtle float shadow*).
+- **Animasi Gerak:** Menerapkan efek **denyut mengambang lembut (*subtle floating pulse*)** berulang setiap 3.5 detik (`animate-float-pulse`), dengan perpindahan -4px pada sumbu Y dan pembesaran lembut ke skala 1.04 serta perpendaran bayangan hijau pastel. Animasi otomatis menjeda saat disentuh/hover (`hover:pause`) dan dinonaktifkan saat mode `motion-reduce` aktif.
 
 ### 4.2. Tombol Salin Satu-Klik (*One-Click Copy to Clipboard*)
 - **Fungsi:** Menyalin nomor rekening toko di modal dan alamat workshop di peta.
 - **Interaksi:**
   - Kondisi awal: Tombol dengan label *"Salin"* dan ikon `<Copy className="w-3.5 h-3.5" />`.
-  - Setelah diklik: Teks berganti menjadi *"Tersalin!"* dengan ikon `<Check className="w-3.5 h-3.5 text-emerald-600" />` selama 2 detik.
+  - Setelah diklik: Teks berganti menjadi *"Tersalin!"* dengan ikon `<Check className="w-3.5 h-3.5 text-emerald-600" />` selama 2 detik dengan efek transisi skala lembut.
 
 ### 4.3. Skeleton Shimmer Placeholder
 - **Fungsi:** Tampilan kartu sementara saat data ditarik dari Supabase.
@@ -804,3 +804,10 @@ Pada tablet, dashboard menyajikan ringkasan metrik dalam 4 kartu horizontal dan 
 ### 4.4. Warm Empty State
 - **Fungsi:** Tampilan ramah saat kombinasi filter tidak menghasilkan produk.
 - **Isi:** Ikon `<PackageOpen className="w-12 h-12 text-[#E89BA7] mx-auto mb-2" />`, pesan edukatif ramah, dan tombol CTA konsultasi kustom via WhatsApp.
+
+### 4.5. Standarisasi Transisi Gerak Antarmuka (Motion Specifications)
+- **Slide-Over Drawer (Keranjang Belanja & Menu Mobile):** Meluncur dari kanan (`translate-x-full` -> `translate-x-0`, durasi 300ms, kurva `--ease-soft-out`) dengan latar belakang backdrop blur melembut (`opacity-0` -> `opacity-100`).
+- **Modal Dialog (Pemesanan & Konsultasi Desain):** Transisi zoom membesar dari tengah (`scale-95` -> `scale-100`, durasi 250ms, kurva `--ease-soft-out`) berpadu dengan fade-in.
+- **Accordion FAQ:** Pembukaan jawaban melipat halus dengan rotasi ikon panah 180 derajat (`rotate-0` -> `rotate-180`, durasi 250ms).
+- **Kartu Produk:** Terangkat lembut 4px saat hover kursor (`hover:-translate-y-1`, durasi 300ms) dengan bayangan modal pastel memikat.
+- **Aksesibilitas Reduksi Gerak:** Seluruh efek di atas langsung beralih ke transisi instan tanpa efek gerak bagi pengguna yang mengaktifkan `prefers-reduced-motion`.

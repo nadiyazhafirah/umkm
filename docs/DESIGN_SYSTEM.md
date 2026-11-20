@@ -445,3 +445,80 @@ Sistem tata letak Shafina Craft dirancang dengan pendekatan *Mobile-First* yang 
   - Modal dialog luas di tengah layar (`max-w-2xl` atau layout 2 panel: panel ringkasan produk di kiri, form kalkulator pembayaran/DP & pengiriman di kanan).
 - **Dashboard Admin (Desktop):**
   - Tata letak dua kolom tetap (*fixed two-column layout*): Sidebar navigasi vertikal permanen di sisi kiri (260px) dan area konten utama luas di sisi kanan untuk tabel CRUD produk, tabel manajemen testimoni, form upload foto, dan pengaturan profil toko.
+
+---
+
+## 7. Sistem Gerak & Mikro-Interaksi (Motion & Micro-Interactions System)
+
+Untuk memperkuat citra karya kriya handmade yang tenang, hangat, dan teliti, sistem antarmuka Shafina Craft dilengkapi dengan standarisasi gerak (*motion design system*) berbasis CSS murni yang ringan dan elegan.
+
+### 7.1. Nilai Inti Gerak (Motion Core Principles)
+1. **Gentle & Artisanal (Lembut & Anggun):**
+   - Gerakan tidak boleh mengejutkan, tajam, atau terlalu cepat.
+   - Transisi mengalir anggun dengan akselerasi yang halus, merefleksikan ketelatenan merajut benang dan membuat kerajinan tangan.
+2. **Purposeful & Informative (Bermakna & Responsif):**
+   - Setiap animasi bertujuan memberi umpan balik instan (*visual affordance*) atas aksi pengguna (misal: penekanan tombol, konfirmasi penyalinan, atau penambahan barang ke keranjang).
+   - Menghindari animasi dekoratif yang tidak fungsional dan berlebihan.
+3. **GPU-Accelerated & Performant (Ringan & 60 FPS):**
+   - Seluruh animasi wajib 100% menggunakan properti yang diakselerasi perangkat keras grafis (GPU), yaitu `transform` dan `opacity`.
+   - Menghindari manipulasi properti berat seperti `height`, `margin`, atau `padding` secara berulang yang dapat memicu *layout reflow/repaint* lambat pada ponsel pintar.
+
+---
+
+### 7.2. Skala Token Durasi & Kurva Easing Standar
+
+| Tingkat Kecepatan | Rentang Durasi | Peruntukan Komponen | Kurva Easing Tailwind v4 |
+|:---|:---|:---|:---|
+| **Fast** | 150ms - 200ms | Tombol tekan, checkbox, switch, ikon toggle, badge counter pop | `ease-out` / `ease-soft-out` |
+| **Normal** | 250ms - 300ms | Modal dialog popup, accordion buka/tutup, kartu produk lift | `cubic-bezier(0.16, 1, 0.3, 1)` (`--ease-soft-out`) |
+| **Slow** | 350ms - 500ms | Slide-over drawer keranjang belanja, menu navigasi mobile drawer | `cubic-bezier(0.16, 1, 0.3, 1)` (`--ease-soft-out`) |
+| **Ambient** | 3.5s - 4s loop | Efek denyut mengambang tombol WA (FAB), auto-play carousel ulasan | `cubic-bezier(0.4, 0, 0.2, 1)` (`--ease-soft-in-out`) |
+
+---
+
+### 7.3. Spesifikasi Mikro-Interaksi Komponen UI
+
+1. **Umpan Balik Sentuhan Tombol (Button Tap Feedback):**
+   - Transisi penekanan ergonomis pada layar sentuh:
+   - Class Tailwind: `active:scale-95 transition-all duration-150 ease-out`
+2. **Elevasi Kartu Produk (Product Card Hover/Active Lift):**
+   - Kartu sedikit terangkat dan bayangan melembut saat diarahkan kursor:
+   - Class Tailwind: `transition-all duration-300 ease-soft-out hover:-translate-y-1 hover:shadow-pastel-modal`
+3. **Drawer Geser Keranjang & Menu Mobile (Slide-Over Drawer):**
+   - Wadah drawer meluncur dari sisi kanan layar dengan kurva deakselerasi pegas lembut:
+   - Panel Drawer: `transition-transform duration-300 ease-soft-out` (`translate-x-full` saat tertutup ke `translate-x-0` saat terbuka).
+   - Backdrop Gelap / Blur: `transition-opacity duration-300 ease-out` (`opacity-0` ke `opacity-100`).
+4. **Modal Dialog Pemesanan & Kustomisasi (Modal Popup):**
+   - Kotak modal muncul membesar lembut dari skala 95% ke 100% berpadu dengan efek fade-in:
+   - Kontainer Modal: `transition-all duration-250 ease-soft-out` (`opacity-0 scale-95` ke `opacity-100 scale-100`).
+5. **Accordion FAQ Buka/Tutup:**
+   - Panel jawaban melipat/membuka dengan mulus dan ikon panah berputar 180 derajat:
+   - Rotasi Ikon Panah: `transition-transform duration-250 ease-soft-in-out` (`rotate-0` ke `rotate-180`).
+   - Konten Teks: `transition-all duration-250 ease-soft-in-out`.
+6. **Tombol Melayang WhatsApp / FAB (Efek Denyut Mengambang / Floating Pulse):**
+   - Tombol mengapung lembut di sudut layar dengan denyut berulang setiap 3.5 detik untuk memikat calon pembeli secara santun:
+   - Animasi Token: `animate-float-pulse` (menggunakan keyframe `@keyframes float-pulse` dengan elevasi bayangan dinamis hijau lembut).
+   - Hover State: Menjeda animasi secara otomatis saat kursor berada di atas tombol (`hover:pause`).
+7. **Umpan Balik Tombol Salin Satu-Klik (Copy Confirmation):**
+   - Ikon `<Copy />` bertransisi ke `<Check />` dengan pemuaian skala sesaat:
+   - Class Tailwind: `transition-all duration-200 ease-soft-out scale-105`.
+8. **Animasi Pop Angka Keranjang Belanja (Cart Counter Badge Pop):**
+   - Angka badge pada ikon keranjang membal lembut sesaat ketika item baru dimasukkan:
+   - Class Tailwind: `animate-badge-pop` (skala 0.8 -> 1.2 -> 1.0 dalam durasi 300ms).
+9. **Glide Carousel Ulasan Pelanggan:**
+   - Pergeseran horizontal kartu ulasan bergerak dengan momentum lembut setiap 4 detik (Auto-Play) dan berhenti seketika saat kursor mouse atau sentuhan jari aktif (*pause-on-hover*).
+10. **Transisi Blur-Up Foto WebP:**
+    - Foto produk dimuat dengan efek transisi buram ke tajam (`blur-sm` ke `blur-0`) dalam durasi 500ms saat selesai diunduh.
+
+---
+
+### 7.4. Aksesibilitas & Standar Reduksi Gerak (Prefers-Reduced-Motion)
+
+Aplikasi wajib menghormati preferensi pengguna yang mengaktifkan mode reduksi gerak pada sistem operasi mereka (misalnya pengguna yang mengalami *vestibular disorder* atau sensitivitas pusing akibat gerakan berulang):
+
+1. **Aturan Global:**
+   - Seluruh animasi berulang (seperti denyut FAB WhatsApp `animate-float-pulse` dan shimmer) wajib berhenti seketika saat terdeteksi media query `(prefers-reduced-motion: reduce)`.
+2. **Penerapan Tailwind CSS:**
+   - Terapkan varian `motion-reduce:` pada kelas elemen:
+   - Contoh: `motion-reduce:animate-none motion-reduce:transition-none motion-reduce:transform-none`
+   - Transisi modal dan drawer beralih menjadi transisi instan tanpa efek zoom atau slide yang memusingkan.

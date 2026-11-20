@@ -221,6 +221,37 @@ Buat berkas `src/index.css` dengan arahan `@import "tailwindcss";` dan token pal
 
   /* Font Family */
   --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+
+  /* Motion & Easing Tokens */
+  --ease-soft-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-soft-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* Animasi Kustom Soft Pastel */
+  --animate-float-pulse: float-pulse 3.5s ease-in-out infinite;
+  --animate-badge-pop: badge-pop 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes float-pulse {
+  0%, 100% {
+    transform: translateY(0) scale(1);
+    box-shadow: 0 10px 25px -5px rgba(37, 211, 102, 0.4), 0 8px 10px -6px rgba(37, 211, 102, 0.2);
+  }
+  50% {
+    transform: translateY(-4px) scale(1.04);
+    box-shadow: 0 20px 30px -5px rgba(37, 211, 102, 0.5), 0 12px 14px -6px rgba(37, 211, 102, 0.3);
+  }
+}
+
+@keyframes badge-pop {
+  0% {
+    transform: scale(0.8);
+  }
+  50% {
+    transform: scale(1.2);
+  }
+  100% {
+    transform: scale(1);
+  }
 }
 
 body {
@@ -372,28 +403,28 @@ Lakukan konfigurasi backend pada dashboard [Supabase](https://supabase.com/):
    - Pilih region terdekat (misal: `Singapore (ap-southeast-1)`) untuk latensi terbaik dari Indonesia.
    - Salin **Project URL** dan **anon public API Key** dari menu `Project Settings -> API` ke berkas `.env`.
 
-2. **Eksekusi Skrip SQL DDL & RLS:**
+2. **Eksekusi Skrip SQL DDL, RLS & Storage Buckets:**
    - Buka menu `SQL Editor` di sidebar Supabase.
-   - Buat query baru dan jalankan skrip pembuatan tabel serta kebijakan Row Level Security (RLS) dari [docs/ARCHTECTURE.md](file:///d:/NADIYA%20ZHAFIRAH%20(Jangan%20Dihapus)/UMKM%20v2/docs/ARCHTECTURE.md#L183-L270).
+   - Buka query baru, salin seluruh isi dari berkas [supabase/schema.sql](file:///d:/Muhamad%20Zikri%20-%20Full%20Stack%20Developer/umkm/supabase/schema.sql), lalu klik **Run**.
+   - Skrip ini secara otomatis membuat seluruh tabel relasional (`products`, `testimonials`, `faqs`, `business_settings`), mengisi data awal, mengaktifkan RLS, serta membuat 3 public storage buckets (`products`, `testimonials`, `custom-references`) beserta kebijakan aksesnya sekaligus.
 
-3. **Buat Storage Buckets:**
+3. **Verifikasi Storage Buckets:**
    - Buka menu `Storage` di sidebar Supabase.
-   - Klik *New Bucket*, beri nama `products` dan centang opsi **Public Bucket** agar gambar dapat dimuat di peramban.
-   - Buat satu bucket lagi bernama `testimonials` dan centang opsi **Public Bucket**.
-   - Tambahkan kebijakan RLS storage: Izinkan `SELECT` untuk `anon` (publik) dan izinkan `INSERT`, `UPDATE`, `DELETE` untuk role `authenticated` (admin).
+   - Pastikan ketiga bucket (`products`, `testimonials`, `custom-references`) sudah berstatus **Public**.
 
 4. **Buat Akun Admin Usaha (Email & Password Fallback):**
-   - Buka menu `Authentication -> Users`.
-   - Klik *Add User* -> *Create User*. Masukkan email admin dan password yang aman untuk login ke dashboard pengelolaan toko.
+   - Buka menu `Authentication -> Users` di dashboard Supabase.
+   - Klik *Add User* -> *Create User*. Masukkan email admin resmi (misal: `shafinacraftpadang@gmail.com`) dan password yang aman untuk login manual ke dashboard pengelolaan toko.
 
 5. **Konfigurasi Autentikasi Google OAuth (Single Sign-On):**
    - **Google Cloud Console:**
      - Kunjungi [Google Cloud Console](https://console.cloud.google.com/) dan buat project baru (misal: `shafina-craft-auth`).
-     - Buka menu **APIs & Services -> OAuth consent screen**: Pilih User Type *External*, isi App Name ("Shafina Craft"), User support email, dan Developer contact info.
+     - Buka menu **APIs & Services -> OAuth consent screen**: Pilih User Type *External*, isi App Name ("Shafina Craft"), User support email (`shafinacraftpadang@gmail.com`), dan Developer contact info.
      - Buka menu **APIs & Services -> Credentials**: Klik *Create Credentials* -> *OAuth client ID*.
-     - Pilih Application type: *Web application*.
+     - Pilih Application type: *Web application*. Berikan nama `Shafina Craft Web Client`.
      - Pada bagian **Authorized redirect URIs**, masukkan URL callback Supabase Anda:
-       `https://<your-project-id>.supabase.co/auth/v1/callback`
+       `https://ttqozyffhcsjaomdqjxp.supabase.co/auth/v1/callback`
+       *(Format standar: `https://<your-project-id>.supabase.co/auth/v1/callback`)*
      - Salin **Client ID** dan **Client Secret** yang dihasilkan.
    - **Dashboard Supabase:**
      - Buka menu **Authentication -> Providers -> Google**.
@@ -404,7 +435,7 @@ Lakukan konfigurasi backend pada dashboard [Supabase](https://supabase.com/):
        - Tambahkan *Redirect URLs*: `http://localhost:5173/admin` dan `https://shafina-craft.vercel.app/admin`.
    - **Konfigurasi Whitelist di `.env`:**
      - Tambahkan email akun Google pengelola resmi ke variabel `VITE_ALLOWED_ADMIN_EMAILS` di berkas `.env` lokal maupun pengaturan environment di Vercel:
-       `VITE_ALLOWED_ADMIN_EMAILS=shafinacraft@gmail.com,admin@shafinacraft.com`
+       `VITE_ALLOWED_ADMIN_EMAILS=shafinacraftpadang@gmail.com`
 
 ---
 

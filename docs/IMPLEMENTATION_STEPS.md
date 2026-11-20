@@ -181,26 +181,91 @@ CREATE POLICY "Admin Full Access Products" ON public.products FOR ALL TO authent
 CREATE POLICY "Admin Full Access Testimonials" ON public.testimonials FOR ALL TO authenticated USING (true) WITH CHECK (true);
 CREATE POLICY "Admin Full Access FAQs" ON public.faqs FOR ALL TO authenticated USING (true) WITH CHECK (true);
 CREATE POLICY "Admin Full Access Settings" ON public.business_settings FOR ALL TO authenticated USING (true) WITH CHECK (true);
+
+-- 5. Pembuatan Public Storage Buckets Otomatis
+INSERT INTO storage.buckets (id, name, public)
+VALUES 
+    ('products', 'products', true),
+    ('testimonials', 'testimonials', true),
+    ('custom-references', 'custom-references', true)
+ON CONFLICT (id) DO UPDATE SET public = true;
+
+-- 6. Kebijakan RLS Storage Objects
+CREATE POLICY "Public Read Storage Objects" ON storage.objects
+    FOR SELECT USING (bucket_id IN ('products', 'testimonials', 'custom-references'));
+
+CREATE POLICY "Admin Full Access Storage Objects" ON storage.objects
+    FOR ALL TO authenticated
+    USING (bucket_id IN ('products', 'testimonials', 'custom-references'))
+    WITH CHECK (bucket_id IN ('products', 'testimonials', 'custom-references'));
+
+CREATE POLICY "Public Upload Custom References Storage" ON storage.objects
+    FOR INSERT TO anon
+    WITH CHECK (bucket_id = 'custom-references');
 ```
+
+> [!TIP]
+> Seluruh skrip SQL di atas juga telah tersedia secara utuh dalam berkas khusus [supabase/schema.sql](file:///d:/Muhamad%20Zikri%20-%20Full%20Stack%20Developer/umkm/supabase/schema.sql) sehingga Anda cukup menyalin isi berkas tersebut ke SQL Editor Supabase untuk membuat tabel dan storage buckets secara otomatis dalam satu kali klik.
 
 ---
 
 ### Langkah 1.3: Pembuatan Storage Buckets
-Buka menu **Storage** di dashboard Supabase:
-1. Buat Bucket `products`: Centang opsi **Public Bucket**.
-2. Buat Bucket `testimonials`: Centang opsi **Public Bucket**.
-3. Buat Bucket `custom-references`: Centang opsi **Public Bucket**.
-
-Tambahkan kebijakan (*Policies*) pada ketiga bucket:
-- **SELECT:** Izinkan untuk publik (`anon` dan `authenticated`).
-- **INSERT, UPDATE, DELETE:** Izinkan untuk pengguna terautentikasi (`authenticated`). Khusus bucket `custom-references`, izinkan juga `INSERT` untuk `anon` agar pembeli umum dapat mengunggah foto referensi custom.
+Jika skrip SQL pada Langkah 1.2 di atas telah dijalankan, ketiga bucket publik (`products`, `testimonials`, `custom-references`) beserta kebijakan keamanannya **sudah otomatis terbuat**. Anda dapat memverifikasinya melalui menu **Storage** pada dashboard Supabase.
 
 ---
 
-### Langkah 1.4: Pembuatan Akun Admin Usaha
-1. Buka menu **Authentication -> Users** di Supabase.
-2. Klik **Add User -> Create User**.
-3. Masukkan email pengelola (misal: `admin@shafinacraft.com`) dan password yang aman.
+### Langkah 1.4: Pembuatan Akun Admin Usaha & Konfigurasi Google Cloud Console OAuth 2.0
+
+Sistem Shafina Craft menerapkan autentikasi ganda untuk pengelola toko: Google OAuth 2.0 Single Sign-On (metode utama yang cepat dan aman) dan Email/Password (metode cadangan/fallback).
+
+#### A. Pembuatan Akun Email & Password (Metode Cadangan):
+1. Buka dashboard Supabase Anda (`https://supabase.com/dashboard/project/ttqozyffhcsjaomdqjxp`).
+2. Masuk ke menu **Authentication -> Users**.
+3. Klik tombol **Add User** lalu pilih **Create User**.
+4. Masukkan alamat email admin resmi (misal: `shafinacraftpadang@gmail.com`) dan kata sandi yang kuat.
+5. Klik **Create User**. Akun ini siap digunakan untuk login manual via form fallback.
+
+#### B. Konfigurasi Google Cloud Console (Single Sign-On OAuth 2.0):
+1. Kunjungi [Google Cloud Console](https://console.cloud.google.com/) dan buat project baru (contoh nama: `shafina-craft-auth`).
+2. Buka menu **APIs & Services -> OAuth consent screen**:
+   - Pilih jenis pengguna: **External**, lalu klik **Create**.
+   - Isi form data aplikasi:
+     - **App name:** `Shafina Craft`
+     - **User support email:** Alamat email pengelola (misal: `shafinacraftpadang@gmail.com`)
+     - **Developer contact information:** Alamat email pengelola
+   - Klik **Save and Continue** melewati langkah Scopes dan Test Users hingga selesai.
+3. Buka menu **APIs & Services -> Credentials**:
+   - Klik **Create Credentials** di bagian atas -> pilih **OAuth client ID**.
+   - Pilih Application type: **Web application**.
+   - Masukkan nama Client: `Shafina Craft Web Client`.
+   - Pada seksi **Authorized redirect URIs**, klik **Add URI** dan masukkan URL callback Supabase Anda:
+     `https://ttqozyffhcsjaomdqjxp.supabase.co/auth/v1/callback`
+     *(Format umum: `https://<your-project-id>.supabase.co/auth/v1/callback`)*
+   - Klik **Create**.
+4. Salin dan simpan nilai **Client ID** dan **Client Secret** yang muncul pada dialog konfirmasi.
+
+#### C. Pengaktifan Provider Google di Dashboard Supabase:
+1. Kembali ke dashboard Supabase pada proyek Anda.
+2. Buka menu **Authentication -> Providers** di sidebar kiri, lalu cari dan klik **Google**.
+3. Aktifkan toggle **Enable Google provider**.
+4. Tempelkan nilai **Client ID** dan **Client Secret** yang diperoleh dari Google Cloud Console pada langkah B.
+5. Klik tombol **Save** untuk menyimpan konfigurasi provider.
+6. Buka menu **Authentication -> URL Configuration** di sidebar:
+   - Pada kolom **Site URL**, masukkan URL dasar aplikasi Anda:
+     - Untuk pengembangan lokal: `http://localhost:5173`
+     - Untuk produksi (Vercel): `https://shafina-craft.vercel.app`
+   - Pada seksi **Redirect URLs**, tambahkan URL pengalihan halaman dashboard admin:
+     - `http://localhost:5173/admin`
+     - `https://shafina-craft.vercel.app/admin`
+   - Klik tombol **Save changes**.
+
+#### D. Penyiapan Whitelist Email Pengelola pada `.env`:
+Agar hanya pemilik toko yang dapat mengakses dashboard (meskipun sembarang akun Google dapat login ke Supabase Auth), sistem memfilter email via variabel `VITE_ALLOWED_ADMIN_EMAILS` di berkas `.env`:
+
+```env
+# Whitelist Email Pengelola Admin Toko (Pisahkan dengan koma jika lebih dari satu)
+VITE_ALLOWED_ADMIN_EMAILS=shafinacraftpadang@gmail.com
+```
 
 ---
 
@@ -1024,7 +1089,7 @@ export function useCart() {
 10. `src/components/landing/Testimonials.jsx` & `TestimonialCard.jsx`: Interactive Slide Carousel ulasan dengan auto-play 4 detik, pause on hover/touch, dan swipe jempol.
 11. `src/components/landing/LocationMapSection.jsx`: Split panel informasi workshop Jl. Alai Parak Kopi No. 14, tombol salin alamat satu-klik, dan frame embed Google Maps interaktif.
 12. `src/components/landing/Footer.jsx`: Profil usaha kriya, tautan navigasi, tautan media sosial resmi, dan hak cipta.
-13. `src/components/landing/FloatingWhatsapp.jsx`: Tombol melayang WhatsApp (`fixed bottom-5 right-5 z-40`) dengan animasi lembut.
+13. `src/components/landing/FloatingWhatsapp.jsx`: Tombol melayang WhatsApp (`fixed bottom-5 right-5 z-40`) dengan animasi denyut mengambang lembut (`animate-float-pulse`), jeda saat kursor aktif, dan dukungan `motion-reduce`.
 14. `src/pages/public/HomePage.jsx`: Halaman orkestrasi yang menggabungkan seluruh seksi di atas menjadi satu halaman landing yang utuh dan responsif.
 
 ---
@@ -1123,6 +1188,7 @@ Setelah menyelesaikan penulisan kode, lakukan pengujian mandiri menggunakan chec
 - [ ] **FAQ Accordion:** Klik pertanyaan FAQ -> Jawaban terbuka dengan transisi halus -> Coba edit/tambah FAQ via admin `/admin/faqs` dan pastikan langsung terupdate di landing page.
 - [ ] **Carousel Testimoni:** Ulasan bergeser otomatis setiap 4 detik -> Menjeda saat mouse di atas kartu -> Swipe jempol berfungsi di mobile.
 - [ ] **Peta Workshop Padang:** Frame peta Google Maps termuat responsif dan tombol salin alamat menampilkan konfirmasi "Tersalin!".
+- [ ] **Kelancaran Gerak & Efek Denyut WhatsApp:** Tombol melayang WhatsApp berdenyut mengambang lembut setiap 3.5 detik (`animate-float-pulse`), menjeda saat di-hover, dan seluruh animasi otomatis nonaktif saat mode sistem `prefers-reduced-motion` aktif.
 
 ### 4. Standar Kode & Disiplin:
 - [ ] **Zero Emoji:** Pastikan tidak ada karakter emoji Unicode di kode sumber dan UI.

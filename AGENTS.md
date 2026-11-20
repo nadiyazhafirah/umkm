@@ -71,6 +71,11 @@ Agen AI tidak boleh melanggar atau mengubah aturan bisnis inti berikut tanpa izi
     - Dashboard pengelola (`/admin/login`) wajib mendukung autentikasi ganda: login konvensional email & password dan Single Sign-On **"Masuk dengan Google"** (Google OAuth 2.0 via Supabase Auth).
     - Tombol Google Sign-In wajib menggunakan logo resmi `FaGoogle` dari `react-icons/fa6` sesuai strategi dual-library.
     - Sistem wajib memverifikasi akun Google terhadap daftar email pengelola yang diizinkan (`VITE_ALLOWED_ADMIN_EMAILS`). Akun Google di luar whitelist wajib ditolak dengan pembatalan sesi (*sign out*) otomatis dan pesan aman ramah pengguna tanpa kebocoran informasi teknis.
+14. **Standarisasi Gerak Lembut & Aksesibilitas Reduksi Gerak (Artisanal Motion Mandate):**
+    - Seluruh transisi UI dan mikro-interaksi wajib mematuhi skala durasi (Fast 150-200ms, Normal 250-300ms, Slow 350-500ms, Ambient 3.5s) dan kurva easing lembut (`ease-soft-out`, `ease-soft-in-out`) dari [docs/DESIGN_SYSTEM.md](file:///d:/NADIYA%20ZHAFIRAH%20(Jangan%20Dihapus)/UMKM%20v2/docs/DESIGN_SYSTEM.md).
+    - Seluruh animasi wajib berbasis CSS akselerasi GPU (`transform` dan `opacity`) demi menjamin 60 FPS bebas jank di layar ponsel pintar.
+    - Tombol melayang WhatsApp (FAB) wajib menerapkan efek denyut mengambang lembut (*subtle floating pulse*) berulang setiap 3.5 detik untuk memikat pembeli secara santun.
+    - Seluruh efek gerak wajib menghormati preferensi aksesibilitas pengguna via varian Tailwind `motion-reduce:` (`motion-reduce:animate-none motion-reduce:transition-none motion-reduce:transform-none`).
 
 ---
 
@@ -123,6 +128,10 @@ Agen AI tidak boleh melanggar atau mengubah aturan bisnis inti berikut tanpa izi
     - Badge / Micro Text: `text-[11px] md:text-xs font-semibold`
     - Button Text: `text-sm md:text-sm lg:text-base font-semibold`
   - Dilarang keras menggunakan ukuran font statis desktop pada tampilan mobile agar terhindar dari *line-wrap* berlebihan dan elemen terpotong.
+- **Standarisasi Gerak & Aksesibilitas (Motion & Reduced-Motion):**
+  - Menerapkan kurva transisi lembut `--ease-soft-out` (`cubic-bezier(0.16, 1, 0.3, 1)`) dan `--ease-soft-in-out` (`cubic-bezier(0.4, 0, 0.2, 1)`).
+  - Menggunakan animasi denyut melayang lembut `animate-float-pulse` pada tombol melayang WhatsApp (FAB).
+  - Memastikan seluruh efek gerak mendukung `motion-reduce:` agar transisi langsung instan bagi pengguna dengan sensitivitas gerak.
 
 ### 3.4. Pedoman Kode Junior-Friendly, Komentar Edukatif & Penanganan Error Terstruktur
 Setiap penulisan modul, komponen, fungsi utilitas, dan layanan backend **WAJIB** mengikuti pola berikut:
@@ -285,6 +294,7 @@ Sebuah fitur atau modul dinyatakan selesai jika:
 - [ ] Fitur manajemen FAQ admin (CRUD, nomor urut display, dan toggle status aktif) berjalan dengan baik dan tersinkronisasi ke accordion FAQ landing page publik.
 - [ ] Peta lokasi workshop (Google Maps embed) berhasil dimuat secara responsif dan tombol buka peta berfungsi akurat.
 - [ ] Tombol pemesanan berhasil membuka chat WhatsApp dengan pesan terformat rapi.
+- [ ] Seluruh transisi, modal popup, drawer geser, dan efek denyut tombol WA berjalan mulus pada 60 FPS berbasis GPU serta mendukung mode aksesibilitas `motion-reduce`.
 - [ ] Seluruh identifier (variabel, konstanta, fungsi, parameter, file, direktori) 100% menggunakan Bahasa Inggris standar industri.
 - [ ] Seluruh komentar penjelasan di dalam kode menggunakan Bahasa Indonesia komunikatif dengan nomor urut langkah yang jelas.
 - [ ] Penanganan error mematuhi pemisahan pesan aman ramah untuk pengguna dan pencatatan teknis lengkap untuk pengembang.

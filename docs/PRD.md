@@ -259,6 +259,7 @@ Halaman khusus bagi pemilik usaha untuk menambah, mengedit, dan mengatur butir t
 | 10 | **Tipografi Responsif Tiga Tingkatan** | Skala huruf wajib adaptif berdasarkan matriks Mobile-First (Display 30px -> 40px -> 52px; Body 14px -> 15px -> 16px; Badge 11px -> 12px) untuk menjaga keterbacaan, ergonomi satu tangan di smartphone, dan estetika visual di layar lebar. |
 | 11 | **Peniadaan Badge Dekoratif Seksi** | Meniadakan penggunaan badge pil teks dekoratif di atas judul seksi (seperti *"Koleksi Pilihan"*, *"Informasi Penting"*, *"Kepuasan Pelanggan"*, *"Lokasi Fisik"*) demi menyajikan antarmuka yang bersih, fokus, dan bebas clutter visual. Badge hanya diperuntukkan bagi informasi data fungsional (status Ready/PO, estimasi PO, gratis ongkir Padang). |
 | 12 | **Autentikasi Pengelola & Whitelist Google** | Dashboard admin mendukung login ganda: Email/Password dan Google OAuth 2.0. Akses via akun Google wajib melewati filter daftar email terdaftar (*whitelist*). Jika email akun Google tidak termasuk dalam daftar pengelola resmi toko (`VITE_ALLOWED_ADMIN_EMAILS`), sesi otomatis dibatalkan (*sign out*) dan sistem menampilkan pesan ramah tanpa kebocoran informasi teknis. |
+| 13 | **Sistem Gerak & Efek Denyut WhatsApp (Artisanal Motion)** | Seluruh transisi UI wajib mematuhi standar gerak lembut (*Gentle & Artisanal*) 60 FPS berbasis akselerasi GPU (`transform` dan `opacity`). Tombol melayang WhatsApp menerapkan efek denyut mengambang (*subtle floating pulse*) berulang setiap 3.5 detik untuk meningkatkan konversi, dengan kewajiban mematuhi preferensi sistem reduksi gerak (*prefers-reduced-motion*). |
 
 ---
 
@@ -271,6 +272,7 @@ Halaman khusus bagi pemilik usaha untuk menambah, mengedit, dan mengatur butir t
 - **Kenyamanan Membaca & Responsivitas Visual (Visual Readability Score):** Teks pada ponsel pintar (< 768px) tidak mengalami line-wrap berlebihan ataupun teks terpotong pada kartu 2-kolom, memastikan navigasi jempol yang ergonomis dan rasio kontras visual yang seimbang di seluruh perangkat.
 - **Keterbacaan Kode & Maintainability:** Arsitektur kode terstruktur ramah pengembang junior dengan konvensi penamaan Bahasa Inggris standar industri dan dokumentasi komentar Bahasa Indonesia bernomor urut langkah.
 - **Keamanan Informasi Error (Zero Technical Leaks):** Tidak ada kebocoran pesan teknis mentah (stack trace, pesan internal Supabase/database, error code) ke layar pengguna demi kenyamanan pembeli dan keamanan aplikasi.
+- **Kelancaran Gerak & Aksesibilitas (Smoothness & Motion Accessibility Score):** Seluruh animasi berjalan mulus pada 60 FPS tanpa jeda (*zero jank*) di perangkat mobile dan dinonaktifkan secara aman saat pengguna mengaktifkan mode *prefers-reduced-motion*.
 
 ---
 

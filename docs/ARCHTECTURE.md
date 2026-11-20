@@ -66,7 +66,7 @@ Sistem Shafina Craft dirancang dengan pendekatan **Fullstack Modern & Decoupled 
 | **UI Library Core** | React & React DOM | `^19.0.0` | Versi stabil React dengan dukungan Action state, hooks modern, dan integrasi penuh Vite. |
 | **Client Routing** | React Router (DOM) | `^7.2.0` | Standar industri routing deklaratif untuk SPA, mendukung nested layouts dan ProtectedRoute. |
 | **Bahasa Pemrograman** | JavaScript (ESNext / JSX) | Modern ECMAScript | Bahasa standar web yang fleksibel, cepat, ramah pemula, bebas kendala kompilasi tipe data statis, dan didukung penuh oleh ekosistem React 19 & Vite. |
-| **Styling Engine** | Tailwind CSS | `^4.0.9` | CSS-first modern engine v4 terbaru menggunakan plugin native `@tailwindcss/vite` tanpa file postcss.config.js. Mendukung tipografi adaptif 3 tingkatan (Mobile, Tablet, Desktop) berbasis token font Plus Jakarta Sans. |
+| **Styling Engine** | Tailwind CSS | `^4.0.9` | CSS-first modern engine v4 terbaru menggunakan plugin native `@tailwindcss/vite` tanpa file postcss.config.js. Mendukung tipografi adaptif 3 tingkatan (Mobile, Tablet, Desktop) berbasis token font Plus Jakarta Sans serta sistem gerak lembut artisanal (`--ease-soft-out`, `--animate-float-pulse`). |
 | **Optimasi Gambar** | react-lazy-load-image-component | `^1.6.2` | Lazy loading foto katalog interaktif dengan efek transisi blur-up dan intersection observer. |
 | **Ikonografi UI Sistem** | Lucide React | `^0.475.0` | Khusus ikon antarmuka umum (pencarian, navigasi, filter keranjang, upload, delete, edit, status). |
 | **Ikonografi Brand & App** | React Icons | `^5.5.0` | Khusus ikon logo resmi aplikasi, pihak ketiga, dan media sosial (WhatsApp `FaWhatsapp`, Instagram `FaInstagram`, TikTok `FaTiktok`, Google `FaGoogle`). |
@@ -647,6 +647,10 @@ export function handleAppError(context: string, error: unknown, customUserMessag
 - **Supabase Storage Security Policies:**
   - Bucket `products` dan `testimonials` disetel sebagai bucket publik untuk hak baca gambar melalui URL CDN publik. Aksi unggah (*Upload*), ganti (*Update*), dan hapus (*Delete*) berkas dibatasi hanya untuk Admin yang terautentikasi (`auth.role() = 'authenticated'`).
   - Bucket `custom-references` disetel sebagai bucket publik: Pengunjung publik diizinkan mengunggah foto referensi pesanan kustom (`anon INSERT`) dan membaca URL foto (`anon SELECT`), sedangkan Admin terautentikasi memiliki kontrol penuh untuk membersihkan berkas yang usang.
+- **Standar Performa Rendering & Gerak 60 FPS (Motion Performance):**
+  - Seluruh efek mikro-interaksi (drawer, modal, card hover, floating button) wajib 100% menggunakan properti CSS terakselerasi GPU (`transform` dan `opacity`).
+  - Menghindari manipulasi properti berat seperti `height` secara sembarangan yang dapat memicu layout reflow pada ponsel pintar berspesifikasi rendah.
+  - Mematuhi standar aksesibilitas `(prefers-reduced-motion: reduce)` dengan mematikan animasi berulang secara otomatis demi kenyamanan pengguna.
 
 ---
 

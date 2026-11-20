@@ -1,0 +1,109 @@
+import { supabase } from "./client";
+
+// Langkah 1: Memeriksa apakah email pengguna termasuk dalam daftar whitelist pengelola toko
+export function isEmailAllowed(email) {
+  try {
+    if (!email) return false;
+
+    const rawAllowed = import.meta.env.VITE_ALLOWED_ADMIN_EMAILS || "";
+    const allowedList = rawAllowed
+      .split(",")
+      .map((item) => item.trim().toLowerCase())
+      .filter(Boolean);
+
+    // Langkah 1.1: Jika whitelist kosong di mode pengembangan (development), izinkan akses untuk kemudahan setup awal
+    if (allowedList.length === 0 && import.meta.env.DEV) {
+      console.warn(
+        "[auth] Whitelist VITE_ALLOWED_ADMIN_EMAILS belum diisi. Mengizinkan login di mode pengembangan (DEV)."
+      );
+      return true;
+    }
+
+    return allowedList.includes(email.trim().toLowerCase());
+  } catch (error) {
+    console.error("[isEmailAllowed] Terjadi kendala saat memeriksa whitelist email:", {
+      errorMessage: error?.message,
+      emailInput: email,
+    });
+    return false;
+  }
+}
+
+// Langkah 2: Masuk menggunakan Google OAuth 2.0 Single Sign-On
+export async function signInWithGoogle() {
+  try {
+    const redirectUrl = `${window.location.origin}/admin`;
+    const { data, error } = await supabase.auth.signInWithOAuth({
+      provider: "google",
+      options: {
+        redirectTo: redirectUrl,
+        queryParams: {
+          access_type: "offline",
+          prompt: "consent",
+        },
+      },
+    });
+
+    if (error) throw error;
+    return data;
+  } catch (error) {
+    console.error("[signInWithGoogle] Gagal melakukan autentikasi dengan Google:", {
+      errorCode: error?.code,
+      errorMessage: error?.message,
+      errorStack: error?.stack,
+    });
+    throw new Error(
+      "Maaf, terjadi kendala saat menghubungkan ke akun Google. Silakan coba kembali beberapa saat lagi.",
+      { cause: error }
+    );
+  }
+}
+
+// Langkah 3: Masuk menggunakan Email dan Kata Sandi konvensional (Metode Fallback)
+export async function signInWithPassword(email, password) {
+  try {
+    const { data, error } = await supabase.auth.signInWithPassword({
+      email,
+      password,
+    });
+
+    if (error) throw error;
+    return data;
+  } catch (error) {
+    console.error("[signInWithPassword] Gagal login email & password:", {
+      errorCode: error?.code,
+      errorMessage: error?.message,
+      email,
+    });
+    throw new Error(
+      "Email atau kata sandi yang Anda masukkan belum sesuai. Silakan periksa kembali.",
+      { cause: error }
+    );
+  }
+}
+
+// Langkah 4: Mengakhiri sesi login pengelola toko (Sign Out)
+export async function signOutAdmin() {
+  try {
+    const { error } = await supabase.auth.signOut();
+    if (error) throw error;
+    return true;
+  } catch (error) {
+    console.error("[signOutAdmin] Terjadi kendala saat keluar sesi:", {
+      errorMessage: error?.message,
+    });
+    throw new Error("Gagal mengakhiri sesi login. Silakan coba kembali.", { cause: error });
+  }
+}
+
+// Langkah 5: Mendapatkan data sesi login aktif saat ini
+export async function getCurrentSession() {
+  try {
+    const { data, error } = await supabase.auth.getSession();
+    if (error) throw error;
+    return data.session;
+  } catch (error) {
+    console.error("[getCurrentSession] Gagal mengambil sesi aktif:", error);
+    return null;
+  }
+}
