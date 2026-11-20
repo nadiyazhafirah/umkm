@@ -252,6 +252,22 @@ Untuk memberikan pengalaman yang menyenangkan dan tidak membingungkan pengguna, 
 
 ---
 
+### 5.10. Komponen Pendukung Konversi & Polish UI/UX
+Merujuk pada cetak biru visual di [docs/WIREFRAMES.md](file:///d:/NADIYA%20ZHAFIRAH%20(Jangan%20Dihapus)/UMKM%20v2/docs/WIREFRAMES.md), berikut adalah spesifikasi komponen pendukung konversi dan kenyamanan pengguna:
+1. **Floating Action Button (FAB) WhatsApp (Mobile & Tablet):**
+   - Posisi: Melayang di sudut kanan bawah layar (`fixed bottom-5 right-5 z-40`).
+   - Dimensi & Warna: `w-14 h-14 rounded-full bg-[#25D366] text-white flex items-center justify-center shadow-lg hover:bg-[#1EBE5D] transition-all duration-300`.
+   - Ikon: `<FaWhatsapp className="w-7 h-7" />` dari `react-icons/fa6`.
+2. **Tombol Salin Satu-Klik (*One-Click Copy to Clipboard*):**
+   - Tombol minimalis di samping nomor rekening bank modal dan alamat workshop: `inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FCEBEF] text-[#D47A88] hover:bg-[#F9D6DC] text-xs font-semibold transition-all`.
+   - Feedback: Ikon `<Copy className="w-3.5 h-3.5" />` bertransisi ke `<Check className="w-3.5 h-3.5 text-emerald-600" />` dengan teks *"Tersalin!"* selama 2 detik.
+3. **Skeleton Shimmer Loading Card:**
+   - Komponen placeholder saat data ditarik dari Supabase: `bg-gradient-to-r from-[#FCEBEF]/60 via-white to-[#FCEBEF]/60 animate-pulse rounded-3xl p-4 border border-[#F0E2E7]`.
+4. **Warm Empty State Component:**
+   - Ditampilkan saat filter katalog tidak menghasilkan data: Box pastel membulat dengan ikon `<PackageOpen className="w-12 h-12 text-[#E89BA7] mx-auto mb-2" />`, pesan empati, dan tombol CTA *"Pesan Custom via WhatsApp"*.
+
+---
+
 ## 6. Tata Letak Responsif (Responsive Breakpoints & Layout Tiers)
 
 Sistem tata letak Shafina Craft dirancang dengan pendekatan *Mobile-First* yang adaptif di berbagai resolusi layar, dibagi menjadi 3 tingkatan (*tiers*) utama:

@@ -363,6 +363,7 @@ UMKM/
 │   ├── PRD.md
 │   ├── ARCHTECTURE.md
 │   ├── DESIGN_SYSTEM.md
+│   ├── WIREFRAMES.md
 │   └── INSTALLATION_GUIDE.md
 ├── AGENTS.md
 ├── index.html                        # Entry point HTML aplikasi web Vite
