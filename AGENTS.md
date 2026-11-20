@@ -37,8 +37,10 @@ Agen AI tidak boleh melanggar atau mengubah aturan bisnis inti berikut tanpa izi
 4. **Fleksibilitas Harga:**
    - Harga produk kriya dan rajutan dapat berubah sewaktu-waktu (*dinamis*).
    - Sistem harus mendukung harga berstatus "Mulai dari Rp..." atau harga tetap yang dapat diubah langsung oleh admin melalui dashboard.
-5. **Finalisasi Pemesanan:**
-   - Menggunakan alur **Hybrid (Web to WhatsApp)**. Form di web menyusun rincian pesanan dan menghitung biaya (pembayaran lunas 100% untuk Ready Stock atau skema DP 20% untuk PO), lalu membuka chat resmi WhatsApp Shafina Craft dengan teks terstruktur.
+5. **Finalisasi Pemesanan 3-Mode (Hybrid Web to WhatsApp):**
+   - **Mode 1 (Ready Stock Direct):** Beli langsung produk fisik yang ada di etalase tanpa ubahan. Pembayaran lunas 100% tanpa DP sebelum barang dikirim.
+   - **Mode 2 (Custom Modifikasi Katalog):** Pembeli memilih produk katalog dan meminta penyesuaian (warna benang pastel, tambah inisial nama bordir, atau catatan ukuran/tali). Otomatis masuk status **Pre-Order (PO)** dengan estimasi waktu kategori (Rajutan ~30 hari, Aksesoris ~14 hari) dan skema **Wajib DP minimal 20%**.
+   - **Mode 3 (Custom Bebas Desain Sendiri):** Pembeli membawa foto model sendiri (Pinterest, Instagram, sketsa) melalui tombol *"Konsultasi Desain Custom"*. Foto referensi dipilih dari galeri perangkat dan diunggah ke Supabase Storage bucket `custom-references` menghasilkan tautan publik yang otomatis masuk ke draf WhatsApp (sehingga WhatsApp menampilkan *rich card preview*). Biaya dan durasi dikonfirmasi admin via WhatsApp dengan DP minimal 20%.
 6. **Kebijakan Nol Emoji (Zero Emoji Policy):**
    - Seluruh Agen AI **DILARANG KERAS** menggunakan karakter emoji Unicode pada seluruh bagian repositori, baik pada kode sumber (TSX, JSX, HTML, CSS), string teks UI antarmuka, komentar kode, pesan commit, maupun file dokumentasi.
    - Semua representasi grafis, indikator status, dan badge penanda **WAJIB** menggunakan komponen ikon SVG resmi (`lucide-react` untuk UI sistem dan `react-icons` untuk logo aplikasi/media sosial).
@@ -185,7 +187,7 @@ Bila tugas dikerjakan secara modular atau paralel oleh beberapa agen AI:
   - Memastikan keselarasan 100% dengan [docs/DESIGN_SYSTEM.md](file:///d:/NADIYA%20ZHAFIRAH%20(Jangan%20Dihapus)/UMKM%20v2/docs/DESIGN_SYSTEM.md) untuk tiga tingkatan layout dan skala tipografi responsif: Mobile, Tablet, dan Desktop.
   - Menerapkan penyesuaian font responsif secara disiplin (Display 30px -> 40px -> 52px; Body 14px -> 15px -> 16px; Badge 11px -> 12px) agar hierarki visual seimbang dan nyaman dibaca.
   - Membangun Hero Section, Katalog Filter (Souvenir, Aksesoris, Rajutan, Ready/PO), dan Footer mulai dari tampilan layar ponsel.
-  - Mengimplementasikan modal kalkulator pemesanan & DP (format bottom-sheet pada mobile: lunas 100% tanpa DP untuk Ready Stock, DP 20% untuk PO) dan generator URL WhatsApp terstruktur.
+  - Mengimplementasikan modal pemesanan 2-mode (`OrderModal.jsx`: tab Ready Stock lunas 100% tanpa DP & tab Kustomisasi PO DP 20%) serta modal konsultasi custom bebas (`CustomRequestModal.jsx` dengan unggah foto referensi) dan generator URL WhatsApp 3 format terstruktur.
   - Mengimplementasikan section ulasan dinamis dalam format Interactive Slide Carousel di `src/components/landing/Testimonials.jsx` dan `src/components/landing/TestimonialCard.jsx` (Auto-play 4 detik, pause on hover/touch, swipe jempol, dan dots pagination).
   - Membangun tampilan peta interaktif workshop di `src/components/landing/LocationMapSection.jsx` (Google Maps embed & tombol buka peta).
   - Menegakkan prinsip antarmuka bersih tanpa badge dekoratif redundan di atas judul seksi (meniadakan badge seperti *"Koleksi Pilihan"*, *"Informasi Penting"*, *"Kepuasan Pelanggan"*, *"Lokasi Fisik"*).
@@ -198,7 +200,7 @@ Bila tugas dikerjakan secara modular atau paralel oleh beberapa agen AI:
   - Membangun halaman login admin dan proteksi rute dashboard (`src/pages/admin/` via `ProtectedRoute` dan Supabase Auth).
   - Mengimplementasikan fitur CRUD produk yang responsif dan nyaman digunakan dari layar smartphone pemilik usaha: Tambah produk, edit harga dinamis, ubah status Ready/PO, serta durasi PO per kategori.
   - Membangun antarmuka Manajemen Testimoni (`src/pages/admin/AdminTestimonialsPage.jsx`), komponen `TestimonialTable.jsx`, form modal tambah/edit testimoni, serta fungsi upload foto profil pembeli/bukti chat ke Supabase Storage.
-  - Membangun komponen `ImageUploader` yang memungkinkan pemilihan foto langsung dari galeri HP/laptop dan mengunggahnya ke Supabase Storage bucket `products`.
+  - Membangun komponen `ImageUploader` yang memungkinkan pemilihan foto langsung dari galeri HP/laptop dan mengunggahnya ke Supabase Storage bucket (`products`, `testimonials`, dan `custom-references`).
   - Membangun antarmuka Pengaturan Usaha (`src/pages/admin/AdminSettingsPage.jsx`) lengkap: profil brand, nomor WhatsApp, alamat workshop Padang, link Google Maps & iframe embed URL, rekening bank transfer DP, dan konfigurasi default PO per kategori.
 
 ### C. QA & Verification Agent

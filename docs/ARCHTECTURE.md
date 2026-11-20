@@ -71,7 +71,7 @@ Sistem Shafina Craft dirancang dengan pendekatan **Fullstack Modern & Decoupled 
 | **Ikonografi UI Sistem** | Lucide React | `^0.475.0` | Khusus ikon antarmuka umum (pencarian, navigasi, filter keranjang, upload, delete, edit, status). |
 | **Ikonografi Brand & App** | React Icons | `^5.5.0` | Khusus ikon logo resmi aplikasi dan media sosial (WhatsApp `FaWhatsapp`, Instagram `FaInstagram`, TikTok `FaTiktok`). |
 | **Database** | Supabase (PostgreSQL Relational) | `^2.49.1` | Database relasional SQL modern dengan integritas data tinggi, constraint harga, dan query cepat. |
-| **Media Storage** | Supabase Storage | `^2.49.1` | Penyimpanan aman berbasis bucket (`products`, `testimonials`) untuk upload foto rajutan/aksesoris langsung dari kamera atau galeri HP. |
+| **Media Storage** | Supabase Storage | `^2.49.1` | Penyimpanan aman berbasis bucket (`products`, `testimonials`, `custom-references`) untuk upload foto produk admin dan foto referensi kustom pembeli. |
 | **Autentikasi** | Supabase Authentication | `^2.49.1` | Mengamankan halaman dashboard admin dengan login email & password berbasis token sesi JWT. |
 | **Utility Classes** | clsx & tailwind-merge | `^2.1.1` & `^3.0.1` | Penggabungan class Tailwind dinamis yang aman dan bebas konflik (`cn()` utility helper). |
 | **Deployment Awal** | Vercel (Static SPA) | Production | Hosting web statis global CDN dengan URL rewrite otomatis ke index.html melalui `vercel.json`. |
@@ -398,7 +398,8 @@ UMKM/
 │   │   │   ├── HeroSection.jsx
 │   │   │   ├── CatalogSection.jsx    # Katalog & filter produk (Header bersih tanpa badge dekoratif)
 │   │   │   ├── ProductCard.jsx
-│   │   │   ├── OrderModal.jsx        # Form Order Hybrid & Kalkulator Pembayaran/DP
+│   │   │   ├── OrderModal.jsx        # Form Order Hybrid (Tab Ready Stock Lunas vs Kustomisasi PO)
+│   │   │   ├── CustomRequestModal.jsx# Modal Konsultasi Custom Bebas (Upload Foto Referensi Pembeli)
 │   │   │   ├── ShippingPolicy.jsx    # Info Free Ongkir Padang & DP (Header bersih tanpa badge dekoratif)
 │   │   │   ├── Testimonials.jsx      # Carousel slider ulasan (Auto-play 4s, swipe, pause on hover)
 │   │   │   ├── TestimonialCard.jsx   # Kartu ulasan individual responsive snap
@@ -442,31 +443,30 @@ UMKM/
 4. Supabase Storage mengembalikan URL publik (`getPublicUrl(...)`) yang disimpan ke tabel `products` di kolom `image_url` dan path di `image_storage_path`.
 5. Saat produk dihapus, file gambar terkait di Supabase Storage ikut dihapus secara otomatis menggunakan `supabase.storage.from('products').remove([path])`.
 
-### 6.2. Logika Generator Pesanan WhatsApp (Hybrid Checkout)
-Ketika pengunjung mengisi formulir di web:
-1. Pengunjung memilih produk atau custom order.
-2. Pengunjung memilih wilayah:
-   - *Sekitaran Kota Padang* -> `Biaya Kirim: GRATIS ONGKIR`
-   - *Luar Kota Padang* -> `Biaya Kirim: Ditanggung Customer (Ekspedisi)`
-3. Sistem menghitung berdasarkan tipe produk:
-   - **Jika Produk Ready Stock:**
-     - **TIDAK ADA DP** (Pembayaran Lunas 100%).
-     - `Total Pembayaran`: Rp X (Lunas 100%)
-   - **Jika Produk Pre-Order (PO):**
-     - `Estimasi Total`: Rp X
-     - `Minimal DP (20%)`: Rp (0.2 * X)
-     - `Sisa Pelunasan (80%)`: Rp (0.8 * X)
-4. Format pesan WhatsApp yang dihasilkan secara otomatis:
+### 6.2. Logika Generator Pesanan WhatsApp (Hybrid Checkout 3-Mode)
+Sistem pemesanan Shafina Craft mengakomodasi 3 mode transaksi:
+1. **Mode 1 - Ready Stock Direct:** Produk fisik standar katalog tanpa ubahan.
+   - Skema Pembayaran: **Lunas 100% (TIDAK ADA DP)**.
+   - Pengiriman: Langsung dikemas dan dikirim setelah verifikasi transfer.
+2. **Mode 2 - Custom Modifikasi Katalog:** Memilih produk katalog tetapi meminta variasi warna benang, tambahan inisial nama, atau produk berstatus PO katalog.
+   - Status: **Pre-Order (PO)** dengan estimasi waktu otomatis (Rajutan ~30 hari, Aksesoris ~14 hari).
+   - Skema Pembayaran: **Wajib DP Minimal 20%** dari total estimasi, sisa 80% dilunasi saat pesanan selesai dibuat sebelum dikirim.
+3. **Mode 3 - Custom Bebas Desain Sendiri:** Membawa foto referensi sendiri dari luar.
+   - Foto referensi dipilih dari galeri perangkat pembeli dan diunggah ke Supabase Storage bucket `custom-references`.
+   - Menghasilkan tautan publik aman yang otomatis disisipkan di dalam template teks WhatsApp (sehingga WhatsApp menampilkan *rich card preview*).
+   - Biaya & kepastian durasi dihitung transparan oleh pengrajin melalui diskusi lanjutan di WhatsApp.
+
+Format pesan WhatsApp yang dihasilkan secara otomatis:
 
 **A. Format Pesan WhatsApp untuk Ready Stock (Lunas 100%):**
 ```text
-Halo Admin Shafina Craft, saya ingin memesan:
+Halo Admin Shafina Craft, saya ingin memesan produk READY STOCK:
 ------------------------------------------
 Produk: [Nama Produk]
 Kategori: [Souvenir / Aksesoris / Rajutan]
 Status: Ready Stock (Siap Kirim)
 Jumlah: [Jumlah] pcs
-Catatan Kustom: [Warna / Inisial / Keterangan]
+Kondisi: Standar Katalog
 ------------------------------------------
 Wilayah Kirim: [Kota Padang (Gratis Ongkir) / Luar Kota Padang (Ekspedisi)]
 Total Pembayaran: Rp [Total] (Lunas 100% - Tanpa DP)
@@ -474,27 +474,52 @@ Total Pembayaran: Rp [Total] (Lunas 100% - Tanpa DP)
 Transfer Pembayaran ke Rekening Resmi Toko:
 [Nama Bank] - [Nomor Rekening] a.n [Nama Pemilik]
 ------------------------------------------
-Mohon konfirmasi ketersediaan stok dan pesanan saya. Terima kasih!
+Mohon konfirmasi ketersediaan stok fisik untuk pengiriman segera. Terima kasih!
 ```
 
-**B. Format Pesan WhatsApp untuk Pre-Order (Skema DP 20%):**
+**B. Format Pesan WhatsApp untuk Pre-Order (Kustom Modifikasi Katalog):**
 ```text
-Halo Admin Shafina Craft, saya ingin memesan:
+Halo Admin Shafina Craft, saya ingin memesan PRE-ORDER (KUSTOM DARI KATALOG):
 ------------------------------------------
-Produk: [Nama Produk / Custom Kriya]
+Produk Acuan: [Nama Produk Katalog]
 Kategori: [Souvenir / Aksesoris / Rajutan]
-Status: Pre-Order (Estimasi Pengerjaan: ~1 Bulan / ~1-2 Minggu)
+Estimasi Durasi: [30 Hari / 14 Hari]
 Jumlah: [Jumlah] pcs
-Catatan Kustom: [Warna / Inisial / Ukuran / Detail Kustom]
+------------------------------------------
+RINCIAN KUSTOMISASI:
+- Pilihan Warna: [Warna yang dipilih / kustom]
+- Inisial Nama: [Inisial / Tanpa Inisial]
+- Catatan Tambahan: [Detail perubahan ukuran/tali/furing]
 ------------------------------------------
 Wilayah Kirim: [Kota Padang (Gratis Ongkir) / Luar Kota Padang (Ekspedisi)]
 Estimasi Total: Rp [Total]
-Minimal DP (20%): Rp [DP] (Sisa pelunasan Rp [Sisa] sebelum pengiriman)
+Minimal DP (20%): Rp [DP] (Tanda Jadi Pengerjaan)
+Pelunasan Sebelum Kirim (80%): Rp [Sisa]
 ------------------------------------------
 Transfer DP ke Rekening Resmi Toko:
 [Nama Bank] - [Nomor Rekening] a.n [Nama Pemilik]
 ------------------------------------------
-Mohon konfirmasi pesanan dan antrean pengerjaan. Terima kasih!
+Mohon konfirmasi antrean PO dan nomor rekening pengerjaan. Terima kasih!
+```
+
+**C. Format Pesan WhatsApp untuk Konsultasi Custom Bebas (Desain Sendiri):**
+```text
+Halo Admin Shafina Craft, saya ingin KONSULTASI CUSTOM MODEL SENDIRI:
+------------------------------------------
+Kategori: [Rajutan / Aksesoris / Souvenir]
+Estimasi Jumlah: [Jumlah] pcs
+Estimasi Standar: [~30 Hari / ~14 Hari] (Menyesuaikan antrean)
+------------------------------------------
+DESKRIPSI MODEL PESANAN:
+[Deskripsi ukuran, warna, fungsi, dan spesifikasi yang diinginkan]
+
+FOTO REFERENSI MODEL:
+[URL Publik Foto dari Supabase Storage / Tautan Foto]
+*(Foto referensi juga saya lampirkan langsung di chat ini)*
+------------------------------------------
+Wilayah Kirim: [Kota Padang (Gratis Ongkir) / Luar Kota Padang (Ekspedisi)]
+------------------------------------------
+Mohon informasi estimasi biaya pembuatan dan ketersediaan bahan benangnya ya kak. Terima kasih!
 ```
 
 ### 6.3. Konvensi Penulisan Kode Junior-Friendly & Bahasa Penamaan
@@ -560,8 +585,8 @@ export function handleAppError(context: string, error: unknown, customUserMessag
     - `business_settings`: Publik dapat membaca profil usaha toko (`SELECT`), Admin terautentikasi memiliki hak memperbarui profil (`ALL`).
     - `order_inquiries`: Pengunjung publik dapat mengirim data form pesanan (`INSERT`), hanya Admin terautentikasi yang dapat melihat log riwayat (`SELECT`).
 - **Supabase Storage Security Policies:**
-  - Bucket `products` dan `testimonials` disetel sebagai bucket publik untuk hak baca gambar melalui URL CDN publik.
-  - Aksi unggah (*Upload*), ganti (*Update*), dan hapus (*Delete*) berkas gambar dibatasi hanya untuk Admin yang terautentikasi (`auth.role() = 'authenticated'`).
+  - Bucket `products` dan `testimonials` disetel sebagai bucket publik untuk hak baca gambar melalui URL CDN publik. Aksi unggah (*Upload*), ganti (*Update*), dan hapus (*Delete*) berkas dibatasi hanya untuk Admin yang terautentikasi (`auth.role() = 'authenticated'`).
+  - Bucket `custom-references` disetel sebagai bucket publik: Pengunjung publik diizinkan mengunggah foto referensi pesanan kustom (`anon INSERT`) dan membaca URL foto (`anon SELECT`), sedangkan Admin terautentikasi memiliki kontrol penuh untuk membersihkan berkas yang usang.
 
 ---
 

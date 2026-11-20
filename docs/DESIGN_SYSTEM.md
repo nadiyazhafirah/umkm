@@ -169,28 +169,50 @@ Untuk menciptakan tampilan antarmuka yang bersih, elegan, modern, dan bebas dari
   - Custom / PO: `Mulai Rp 150.000` (disertai keterangan kecil "PO - DP Min. 20%: Rp 30.000").
 - **Tombol Aksi:** Tombol *"Pesan / Custom"* yang memicu pembukaan form kalkulator.
 
-### 5.5. Modal Kalkulator Pemesanan & Pembayaran / DP
-- **Card Wrapper:** Latar putih bersih dengan rounded-3xl dan backdrop blur lembut (`backdrop-blur-md bg-black/30`).
-- **Pilihan Lokasi Pengiriman Interaktif:**
-  - Pilihan Radio / Toggle: *"Wilayah Kota Padang"* vs *"Luar Kota Padang"*.
-  - Menampilkan auto-banner alert:
-    - Jika Kota Padang: Banner hijau pastel disertai icon `<CheckCircle2 />` dari Lucide: *"Selamat! Anda mendapatkan Gratis Ongkir untuk wilayah Padang."*
-    - Jika Luar Kota Padang: Banner info abu/pastel disertai icon `<Truck />` dari Lucide: *"Pengiriman via ekspedisi (JNE/J&T/SiCepat). Biaya ongkir akan diinfokan admin sesuai kecamatan."*
-- **Kalkulasi Pembayaran Kondisional (Berdasarkan Tipe Produk):**
-  - **State A - Produk Ready Stock (TIDAK ADA DP):**
-    - Box ringkasan dengan background `bg-[#FFF9F5]` hanya menampilkan:
-      - Total Pembayaran: `Rp X` (Lunas 100%)
-      - Status: Ready Stock (Siap Kirim Langsung)
-      - Catatan: *"Produk ready stock siap dikemas dan dikirim segera setelah pembayaran lunas terverifikasi via WhatsApp."*
-      - Nomor rekening resmi toko untuk pembayaran lunas.
-  - **State B - Produk Pre-Order (Wajib DP Minimal 20%):**
-    - Box kalkulator dengan background `bg-[#FFF9F5]` menampilkan breakdown:
-      - Total Estimasi: `Rp X`
-      - Minimal DP (20%): `Rp (0.2 * X)`
-      - Pelunasan Sebelum Dikirim (80%): `Rp (0.8 * X)`
-      - Catatan: *"DP 20% sebagai tanda jadi pengerjaan. Sisa 80% dilunasi saat produk selesai dibuat."*
-      - Nomor rekening resmi toko untuk pembayaran transfer DP.
-- **Tombol Submit:** *"Lanjutkan ke WhatsApp"* dengan format teks dinamis sesuai tipe produk.
+### 5.5. Modal Kalkulator Pemesanan 2-Mode & Konsultasi Custom
+Modal pemesanan dirancang responsif (format *bottom-sheet drawer* pada smartphone, *centered dialog* pada tablet dan desktop) berlatar putih bersih dengan rounded-3xl dan backdrop blur lembut (`backdrop-blur-md bg-black/40`):
+
+1. **Tab Selector Mode Pemesanan (`OrderModal`):**
+   - Di bagian atas modal, tersedia tab interaktif:
+     - Tab A: *"Beli Standar (Ready Stock)"* (aktif secara default jika produk berstatus ready).
+     - Tab B: *"Kustomisasi Produk Ini (PO)"* (aktif secara default jika produk berstatus PO).
+   - Styling Tab: Deret tombol pil berlatar `#FCEBEF` dengan transisi warna halus; tab aktif menggunakan warna `bg-[#E89BA7] text-white shadow-sm font-semibold`.
+
+2. **Formulir Kustomisasi Produk Katalog (Mode Pre-Order):**
+   - **Palet Warna Benang Kriya:** Pilihan pill warna pastel cepat (Dusty Pink, Soft Lilac, Sage Green, Sky Blue, Warm Cream, Broken White) atau input teks warna kustom.
+   - **Inisial Nama / Bordir (Opsional):** Input teks pendek untuk menyematkan inisial nama penerima pada gantungan kunci, tas rajut, atau souvenir.
+   - **Catatan Modifikasi:** Area teks untuk catatan penyesuaian ukuran, panjang tali, atau furing tas.
+   - **Badge Estimasi PO Dinamis:** Menampilkan estimasi pengerjaan kategori secara transparan (`PO Rajutan ~30 Hari` atau `PO Aksesoris ~14 Hari`).
+
+3. **Pilihan Lokasi Pengiriman Interaktif:**
+   - Pilihan Radio / Toggle: *"Wilayah Kota Padang"* vs *"Luar Kota Padang"*.
+   - Menampilkan auto-banner alert:
+     - Jika Kota Padang: Banner hijau pastel disertai ikon `<CheckCircle2 />` dari Lucide: *"Selamat! Anda mendapatkan Gratis Ongkir untuk wilayah Padang."*
+     - Jika Luar Kota Padang: Banner info abu/pastel disertai ikon `<Truck />` dari Lucide: *"Pengiriman via ekspedisi (JNE/J&T/SiCepat). Biaya ongkir akan diinfokan admin sesuai kecamatan."*
+
+4. **Kalkulasi Pembayaran Kondisional (Berdasarkan Mode Transaksi):**
+   - **State A - Produk Ready Stock Standar (TIDAK ADA DP):**
+     - Box ringkasan berlatar `bg-[#FFF9F5]` menampilkan:
+       - Total Pembayaran: `Rp X` (Lunas 100%)
+       - Status: Ready Stock (Siap Kirim Langsung)
+       - Catatan: *"Produk ready stock siap dikemas dan dikirim segera setelah pembayaran lunas terverifikasi via WhatsApp."*
+       - Rekening resmi toko untuk transfer pelunasan.
+   - **State B - Produk Pre-Order / Kustomisasi (Wajib DP Minimal 20%):**
+     - Box kalkulator berlatar `bg-[#FFF9F5]` menampilkan breakdown:
+       - Total Estimasi Belanja: `Rp X`
+       - Minimal DP (20%): `Rp (0.2 * X)`
+       - Pelunasan Sebelum Dikirim (80%): `Rp (0.8 * X)`
+       - Catatan: *"DP 20% sebagai tanda jadi pengerjaan. Sisa 80% dilunasi saat produk selesai dibuat sebelum dikirim."*
+       - Rekening resmi toko untuk transfer DP.
+
+5. **Modal Khusus: Konsultasi Custom Bebas (`CustomRequestModal`):**
+   - Digunakan saat pembeli membawa foto model/desain sendiri dari luar melalui tombol *"Konsultasi Desain Custom"*.
+   - **Komponen Pemilih Foto Referensi (`CustomerImagePicker`):**
+     - Wadah unggah foto bergaris putus-putus lembut (`border-2 border-dashed border-[#F0E2E7] hover:border-[#E89BA7] rounded-2xl p-4 bg-[#FFF9F5]/50 text-center cursor-pointer`).
+     - Pratinjau Foto Langsung: Menampilkan thumbnail foto referensi 80x80 rounded-xl dengan tombol ganti/hapus (`<Trash2 className="w-4 h-4 text-rose-500" />`).
+     - Foto otomatis diunggah ke Supabase Storage bucket `custom-references`, menghasilkan link gambar yang disisipkan ke draf WhatsApp.
+   - **Banner Estimasi Biaya:** Alert info pastel dengan ikon `<Sparkles className="w-5 h-5 text-[#E89BA7]" />`: *"Harga dan durasi pengerjaan akan dihitung oleh pengrajin Shafina Craft berdasarkan tingkat kerumitan model foto referensi. Pengerjaan dimulai setelah kesepakatan harga dan DP minimal 20%."*
+- **Tombol Submit:** *"Lanjutkan ke WhatsApp"* dengan format teks dinamis sesuai mode pesanan.
 
 ### 5.6. Formulir Input (Form Controls)
 - Input field dengan latar `bg-white`, border `border-[#F0E2E7]`, dan focus ring `focus:ring-2 focus:ring-[#E89BA7] focus:border-transparent`.

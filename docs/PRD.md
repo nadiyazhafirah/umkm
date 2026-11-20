@@ -75,23 +75,35 @@
   - Label harga (harga tetap untuk ready stock, atau "Mulai dari Rp..." untuk custom)
   - Tombol aksi: *"Pesan / Custom"*
 
-#### C. Formulir Pemesanan Interaktif & Kalkulator DP
-- **Pilihan Jenis Pesanan:** Produk Ready Stock atau Custom Baru.
-- **Deteksi Estimasi Waktu PO Otomatis:**
-  - Produk Rajutan: Menampilkan estimasi pengerjaan ~1 bulan (30 hari).
-  - Produk Aksesoris & Souvenir: Menampilkan estimasi pengerjaan ~1-2 minggu (7-14 hari).
-  - Nilai estimasi ditarik secara dinamis dari pengaturan admin.
-- **Input Spesifikasi Custom (Bila memilih custom):**
-  - Catatan permintaan (warna benang/material, ukuran, inisial/motif custom).
+#### C. Formulir Pemesanan Interaktif & Alur 3-Mode (Ready, Custom Katalog, Custom Bebas)
+Sistem pemesanan Shafina Craft mengakomodasi 3 niat beli (*buyer intent*) pelanggan kriya:
+
+1. **Skenario 1: Ready Stock Direct (Beli Langsung Produk Jadi):**
+   - **Karakteristik:** Pembeli membeli produk fisik yang sudah tersedia di etalase tanpa modifikasi.
+   - **Skema Pembayaran:** **Lunas 100% di awal (TIDAK ADA DP)** sebelum barang dikirim.
+   - **Formulir:** Menampilkan foto produk, jumlah pesanan, dan pilihan wilayah kirim (Padang Gratis Ongkir / Luar Padang via Ekspedisi).
+   - **Format WhatsApp:** Menghasilkan draf pesanan siap kirim lunas dengan rincian rekening transfer bank resmi toko.
+
+2. **Skenario 2: Custom Modifikasi dari Katalog (Portofolio Adaptif):**
+   - **Karakteristik:** Pembeli menyukai model produk di katalog, tetapi ingin menyesuaikan warna benang, menambah inisial/nama, atau produk katalog tersebut sedang berstatus PO.
+   - **Skema Pembayaran & Waktu:** Otomatis masuk status **Pre-Order (PO)** dengan estimasi durasi kategori (Rajutan ~30 hari, Aksesoris/Souvenir ~14 hari) dan skema **Wajib DP minimal 20%** (sisa 80% dilunasi saat barang selesai dibuat sebelum dikirim).
+   - **Formulir:** Menampilkan produk acuan, pilihan palet warna pastel toko / warna kustom, kolom input inisial nama bordir, serta catatan penyesuaian ukuran/tali.
+   - **Format WhatsApp:** Menghasilkan draf pesanan PO kustom dengan rincian modifikasi, estimasi waktu, rincian DP 20% & sisa 80%, serta nomor rekening DP.
+
+3. **Skenario 3: Custom Bebas dengan Foto Referensi Sendiri (Bespoke Custom):**
+   - **Karakteristik:** Pembeli membawa model/desain impian sendiri dari Pinterest, Instagram, atau sketsa pribadi melalui tombol *"Konsultasi Desain Custom"*.
+   - **Mekanisme Penanganan Foto Referensi:**
+     - Pembeli memilih foto contoh/model dari galeri ponsel/laptop (dengan pratinjau langsung di modal).
+     - Foto referensi diunggah ke storage Supabase sementara (`custom-references`) sehingga menghasilkan tautan gambar publik yang aman dan permanen.
+     - Tautan foto referensi otomatis disematkan ke dalam draf teks pesan WhatsApp admin (WhatsApp akan menampilkan *rich link preview* kartu bergambar di ruang chat).
+     - Formulir juga menyajikan instruksi santun bagi pembeli untuk melampirkan file foto aslinya langsung di chat WhatsApp bila diinginkan.
+   - **Skema Biaya & Konfirmasi:** Biaya dan estimasi waktu dihitung transparan oleh pengrajin Shafina Craft berdasarkan tingkat kerumitan model foto referensi. Pengerjaan dimulai setelah kesepakatan harga dan pembayaran komitmen DP minimal 20%.
+
 - **Pemilihan Wilayah Pengiriman:**
   - *Sekitaran Kota Padang:* Menampilkan badge **"Gratis Ongkir"**.
-  - *Luar Kota Padang:* Menampilkan keterangan **"Ongkir Ditanggung Pembeli (Via Ekspedisi Tiki)"**.
-- **Kalkulator Pembayaran & DP:**
-  - **Produk Ready Stock:** **Tidak ada DP** (pembayaran langsung lunas 100% sebelum pengiriman). Menampilkan rincian Total Pembayaran Lunas dan instruksi transfer pembayaran ke rekening toko.
-  - **Produk Pre-Order (PO):** Menghitung otomatis batas minimal Down Payment (DP) sebesar **20%** dari estimasi total belanja dan menampilkan sisa pelunasan (80%) yang dibayarkan setelah barang selesai dibuat sebelum dikirim.
-  - Menampilkan informasi rekening resmi toko untuk pembayaran transfer (pembayaran lunas atau DP 20%).
-- **Generator Pesanan WhatsApp:**
-  - Mengonversi data formulir ke dalam template teks WhatsApp terstruktur bercabang (rincian Lunas 100% untuk Ready Stock atau rincian DP 20% & Sisa 80% untuk Pre-Order).
+  - *Luar Kota Padang:* Menampilkan keterangan **"Ongkir Ditanggung Pembeli (Via Ekspedisi Tiki/JNE/J&T)"**.
+- **Generator Pesanan WhatsApp 3-Cabang:**
+  - Mengonversi data formulir secara otomatis ke dalam 3 template teks WhatsApp terstruktur bercabang (Ready Stock Lunas 100%, PO Modifikasi Katalog DP 20%, atau Konsultasi Custom Bebas dengan tautan foto referensi).
   - Membuka tautan direct chat ke nomor resmi WhatsApp Shafina Craft.
 
 #### D. Bagian Edukasi Ketentuan & Kebijakan Pemesanan

@@ -163,7 +163,7 @@ Saat tombol burger menu `[Menu =]` (menggunakan ikon `<Menu className="w-6 h-6" 
 
 ---
 
-### 2.2. Modal Pemesanan Mobile (*Bottom-Sheet Drawer*)
+### 2.2. Modal Pemesanan Mobile (*Bottom-Sheet 2-Mode: Ready vs Kustom PO*)
 
 Saat tombol *"Pesan Sekarang"* ditekan pada smartphone:
 
@@ -171,31 +171,77 @@ Saat tombol *"Pesan Sekarang"* ditekan pada smartphone:
 +-------------------------------------------------------------+
 | [Tutup X]               Rincian Pemesanan                   |
 +-------------------------------------------------------------+
-| [Foto Kecil] Tas Rajut Pastel Selempang                     |
-| Kategori: Rajutan    Status: [ Pre-Order (PO) ]             |
-| Estimasi Durasi: 30 Hari (1 Bulan)                          |
+| TAB PILIHAN MODE:                                           |
+| [ (o) Beli Standar (Ready) ]   [ ( ) Kustomisasi Produk (PO)]|
 +-------------------------------------------------------------+
+| [Foto Kecil 64x64] Tas Rajut Pastel Selempang               |
+| Kategori: Rajutan    Status: [ Ready Stock / PO ]           |
+| Harga Satuan: Rp 150.000                                    |
++-------------------------------------------------------------+
+| (Jika Memilih Tab Beli Standar - Ready Stock):              |
 | Jumlah Pesanan:  [ - ]  1  [ + ]                            |
-| Catatan Kustom (warna/nama): [ Inisial 'N', Warna Lilac   ] |
+| Wilayah Kirim : (*) Kota Padang (Gratis) ( ) Luar Padang    |
+| Total Lunas 100%: Rp 150.000 (TIDAK ADA DP)                 |
 +-------------------------------------------------------------+
-| Wilayah Pengiriman:                                         |
-| (*) Wilayah Kota Padang       ( ) Luar Kota Padang          |
+| (Jika Memilih Tab Kustomisasi Produk - Pre-Order):          |
+| [Ikon: Clock] Estimasi PO: 30 Hari (1 Bulan)                |
+| Pilihan Warna: (o) Dusty Pink  ( ) Sage Green  ( ) Lainnya  |
+| Inisial Nama : [ Huruf 'N'                                ] |
+| Catatan Kustom: [ Tali tolong diperpanjang 10cm           ] |
+| Jumlah Pesanan:  [ - ]  1  [ + ]                            |
 |                                                             |
-| [Banner Hijau: GRATIS ONGKIR Wilayah Padang (Hemat 20rb)]   |
-+-------------------------------------------------------------+
-| RINCIAN BIAYA & KOMITMEN DP:                                |
-| Total Estimasi Belanja   : Rp 150.000                       |
-| Minimal Down Payment 20% : Rp  30.000 (Tanda Jadi)          |
+| RINCIAN BIAYA & KOMITMEN DP 20%:                            |
+| Total Belanja Produk     : Rp 150.000                       |
+| Minimal Down Payment 20% : Rp  30.000 (Tanda Jadi Komitmen) |
 | Pelunasan Sebelum Kirim  : Rp 120.000                       |
-|                                                             |
-| Rekening Transfer DP Resmi:                                 |
++-------------------------------------------------------------+
+| Rekening Transfer Resmi:                                    |
 | Bank BCA: 1234567890 a.n. Shafina Craft [ Salin Rekening ]  |
 +-------------------------------------------------------------+
 | [ Tombol: Lanjutkan Pemesanan ke WhatsApp ]                 |
 +-------------------------------------------------------------+
 ```
 
-*(Catatan: Jika produk adalah Ready Stock, box kalkulator langsung menampilkan "Total Pembayaran Lunas 100%: Rp 150.000" tanpa baris DP).*
+---
+
+### 2.2.1. Modal Konsultasi Custom Bebas Mobile (*Upload Foto Referensi Model*)
+
+Saat tombol *"Konsultasi Desain Custom"* ditekan pada smartphone:
+
+```text
++-------------------------------------------------------------+
+| [Tutup X]           Konsultasi Custom Model Sendiri         |
++-------------------------------------------------------------+
+| Bawa foto desain impian Anda dari Pinterest atau Instagram! |
+| Kami wujudkan karya kriya rajutan handmade khusus Anda.     |
+|                                                             |
+| 1. Pilih Kategori Kriya:                                    |
+|    (*) Rajutan (~30 Hari)  ( ) Aksesoris  ( ) Souvenir      |
+|                                                             |
+| 2. Perkiraan Jumlah: [ - ]  1  [ + ] pcs                    |
+|                                                             |
+| 3. Unggah Foto Referensi Model (Galeri HP):                 |
+|    +------------------------------------------------------+ |
+|    | [Ikon: ImagePlus] Ketuk untuk memilih foto referensi | |
+|    | Preview: [Thumbnail 80x80]  [Tombol: Ganti / Hapus]  | |
+|    +------------------------------------------------------+ |
+|    *(Foto diunggah ke storage Supabase & menghasilkan     | |
+|      tautan gambar yang otomatis masuk ke draf WhatsApp)*   | |
+|                                                             |
+| 4. Deskripsi Model & Keinginan Kustom:                      |
+|    [ Ukuran kira-kira 30x35cm, motif bunga, benang lilac  ] |
+|                                                             |
+| 5. Wilayah Pengiriman:                                      |
+|    (*) Kota Padang (Gratis Ongkir)   ( ) Luar Kota Padang   |
+|                                                             |
+| INFORMASI BIAYA & KOMITMEN DP:                              |
+| [Ikon: Sparkles] Harga dan estimasi waktu pengerjaan akan   |
+| ditinjau oleh pengrajin via WhatsApp berdasarkan kerumitan  |
+| foto model. Pengerjaan dimulai setelah DP minimal 20%.      |
++-------------------------------------------------------------+
+| [ Tombol Penuh: Kirim Konsultasi Custom ke WhatsApp ]       |
++-------------------------------------------------------------+
+```
 
 ---
 
@@ -282,7 +328,7 @@ Pada perangkat tablet (iPad, Galaxy Tab, atau tablet layar lipat), tata letak be
 
 ---
 
-### 2.3.1. Modal Pemesanan Tablet (*Centered Dialog Modal*)
+### 2.3.1. Modal Pemesanan Tablet (*Centered Dialog Modal 2-Mode*)
 
 Pada tablet, modal tampil melayang di tengah layar (*centered dialog*) berlatar putih bersih dengan rounded-3xl dan backdrop blur:
 
@@ -290,22 +336,26 @@ Pada tablet, modal tampil melayang di tengah layar (*centered dialog*) berlatar 
 +-----------------------------------------------------------------------+
 | [Tutup X]               Rincian Pemesanan Produk                      |
 +-----------------------------------------------------------------------+
+| TAB PILIHAN:  [ (o) Beli Standar (Ready) ]  [ ( ) Kustomisasi (PO) ]  |
++-----------------------------------------------------------------------+
 | SISI KIRI (Info Produk):             SISI KANAN (Kalkulator & Form):  |
 | [Foto Produk 140x140 rounded-2xl]    Jumlah Pesanan:  [ - ]  1  [ + ] |
-| Tas Rajut Pastel Selempang           Catatan Kustom (Warna / Inisial):|
-| Kategori: Rajutan                    [ Inisial 'N', Benang Lilac    ] |
-| Status  : [ Pre-Order (PO) ]         -------------------------------- |
-| Estimasi: 30 Hari (1 Bulan)          Wilayah Pengiriman:              |
-|                                      (*) Wilayah Kota Padang          |
-|                                      ( ) Luar Kota Padang             |
-|                                      [Banner: Gratis Ongkir Padang]   |
+| Tas Rajut Pastel Selempang           -------------------------------- |
+| Kategori: Rajutan                    Wilayah Pengiriman:              |
+| Harga   : Rp 150.000                 (*) Kota Padang  ( ) Luar Padang |
+| Status  : [ Ready / PO ]             [Banner: Gratis Ongkir Padang]   |
 +-----------------------------------------------------------------------+
-| RINCIAN BIAYA & KOMITMEN DP:                                          |
-| Total Belanja Produk     : Rp 150.000                                 |
-| Minimal Down Payment 20% : Rp  30.000 (Tanda Jadi Komitmen)           |
-| Pelunasan Sebelum Kirim  : Rp 120.000                                 |
+| (Bila Memilih Tab Kustomisasi Produk - Pre-Order):                    |
+| [Clock] Estimasi PO: 30 Hari (1 Bulan)                                |
+| Pilihan Warna: (o) Dusty Pink  (*) Sage Green  ( ) Custom: [.......]  |
+| Inisial Nama : [ Huruf 'N'                                          ] |
+| Catatan Khusus: [ Tali tolong diperpanjang 10cm, tambah kancing magnet]|
++-----------------------------------------------------------------------+
+| RINCIAN BIAYA & SKEMA PEMBAYARAN:                                     |
+| -> Jika Beli Ready: Total Lunas 100%: Rp 150.000 (TIDAK ADA DP)       |
+| -> Jika Kustom PO : Total Rp 150.000 | DP 20%: Rp 30.000 | Sisa 120rb |
 |                                                                       |
-| Rekening Transfer DP Resmi: Bank BCA 1234567890 a.n. Shafina Craft    |
+| Rekening Transfer Resmi: Bank BCA 1234567890 a.n. Shafina Craft       |
 | [ Tombol: Salin Rekening ]                                            |
 +-----------------------------------------------------------------------+
 | [ Tombol Penuh: Lanjutkan Pemesanan ke WhatsApp ]                     |
