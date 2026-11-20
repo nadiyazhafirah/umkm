@@ -210,13 +210,16 @@ Modal pemesanan dirancang responsif (format *bottom-sheet drawer* pada smartphon
    - **Komponen Pemilih Foto Referensi (`CustomerImagePicker`):**
      - Wadah unggah foto bergaris putus-putus lembut (`border-2 border-dashed border-[#F0E2E7] hover:border-[#E89BA7] rounded-2xl p-4 bg-[#FFF9F5]/50 text-center cursor-pointer`).
      - Pratinjau Foto Langsung: Menampilkan thumbnail foto referensi 80x80 rounded-xl dengan tombol ganti/hapus (`<Trash2 className="w-4 h-4 text-rose-500" />`).
-     - Foto otomatis diunggah ke Supabase Storage bucket `custom-references`, menghasilkan link gambar yang disisipkan ke draf WhatsApp.
+     - Foto otomatis di-resize (maksimal 1200px) dan dikonversi ke format WebP hemat kuota (~70 - 150 KB) menggunakan Canvas API peramban sebelum diunggah ke Supabase Storage bucket `custom-references`, menghasilkan link gambar yang disisipkan ke draf WhatsApp.
    - **Banner Estimasi Biaya:** Alert info pastel dengan ikon `<Sparkles className="w-5 h-5 text-[#E89BA7]" />`: *"Harga dan durasi pengerjaan akan dihitung oleh pengrajin Shafina Craft berdasarkan tingkat kerumitan model foto referensi. Pengerjaan dimulai setelah kesepakatan harga dan DP minimal 20%."*
 - **Tombol Submit:** *"Lanjutkan ke WhatsApp"* dengan format teks dinamis sesuai mode pesanan.
 
-### 5.6. Formulir Input (Form Controls)
-- Input field dengan latar `bg-white`, border `border-[#F0E2E7]`, dan focus ring `focus:ring-2 focus:ring-[#E89BA7] focus:border-transparent`.
-- Placeholder menggunakan warna `text-[#B3A4A9]`.
+### 5.6. Formulir Input & Komponen Unggah Gambar (Form Controls & ImageUploader)
+- **Input & Textarea:** Input field dengan latar `bg-white`, border `border-[#F0E2E7]`, radius `rounded-xl`, dan focus ring `focus:ring-2 focus:ring-[#E89BA7] focus:border-transparent`. Placeholder menggunakan warna `text-[#B3A4A9]`.
+- **Komponen Unggah Foto Admin (`ImageUploader`):**
+  - Mengakomodasi pemilihan foto produk langsung dari kamera smartphone atau galeri laptop (`accept="image/*"`).
+  - Dilengkapi utilitas otomatis `compressImageToWebP()` yang mengonversi berkas menjadi format `.webp` dengan resolusi maksimal 1200px dan bobot hemat data (~100 KB) sebelum proses upload ke bucket `products`.
+  - Tampilan Pratinjau: Menampilkan gambar persegi 1:1 rounded-2xl dengan rasio aspek terjaga, disertai tombol ganti foto dan hapus foto berikon `<Trash2 className="w-4 h-4 text-rose-500" />`.
 
 ### 5.7. Komponen Testimoni Pelanggan (Interactive Testimonial Carousel)
 Seksi ulasan pelanggan menerapkan format **Interactive Slide Carousel (Opsi 1)** untuk menyajikan ulasan berjumlah banyak (> 5 ulasan) secara ringkas, dinamis, dan tidak memakan ruang vertikal:

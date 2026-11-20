@@ -89,9 +89,9 @@ Agen AI tidak boleh melanggar atau mengubah aturan bisnis inti berikut tanpa izi
   - Kode antarmuka wajib dirancang dari ukuran layar terkecil (smartphone 360px - 414px) sebagai styling default tanpa prefix breakpoint Tailwind.
   - Terapkan prefix `md:` secara disiplin hanya untuk adaptasi layout Tablet (768px - 1023px) dan prefix `lg:` / `xl:` untuk Desktop (>= 1024px).
   - Pastikan seluruh elemen interaktif pada mobile memiliki target sentuhan (*touch target*) minimal 44x44px, navigasi jempol yang ergonomis, serta tombol WhatsApp yang selalu mudah dijangkau (*thumb-friendly*).
-- **Optimasi Gambar:**
+- **Optimasi Gambar & Konversi Otomatis ke WebP:**
   - Gunakan `react-lazy-load-image-component` untuk rendering gambar katalog secara responsif dan hemat data.
-  - Pastikan upload foto dari HP dikompresi ke format WebP/JPEG sebelum dikirim ke Supabase Storage untuk menghemat kuota dan mempercepat *loading speed*.
+  - Seluruh foto produk, testimoni, maupun foto referensi kustom wajib diproses melalui modul `src/lib/utils/imageCompressor.js` di browser sebelum dikirim ke Supabase Storage: foto di-resize maksimal 1200x1200px dan dikonversi otomatis ke format `.webp` dengan kualitas 85% via HTML5 Canvas (mengurangi ukuran dari 3-8 MB menjadi ~70-150 KB, menghemat kuota Supabase hingga 95% dan membuat loading katalog secepat kilat).
 - **Keamanan Supabase:**
   - Jangan mengekspos kredensial rahasia (seperti service role key) di repositori publik.
   - Gunakan file environment `.env` atau `.env.local` dengan prefix `VITE_` (`VITE_SUPABASE_URL` dan `VITE_SUPABASE_ANON_KEY`) yang diakses via `import.meta.env`.
