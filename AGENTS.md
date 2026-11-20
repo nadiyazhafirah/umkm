@@ -49,6 +49,12 @@ Agen AI tidak boleh melanggar atau mengubah aturan bisnis inti berikut tanpa izi
    - Setiap kali terjadi penambahan fitur baru, perubahan skema database, modifikasi alur bisnis, maupun pembaruan arsitektur pada salah satu berkas, seluruh Agen AI **WAJIB** secara otomatis dan serempak memperbarui berkas spesifikasi lainnya agar seluruh dokumentasi selalu 100% selaras tanpa kontradiksi.
 9. **Pengelolaan Testimoni Terpusat di Admin (Centralized Testimonials Management):**
    - Konten ulasan pelanggan wajib dikelola secara dinamis melalui portal admin (`src/pages/admin/AdminTestimonialsPage.tsx`) dan tersimpan di koleksi Firestore `testimonials`. Dilarang keras menuliskan ulasan secara kaku (*hardcoded*) di antarmuka publik.
+10. **Standar Rekayasa Junior-Friendly & Pemisahan Error (Junior-Friendly Engineering Mandate):**
+    - **Bahasa Penamaan (Industry-Standard English Naming):** Seluruh nama variabel, konstanta, fungsi, parameter, interface/tipe data, nama berkas (*files*), dan nama direktori (*folders*) **WAJIB 100% menggunakan Bahasa Inggris standar industri** (misal: `calculateTotalPrice()`, `isFreeShipping`, `orderPayload`, `ProductCard.tsx`). Dilarang keras mencampur bahasa (*Indoglish*) pada nama teknis (misal: dilarang `hitungTotal`, `dataBarang`, `simpanProduk`).
+    - **Bahasa Komentar & Penjelasan Kode (Beginner-Friendly Indonesian Comments):** Seluruh komentar penjelasan di dalam kode **WAJIB 100% menggunakan Bahasa Indonesia yang ramah pemula, komunikatif, edukatif, dan memiliki nomor urut langkah pengerjaan yang runtut** (contoh: `// Langkah 1: Memeriksa validasi input form pembeli`, `// Langkah 2: Menghitung rincian pembayaran`, `// Langkah 3: Mengirim pesan ke WhatsApp`).
+    - **Pemisahan Ketat Penanganan Error (Strict Error Separation):**
+      - **Untuk Pengguna (User-Facing):** Selalu gunakan pesan yang aman, ramah, menenangkan, tidak teknis, dan tidak spesifik (misal: *"Maaf, terjadi kendala saat memuat katalog produk. Silakan coba beberapa saat lagi atau hubungi kami via WhatsApp."*). Dilarang keras mengekspos stack trace, raw query, atau kode internal Firebase/database ke layar pengguna.
+      - **Untuk Pengembang (Developer-Facing):** Wajib mencatat (*log*) rincian teknis error secara lengkap di konsol pengembang (mencakup tag modul/fungsi, status kode, `error.code`, `error.message`, payload input, dan `error.stack`) untuk mempercepat proses *debugging*.
 
 ---
 
@@ -89,6 +95,65 @@ Agen AI tidak boleh melanggar atau mengubah aturan bisnis inti berikut tanpa izi
   - Teks: Charcoal Espresso (`#2E2427`) untuk keterbacaan tinggi yang lembut.
   - Font: **Plus Jakarta Sans**.
   - Sudut elemen: Membulat lembut (`rounded-2xl`, `rounded-3xl`, `rounded-full`).
+
+### 3.4. Pedoman Kode Junior-Friendly, Komentar Edukatif & Penanganan Error Terstruktur
+Setiap penulisan modul, komponen, fungsi utilitas, dan layanan backend **WAJIB** mengikuti pola berikut:
+
+```typescript
+// Contoh Pola Penulisan Junior-Friendly:
+
+// Langkah 1: Tentukan tipe data dengan Bahasa Inggris standar industri
+interface OrderSummaryPayload {
+  productId: string;
+  unitPrice: number;
+  orderQuantity: number;
+  productType: "ready" | "po";
+}
+
+// Langkah 2: Buat fungsi dengan nama deskriptif berbahasa Inggris dan komentar edukatif berbahasa Indonesia
+export function calculatePaymentBreakdown(payload: OrderSummaryPayload) {
+  try {
+    // Langkah 2.1: Validasi input data pesanan agar tidak terjadi nilai minus atau nol
+    if (payload.orderQuantity <= 0) {
+      throw new Error("Invalid quantity: Order quantity must be at least 1.");
+    }
+
+    // Langkah 2.2: Hitung total belanja produk
+    const totalAmount = payload.unitPrice * payload.orderQuantity;
+
+    // Langkah 2.3: Terapkan aturan bisnis pembayaran (Ready Stock = Lunas 100%, PO = DP 20%)
+    if (payload.productType === "ready") {
+      return {
+        totalAmount,
+        dpAmount: 0,
+        remainingAmount: 0,
+        paymentStatus: "FULL_PAYMENT"
+      };
+    }
+
+    const dpAmount = Math.round(totalAmount * 0.20);
+    const remainingAmount = totalAmount - dpAmount;
+
+    return {
+      totalAmount,
+      dpAmount,
+      remainingAmount,
+      paymentStatus: "DOWN_PAYMENT_20_PERCENT"
+    };
+
+  } catch (error: any) {
+    // Langkah 2.4 (Untuk Developer): Catat detail teknis selengkap-lengkapnya di konsol
+    console.error("[calculatePaymentBreakdown] Terjadi kendala saat kalkulasi pesanan:", {
+      errorMessage: error?.message,
+      errorStack: error?.stack,
+      inputPayload: payload
+    });
+
+    // Langkah 2.5 (Untuk Pengguna): Kembalikan pesan aman, santun, dan tidak memuat istilah teknis
+    throw new Error("Maaf, terjadi kendala saat menghitung rincian pesanan. Silakan periksa kembali jumlah pesanan Anda.");
+  }
+}
+```
 
 ---
 
@@ -174,3 +239,6 @@ Sebuah fitur atau modul dinyatakan selesai jika:
 - [ ] Fitur manajemen testimoni admin (CRUD & toggle status aktif) berjalan dengan baik dan tersinkronisasi ke landing page publik.
 - [ ] Peta lokasi workshop (Google Maps embed) berhasil dimuat secara responsif dan tombol buka peta berfungsi akurat.
 - [ ] Tombol pemesanan berhasil membuka chat WhatsApp dengan pesan terformat rapi.
+- [ ] Seluruh identifier (variabel, konstanta, fungsi, parameter, file, direktori) 100% menggunakan Bahasa Inggris standar industri.
+- [ ] Seluruh komentar penjelasan di dalam kode menggunakan Bahasa Indonesia komunikatif dengan nomor urut langkah yang jelas.
+- [ ] Penanganan error mematuhi pemisahan pesan aman ramah untuk pengguna dan pencatatan teknis lengkap untuk pengembang.

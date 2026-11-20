@@ -282,13 +282,15 @@ body {
 
 ### 4.6. Berkas `src/lib/utils/cn.ts`
 
-Buat fungsi helper penggabung kelas dinamis di `src/lib/utils/cn.ts`:
+Buat fungsi helper penggabung kelas dinamis di `src/lib/utils/cn.ts` dengan pola penamaan Bahasa Inggris dan komentar edukatif berbahasa Indonesia:
 
 ```typescript
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
 
+// Langkah 1: Fungsi utilitas untuk menggabungkan class Tailwind secara dinamis dan aman
 export function cn(...inputs: ClassValue[]) {
+  // Langkah 2: Gabungkan input argumen kelas dengan clsx, kemudian selesaikan konflik spesifisitas dengan tailwind-merge
   return twMerge(clsx(inputs));
 }
 ```
@@ -388,6 +390,44 @@ export interface BusinessSettings {
 
 ---
 
+### 4.11. Berkas Helper Penanganan Error Terpusat (`src/lib/utils/errorHandler.ts`)
+
+Buat berkas helper penanganan error di `src/lib/utils/errorHandler.ts` yang mempraktikkan pemisahan pesan aman untuk pengguna vs detail teknis untuk developer:
+
+```typescript
+// Langkah 1: Definisikan tipe struktur balikan error yang aman
+export interface AppErrorResponse {
+  userMessage: string;
+  developerDetails?: unknown;
+}
+
+// Langkah 2: Buat fungsi penanganan error yang mencatat log teknis dan mengembalikan pesan ramah pengguna
+export function handleAppError(context: string, error: unknown, fallbackMessage?: string): AppErrorResponse {
+  // Langkah 2.1 (Developer-Facing): Catat detail error teknis selengkapnya ke konsol developer
+  console.error(`[${context}] Terjadi kendala teknis:`, {
+    rawError: error,
+    timestamp: new Date().toISOString()
+  });
+
+  // Langkah 2.2 (User-Facing): Siapkan pesan aman, ramah, dan solutif tanpa istilah teknis
+  let safeUserMessage = fallbackMessage || "Maaf, terjadi kendala saat memproses permintaan Anda. Silakan coba kembali beberapa saat lagi.";
+
+  if (error instanceof Error) {
+    if (error.message.includes("network") || error.message.includes("offline")) {
+      safeUserMessage = "Koneksi internet Anda terputus. Mohon periksa koneksi Anda dan coba kembali.";
+    }
+  }
+
+  // Langkah 2.3: Kembalikan objek respon
+  return {
+    userMessage: safeUserMessage,
+    developerDetails: process.env.NODE_ENV === "development" ? error : undefined
+  };
+}
+```
+
+---
+
 ## 5. Ringkasan Aturan Bisnis & Logika Perhitungan
 
 1. **Skema Pembayaran Berdasarkan Status Produk:**
@@ -398,6 +438,10 @@ export interface BusinessSettings {
    - Luar Kota Padang: Biaya ekspedisi ditanggung pembeli.
 3. **Format Pesan WhatsApp:**
    - Menghasilkan pesan terstruktur otomatis yang bercabang: format lunas 100% untuk Ready Stock atau format rincian DP 20% & sisa 80% untuk PO.
+4. **Standar Penulisan Kode Junior-Friendly:**
+   - Seluruh nama variabel, konstanta, fungsi, parameter, nama berkas, dan folder wajib 100% menggunakan Bahasa Inggris standar industri.
+   - Seluruh komentar penjelasan di dalam kode wajib 100% menggunakan Bahasa Indonesia komunikatif bernomor langkah pengerjaan (`// Langkah 1: ...`, `// Langkah 2: ...`).
+   - Penanganan error wajib memisahkan pesan aman, ramah, dan bebas istilah teknis untuk pengguna vs log teknis lengkap untuk konsol pengembang.
 
 ---
 

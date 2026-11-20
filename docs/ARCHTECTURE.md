@@ -363,6 +363,7 @@ UMKM/
 │   │   └── utils/
 │   │       ├── cn.ts                 # Helper clsx + tailwind-merge
 │   │       ├── currency.ts           # Format Rupiah (IDR)
+│   │       ├── errorHandler.ts       # Helper penanganan error aman pengguna & log teknis dev
 │   │       └── whatsapp.ts           # Generator Text & URL WhatsApp Terstruktur
 │   └── types/
 │       ├── product.ts
@@ -439,6 +440,55 @@ Transfer DP ke Rekening Resmi Toko:
 [Nama Bank] - [Nomor Rekening] a.n [Nama Pemilik]
 ------------------------------------------
 Mohon konfirmasi pesanan dan antrean pengerjaan. Terima kasih!
+```
+
+### 6.3. Konvensi Penulisan Kode Junior-Friendly & Bahasa Penamaan
+Arsitektur kode Shafina Craft dirancang secara eksplisit agar ramah bagi pengembang tingkat junior tanpa mengorbankan kualitas dan standar industri:
+1. **Bahasa Penamaan (Industry-Standard English Naming):**
+   - Seluruh nama variabel, konstanta, fungsi, method, parameter, tipe data/interface, nama berkas, dan direktori wajib menggunakan Bahasa Inggris baku.
+   - Konvensi:
+     - Variabel, fungsi, parameter: `camelCase` (contoh: `fetchProductCatalog`, `isFreeShipping`, `targetProductId`).
+     - Konstanta konfigurasi: `UPPER_SNAKE_CASE` (contoh: `DEFAULT_PO_DURATION_DAYS`, `MIN_DP_PERCENT`).
+     - Komponen React & Tipe Data: `PascalCase` (contoh: `ProductCard`, `OrderModal`, `BusinessSettings`).
+     - Berkas utilitas & hooks: `camelCase` (contoh: `errorHandler.ts`, `useAuth.ts`).
+2. **Komentar Penjelasan (Beginner-Friendly Indonesian with Step Numbers):**
+   - Setiap fungsi logika bisnis atau hook interaktif wajib memiliki komentar berbahasa Indonesia yang mendidik, runtut, dan komunikatif.
+   - Struktur komentar wajib menyertakan nomor urut langkah (contoh: `// Langkah 1: Validasi input data`, `// Langkah 2: Proses mutasi data`, `// Langkah 3: Perbarui state UI`).
+
+### 6.4. Arsitektur Penanganan Error Terpusat & Pemisahan Logika (User vs Developer)
+Untuk mencegah kebocoran informasi teknis ke calon pembeli sekaligus memberikan pengalaman *debugging* yang cepat bagi pengembang, proyek menerapkan pemisahan ketat pada `src/lib/utils/errorHandler.ts`:
+
+```typescript
+// Langkah 1: Tentukan tipe data standar respon error aplikasi
+export interface AppErrorResponse {
+  userMessage: string;      // Pesan aman, ramah, dan menenangkan untuk pengguna
+  developerDetails?: any;   // Detail teknis lengkap untuk konsol pengembang
+}
+
+// Langkah 2: Buat fungsi sentral penangan error
+export function handleAppError(context: string, error: unknown, customUserMessage?: string): AppErrorResponse {
+  // Langkah 2.1 (Developer-Facing): Catat rincian teknis secara lengkap ke konsol
+  console.error(`[${context}] Terjadi kendala teknis:`, {
+    rawError: error,
+    timestamp: new Date().toISOString()
+  });
+
+  // Langkah 2.2 (User-Facing): Petakan pesan aman dan ramah untuk pengguna
+  let safeMessage = customUserMessage || "Maaf, terjadi kendala pada sistem. Silakan coba kembali beberapa saat lagi atau hubungi WhatsApp kami.";
+
+  if (error instanceof Error) {
+    // Deteksi kendala jaringan / koneksi terputus
+    if (error.message.includes("network") || error.message.includes("offline")) {
+      safeMessage = "Koneksi internet Anda terputus. Mohon periksa jaringan internet Anda dan muat ulang halaman.";
+    }
+  }
+
+  // Langkah 2.3: Kembalikan objek yang aman untuk ditampilkan pada antarmuka pengguna
+  return {
+    userMessage: safeMessage,
+    developerDetails: process.env.NODE_ENV === "development" ? error : undefined
+  };
+}
 ```
 
 ---

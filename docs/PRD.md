@@ -193,6 +193,7 @@ Halaman khusus bagi pemilik usaha untuk mengelola ulasan kepuasan pelanggan yang
 | 6 | **Kelengkapan Profil Usaha** | Seluruh data operasional (Nama brand, tagline, deskripsi, alamat lengkap Padang, link Google Maps, kontak WA, rekening transfer bank, dan link medsos) dikelola penuh oleh admin melalui dashboard. |
 | 7 | **Finalisasi Transaksi** | Dilakukan via WhatsApp Admin untuk konfirmasi detail desain, validasi bukti transfer pembayaran/DP, dan update progres pengerjaan kriya. |
 | 8 | **Manajemen Testimoni Terpusat** | Konten ulasan pelanggan dikelola secara dinamis melalui dashboard admin (bukan hardcoded), dengan kontrol kurasi, rating bintang, asal kota, dan upload bukti ulasan. |
+| 9 | **Standar Rekayasa Junior-Friendly & Pemisahan Error** | Identifier teknis 100% Bahasa Inggris standar industri. Komentar kode 100% Bahasa Indonesia edukatif bernomor langkah. Pesan error antarmuka pengguna wajib aman, ramah, dan bebas kebocoran teknis, sedangkan pencatatan teknis pengembang mencatat log lengkap untuk debugging. |
 
 ---
 
@@ -202,6 +203,8 @@ Halaman khusus bagi pemilik usaha untuk mengelola ulasan kepuasan pelanggan yang
 - **Akurasi Leads:** 90%+ pesan WhatsApp yang masuk sudah berisi spesifikasi lengkap, kategori produk, lokasi pengiriman, status pembayaran (Lunas 100% untuk Ready Stock atau rincian DP 20% untuk PO), dan estimasi durasi PO kategori yang relevan.
 - **Kemudahan Pengelolaan:** Pemilik Shafina Craft dapat memperbarui katalog, foto produk, durasi PO, dan data alamat/rekening toko dalam waktu kurang dari 3 menit melalui smartphone.
 - **Zero Broken Image:** Foto produk dimuat dengan cepat dan andal menggunakan penyimpanan cloud modern.
+- **Keterbacaan Kode & Maintainability:** Arsitektur kode terstruktur ramah pengembang junior dengan konvensi penamaan Bahasa Inggris standar industri dan dokumentasi komentar Bahasa Indonesia bernomor urut langkah.
+- **Keamanan Informasi Error (Zero Technical Leaks):** Tidak ada kebocoran pesan teknis mentah (stack trace, pesan internal Firebase, error code) ke layar pengguna demi kenyamanan pembeli dan keamanan aplikasi.
 
 ---
 
