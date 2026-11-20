@@ -257,6 +257,9 @@ Buat berkas `.env.example` sebagai referensi konfigurasi variabel lingkungan Sup
 # Supabase Client Configuration (Shafina Craft)
 VITE_SUPABASE_URL=https://your-project-id.supabase.co
 VITE_SUPABASE_ANON_KEY=your_supabase_anon_key_here
+
+# Admin Authorization Whitelist (Pisahkan dengan koma)
+VITE_ALLOWED_ADMIN_EMAILS=admin@shafinacraft.com,shafinacraft@gmail.com
 ```
 
 ---
@@ -379,9 +382,29 @@ Lakukan konfigurasi backend pada dashboard [Supabase](https://supabase.com/):
    - Buat satu bucket lagi bernama `testimonials` dan centang opsi **Public Bucket**.
    - Tambahkan kebijakan RLS storage: Izinkan `SELECT` untuk `anon` (publik) dan izinkan `INSERT`, `UPDATE`, `DELETE` untuk role `authenticated` (admin).
 
-4. **Buat Akun Admin Usaha:**
+4. **Buat Akun Admin Usaha (Email & Password Fallback):**
    - Buka menu `Authentication -> Users`.
    - Klik *Add User* -> *Create User*. Masukkan email admin dan password yang aman untuk login ke dashboard pengelolaan toko.
+
+5. **Konfigurasi Autentikasi Google OAuth (Single Sign-On):**
+   - **Google Cloud Console:**
+     - Kunjungi [Google Cloud Console](https://console.cloud.google.com/) dan buat project baru (misal: `shafina-craft-auth`).
+     - Buka menu **APIs & Services -> OAuth consent screen**: Pilih User Type *External*, isi App Name ("Shafina Craft"), User support email, dan Developer contact info.
+     - Buka menu **APIs & Services -> Credentials**: Klik *Create Credentials* -> *OAuth client ID*.
+     - Pilih Application type: *Web application*.
+     - Pada bagian **Authorized redirect URIs**, masukkan URL callback Supabase Anda:
+       `https://<your-project-id>.supabase.co/auth/v1/callback`
+     - Salin **Client ID** dan **Client Secret** yang dihasilkan.
+   - **Dashboard Supabase:**
+     - Buka menu **Authentication -> Providers -> Google**.
+     - Aktifkan toggle *Enable Google provider*.
+     - Masukkan *Client ID* dan *Client Secret* dari Google Cloud Console, lalu klik *Save*.
+     - Buka menu **Authentication -> URL Configuration**:
+       - Masukkan *Site URL*: `http://localhost:5173` (lokal) atau URL produksi Vercel (`https://shafina-craft.vercel.app`).
+       - Tambahkan *Redirect URLs*: `http://localhost:5173/admin` dan `https://shafina-craft.vercel.app/admin`.
+   - **Konfigurasi Whitelist di `.env`:**
+     - Tambahkan email akun Google pengelola resmi ke variabel `VITE_ALLOWED_ADMIN_EMAILS` di berkas `.env` lokal maupun pengaturan environment di Vercel:
+       `VITE_ALLOWED_ADMIN_EMAILS=shafinacraft@gmail.com,admin@shafinacraft.com`
 
 ---
 

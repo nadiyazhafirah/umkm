@@ -125,6 +125,13 @@ Menggunakan bayangan lembut bernuansa warna pastel untuk memberi efek melayang y
    - Latar: `#25D366`, teks: `#FFFFFF`, hover: `#1EBE5D`
    - Menggunakan logo resmi WhatsApp dari `react-icons/fa6` (`FaWhatsapp`) di sisi kiri dan teks jelas: *"Lanjutkan ke WhatsApp"*.
    - Class Tailwind: `inline-flex items-center gap-2 px-6 py-3.5 bg-[#25D366] hover:bg-[#1EBE5D] text-white font-semibold rounded-full shadow-md hover:shadow-lg transition-all duration-300`
+4. **Google Sign-In Button (Masuk dengan Google):**
+   - Latar: `#FFFFFF`, border: `#F0E2E7`, hover border: `#E89BA7`, hover latar: `#FFF9F5`
+   - Menggunakan logo resmi Google dari `react-icons/fa6` (`FaGoogle`) dan teks tegas: *"Masuk dengan Google"*.
+   - Class Tailwind: `w-full inline-flex items-center justify-center gap-3 px-5 py-3 bg-white border border-[#F0E2E7] hover:border-[#E89BA7] hover:bg-[#FFF9F5] text-[#2E2427] font-semibold rounded-full shadow-sm hover:shadow transition-all text-sm`
+5. **Form Divider Pembatas ("atau masuk dengan email"):**
+   - Garis pemisah horizontal tipis bernuansa pastel dengan teks mikro pemisah di tengah.
+   - Class Tailwind: `relative flex py-2 items-center text-xs text-[#75676B] before:flex-grow before:border-t before:border-[#F0E2E7] after:flex-grow after:border-t after:border-[#F0E2E7] before:mr-3 after:ml-3`
 
 ---
 
@@ -136,6 +143,7 @@ Menggunakan bayangan lembut bernuansa warna pastel untuk memberi efek melayang y
    - Modul: `react-icons/fa6` (FontAwesome 6) & `react-icons/si`.
    - Penggunaan:
      - Chat & Pesanan: `FaWhatsapp`
+     - Autentikasi Pengelola: `FaGoogle`
      - Tautan Profil Sosial: `FaInstagram`, `FaTiktok`
      - Kurir & Ekspedisi: `FaTruckFast` atau `FaMotorcycle`
 
@@ -279,6 +287,7 @@ Untuk memberikan pengalaman yang menyenangkan dan tidak membingungkan pengguna, 
 | **Formulir Belum Lengkap** | *"Mohon lengkapi catatan kustom dan pilihan wilayah pengiriman sebelum melanjutkan."* | `<Info className="w-5 h-5 text-amber-500" />` |
 | **Gagal Unggah Foto (Admin)** | *"Maaf, foto produk belum berhasil diunggah. Pastikan format berkas berupa JPG/PNG/WebP dengan ukuran maksimal 2MB."* | `<UploadCloud className="w-5 h-5 text-rose-500" />` |
 | **Login Gagal (Admin)** | *"Email atau kata sandi yang Anda masukkan belum sesuai. Silakan periksa kembali."* | `<Lock className="w-5 h-5 text-rose-500" />` |
+| **Akun Google Tidak Terdaftar** | *"Maaf, akun Google ini belum terdaftar sebagai pengelola Shafina Craft. Silakan gunakan akun resmi toko."* | `<AlertCircle className="w-5 h-5 text-rose-500" />` |
 | **Gagal Simpan Pengaturan** | *"Maaf, perubahan profil usaha belum berhasil disimpan. Silakan coba kembali."* | `<AlertCircle className="w-5 h-5 text-rose-500" />` |
 
 ---

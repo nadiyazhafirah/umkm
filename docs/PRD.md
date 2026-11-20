@@ -168,8 +168,13 @@ Untuk memenuhi kebutuhan pembelian lebih dari 1 jenis produk dalam 1 pesanan (mi
 ### 5.2. Dashboard Admin Web
 
 #### A. Autentikasi Pengelola
-- Halaman login admin yang dilindungi password/kredensial aman.
-- Sesi login terenkripsi untuk mencegah akses tanpa izin.
+- **Metode Autentikasi Ganda (Dual Authentication):**
+  - **Login Single Sign-On Google (Google OAuth 2.0):** Pemilik usaha dapat masuk ke dashboard admin hanya dengan satu kali klik menggunakan akun Google resmi toko (misal: `shafinacraft@gmail.com`) via Supabase Auth tanpa repot mengetik kata sandi dari ponsel pintar atau laptop.
+  - **Login Email & Kata Sandi (Fallback):** Tetap tersedia form login konvensional berbasis email dan kata sandi terenkripsi sebagai alternatif cadangan jika terjadi kendala pada layanan pihak ketiga.
+- **Pengamanan Akses Berbasis Whitelist Email (Admin Email Whitelist):**
+  - Menerapkan verifikasi ketat terhadap akun Google yang melakukan autentikasi; hanya alamat email pengelola yang terdaftar dalam whitelist resmi toko yang diizinkan mengakses dashboard admin.
+  - Akun Google lain yang tidak terdaftar otomatis dibatalkan sesinya (*sign out*) dan diarahkan kembali dengan notifikasi ramah tanpa kebocoran informasi teknis internal.
+- **Sesi Login Terenkripsi:** Menggunakan token sesi JWT aman dari Supabase Auth dengan listener status sesi otomatis (`onAuthStateChange`).
 
 #### B. Manajemen Produk (CRUD)
 - **Tambah Produk Baru:**
@@ -253,6 +258,7 @@ Halaman khusus bagi pemilik usaha untuk menambah, mengedit, dan mengatur butir t
 | 9 | **Standar Rekayasa Junior-Friendly & Pemisahan Error** | Identifier teknis 100% Bahasa Inggris standar industri. Komentar kode 100% Bahasa Indonesia edukatif bernomor langkah. Pesan error antarmuka pengguna wajib aman, ramah, dan bebas kebocoran teknis, sedangkan pencatatan teknis pengembang mencatat log lengkap untuk debugging. |
 | 10 | **Tipografi Responsif Tiga Tingkatan** | Skala huruf wajib adaptif berdasarkan matriks Mobile-First (Display 30px -> 40px -> 52px; Body 14px -> 15px -> 16px; Badge 11px -> 12px) untuk menjaga keterbacaan, ergonomi satu tangan di smartphone, dan estetika visual di layar lebar. |
 | 11 | **Peniadaan Badge Dekoratif Seksi** | Meniadakan penggunaan badge pil teks dekoratif di atas judul seksi (seperti *"Koleksi Pilihan"*, *"Informasi Penting"*, *"Kepuasan Pelanggan"*, *"Lokasi Fisik"*) demi menyajikan antarmuka yang bersih, fokus, dan bebas clutter visual. Badge hanya diperuntukkan bagi informasi data fungsional (status Ready/PO, estimasi PO, gratis ongkir Padang). |
+| 12 | **Autentikasi Pengelola & Whitelist Google** | Dashboard admin mendukung login ganda: Email/Password dan Google OAuth 2.0. Akses via akun Google wajib melewati filter daftar email terdaftar (*whitelist*). Jika email akun Google tidak termasuk dalam daftar pengelola resmi toko (`VITE_ALLOWED_ADMIN_EMAILS`), sesi otomatis dibatalkan (*sign out*) dan sistem menampilkan pesan ramah tanpa kebocoran informasi teknis. |
 
 ---
 
@@ -275,7 +281,7 @@ Halaman khusus bagi pemilik usaha untuk menambah, mengedit, dan mengatur butir t
   - Filter kategori & badge dinamis (Ready Stock, PO Rajutan ~1 Bulan, PO Aksesoris/Souvenir ~1-2 Minggu).
   - Form pemesanan interaktif + kalkulator pembayaran adaptif (Ready Stock lunas 100% / PO DP 20%) + generator chat WhatsApp terstruktur.
   - Tampilan Peta Interaktif (Google Maps Embed) lokasi workshop Padang pada Landing Page.
-  - Dashboard Admin Web (Login, Upload foto langsung dari galeri HP, CRUD produk, serta Pengaturan Usaha Lengkap).
+  - Dashboard Admin Web (Autentikasi Ganda Email/Password & Google OAuth, Upload foto langsung dari galeri HP, CRUD produk, serta Pengaturan Usaha Lengkap).
   - Modul Manajemen Testimoni Pelanggan di Dashboard Admin dan integrasi tampilan dinamis pada Landing Page.
 - **Fase 2 (Pengembangan Masa Depan):**
   - Halaman Cek Status PO (pelanggan memasukkan nomor nota/HP untuk melihat status: *Antrean -> Sedang Dibuat -> Selesai -> Dikirim*).

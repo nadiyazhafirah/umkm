@@ -552,7 +552,67 @@ Pada tablet, modal tampil melayang di tengah layar (*centered dialog*) berlatar 
 
 ## 3. Skematik Wireframe Dashboard Admin
 
-### 3.1. Dashboard Admin pada Ponsel (Mobile-First Thumb-Friendly)
+### 3.1. Halaman Login Admin (AdminLoginPage.jsx) - Mobile, Tablet & Desktop
+
+Halaman masuk admin privat (`/admin/login`) dirancang terpusat (*centered card*) dengan dukungan autentikasi ganda (Google OAuth & Email/Password) serta estetika pastel lembut:
+
+#### A. Tampilan Mobile (< 768px):
+```text
++-------------------------------------------------------------+
+|                                                             |
+|  +-------------------------------------------------------+  |
+|  | [Ikon Kunci / Lock]                                   |  |
+|  | Masuk Admin Shafina                                   |  |
+|  | Portal pengelola katalog, ulasan, FAQ & info usaha.   |  |
+|  |                                                       |  |
+|  | [ G  Tombol Penuh: Masuk dengan Google ] (h-12)       |  |
+|  |                                                       |  |
+|  | --------- atau masuk dengan email ---------           |  |
+|  |                                                       |  |
+|  | Email Admin:                                          |  |
+|  | [ [Mail] admin@shafinacraft.com                     ] |  |
+|  |                                                       |  |
+|  | Kata Sandi:                                           |  |
+|  | [ [Key] ****************                           ] |  |
+|  |                                                       |  |
+|  | [ Tombol Penuh: Masuk ke Dashboard ] (bg-primary-500) |  |
+|  |                                                       |  |
+|  | [ < Kembali ke Beranda Publik ]                       |  |
+|  +-------------------------------------------------------+  |
+|                                                             |
++-------------------------------------------------------------+
+```
+
+#### B. Tampilan Tablet & Desktop (>= 768px):
+```text
++-------------------------------------------------------------------------------------------------+
+|                                                                                                 |
+|                               +-----------------------------------+                             |
+|                               |       [Ikon Kunci / Lock]         |                             |
+|                               |       Masuk Admin Shafina         |                             |
+|                               |  Portal pengelola kriya & rajutan |                             |
+|                               |                                   |                             |
+|                               | [ G  Masuk dengan Google (OAuth)] |                             |
+|                               |                                   |                             |
+|                               |  ----- atau masuk dengan email ----|                             |
+|                               |                                   |                             |
+|                               | Email Admin:                      |                             |
+|                               | [ [Mail] admin@shafinacraft.com ] |                             |
+|                               |                                   |                             |
+|                               | Kata Sandi:                       |                             |
+|                               | [ [Key] **********************  ] |                             |
+|                               |                                   |                             |
+|                               | [ Masuk ke Dashboard Admin      ] |                             |
+|                               |                                   |                             |
+|                               |   [ < Kembali ke Katalog Publik ] |                             |
+|                               +-----------------------------------+                             |
+|                                                                                                 |
++-------------------------------------------------------------------------------------------------+
+```
+
+---
+
+### 3.2. Dashboard Admin pada Ponsel (Mobile-First Thumb-Friendly)
 
 ```text
 +-------------------------------------------------------------+
@@ -582,7 +642,7 @@ Pada tablet, modal tampil melayang di tengah layar (*centered dialog*) berlatar 
 
 ---
 
-### 3.2. Dashboard Admin pada Layar Tablet (Viewport 768px - 1023px, Breakpoint `md:`)
+### 3.3. Dashboard Admin pada Layar Tablet (Viewport 768px - 1023px, Breakpoint `md:`)
 
 Pada tablet, dashboard menyajikan ringkasan metrik dalam 4 kartu horizontal dan tabel manajemen produk yang lebih komprehensif:
 
@@ -610,7 +670,7 @@ Pada tablet, dashboard menyajikan ringkasan metrik dalam 4 kartu horizontal dan 
 
 ---
 
-### 3.3. Form Tambah / Edit Produk Mobile & Tablet
+### 3.4. Form Tambah / Edit Produk Mobile & Tablet
 
 ```text
 +-------------------------------------------------------------+
@@ -636,7 +696,7 @@ Pada tablet, dashboard menyajikan ringkasan metrik dalam 4 kartu horizontal dan 
 
 ---
 
-### 3.4. Dashboard Admin pada Layar Desktop (Viewport >= 1024px, Fixed Sidebar 260px)
+### 3.5. Dashboard Admin pada Layar Desktop (Viewport >= 1024px, Fixed Sidebar 260px)
 
 ```text
 +-------------------------------------------------------------------------------------------------+
@@ -656,7 +716,7 @@ Pada tablet, dashboard menyajikan ringkasan metrik dalam 4 kartu horizontal dan 
 
 ---
 
-### 3.5. Manajemen FAQ Admin (AdminFaqsPage.jsx) - Mobile & Desktop
+### 3.6. Manajemen FAQ Admin (AdminFaqsPage.jsx) - Mobile & Desktop
 
 #### A. Tampilan Mobile (< 768px):
 ```text

@@ -69,10 +69,10 @@ Sistem Shafina Craft dirancang dengan pendekatan **Fullstack Modern & Decoupled 
 | **Styling Engine** | Tailwind CSS | `^4.0.9` | CSS-first modern engine v4 terbaru menggunakan plugin native `@tailwindcss/vite` tanpa file postcss.config.js. Mendukung tipografi adaptif 3 tingkatan (Mobile, Tablet, Desktop) berbasis token font Plus Jakarta Sans. |
 | **Optimasi Gambar** | react-lazy-load-image-component | `^1.6.2` | Lazy loading foto katalog interaktif dengan efek transisi blur-up dan intersection observer. |
 | **Ikonografi UI Sistem** | Lucide React | `^0.475.0` | Khusus ikon antarmuka umum (pencarian, navigasi, filter keranjang, upload, delete, edit, status). |
-| **Ikonografi Brand & App** | React Icons | `^5.5.0` | Khusus ikon logo resmi aplikasi dan media sosial (WhatsApp `FaWhatsapp`, Instagram `FaInstagram`, TikTok `FaTiktok`). |
+| **Ikonografi Brand & App** | React Icons | `^5.5.0` | Khusus ikon logo resmi aplikasi, pihak ketiga, dan media sosial (WhatsApp `FaWhatsapp`, Instagram `FaInstagram`, TikTok `FaTiktok`, Google `FaGoogle`). |
 | **Database** | Supabase (PostgreSQL Relational) | `^2.49.1` | Database relasional SQL modern dengan integritas data tinggi, constraint harga, dan query cepat. |
 | **Media Storage** | Supabase Storage | `^2.49.1` | Penyimpanan aman berbasis bucket (`products`, `testimonials`, `custom-references`) untuk upload foto produk admin dan foto referensi kustom pembeli. |
-| **Autentikasi** | Supabase Authentication | `^2.49.1` | Mengamankan halaman dashboard admin dengan login email & password berbasis token sesi JWT. |
+| **Autentikasi** | Supabase Authentication | `^2.49.1` | Mengamankan halaman dashboard admin dengan login ganda: Email/Password dan Google OAuth 2.0 Single Sign-On berbasis token sesi JWT. |
 | **Utility Classes** | clsx & tailwind-merge | `^2.1.1` & `^3.0.1` | Penggabungan class Tailwind dinamis yang aman dan bebas konflik (`cn()` utility helper). |
 | **Deployment Awal** | Vercel (Static SPA) | Production | Hosting web statis global CDN dengan URL rewrite otomatis ke index.html melalui `vercel.json`. |
 | **Deployment Lanjutan** | Linux VPS (Ubuntu/Debian) | Nginx / Docker | Opsi self-hosted mandiri menyajikan folder `dist/` melalui Nginx web server static. |
@@ -157,6 +157,7 @@ Untuk menjaga estetika dan akurasi representasi brand, proyek ini menerapkan pem
    - **Contoh Penggunaan:**
      - WhatsApp CTA Button: `<FaWhatsapp className="text-xl text-white" />`
      - Social Footer Links: `<FaInstagram />`, `<FaTiktok />`
+     - Google Sign-In Button: `<FaGoogle className="w-4 h-4" />`
      - Layanan Ekspedisi: `<FaTruckFast />`
 
 ```jsx
@@ -428,7 +429,7 @@ UMKM/
 │   ├── lib/
 │   │   ├── supabase/
 │   │   │   ├── client.js             # Inisialisasi Supabase Client (import.meta.env)
-│   │   │   ├── auth.js               # Hook / Fungsi Login & Logout Supabase Auth
+│   │   │   ├── auth.js               # Layanan Login (Password & Google OAuth), Logout, & Whitelist
 │   │   │   ├── products.js           # Query & Mutasi Tabel Products
 │   │   │   ├── testimonials.js       # Query & Mutasi Tabel Testimonials
 │   │   │   ├── faqs.js               # Query & Mutasi Tabel FAQs
@@ -633,7 +634,10 @@ export function handleAppError(context: string, error: unknown, customUserMessag
 
 ## 7. Keamanan & Kebijakan Data (Security & Rules)
 
-- **Supabase Authentication:** Halaman rute `/admin/*` diproteksi di sisi klien menggunakan komponen pembungkus `ProtectedRoute` berbasis React Router dan listener state sesi Supabase Auth (`supabase.auth.onAuthStateChange`). Pengguna yang belum terautentikasi diarahkan otomatis ke `/admin/login`.
+- **Supabase Authentication & Google OAuth:**
+  - Halaman rute `/admin/*` diproteksi menggunakan komponen pembungkus `ProtectedRoute` berbasis React Router dan listener state sesi Supabase Auth (`supabase.auth.onAuthStateChange`).
+  - Sistem mendukung autentikasi ganda: Login berbasis email & kata sandi serta Single Sign-On via Google OAuth 2.0 (`supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: ... } })`).
+  - **Mekanisme Whitelist Email Pengelola (`VITE_ALLOWED_ADMIN_EMAILS`):** Ketika autentikasi Google berhasil, `ProtectedRoute` memverifikasi apakah `session.user.email` terdaftar di dalam daftar email resmi toko. Jika email tidak terdaftar, sesi langsung dibatalkan via `supabase.auth.signOut()`, dan pengguna diarahkan kembali ke `/admin/login` disertai notifikasi ramah tanpa kebocoran data teknis internal. Pengguna yang belum terautentikasi otomatis diarahkan ke `/admin/login`.
 - **PostgreSQL Row Level Security (RLS):**
   - Seluruh tabel database dilindungi oleh kebijakan RLS di level PostgreSQL engine:
     - `products`: Pengunjung publik hanya dapat membaca produk yang berstatus aktif (`FOR SELECT USING (is_active = true)`), sedangkan Admin terautentikasi (`auth.role() = 'authenticated'`) memiliki hak akses penuh (CRUD).

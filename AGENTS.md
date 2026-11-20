@@ -67,6 +67,10 @@ Agen AI tidak boleh melanggar atau mengubah aturan bisnis inti berikut tanpa izi
     - Penggunaan badge semantik hanya diperbolehkan untuk data fungsional: status stok (`Ready Stock` / `PO`), estimasi hari durasi PO, badge penanda `Gratis Ongkir Padang`, serta status kurasi admin (`Terfavorit`).
 12. **Pengelolaan FAQ Dinamis Terpusat di Admin (Centralized FAQ Management):**
     - Konten tanya jawab umum (FAQ) wajib dikelola secara dinamis melalui portal admin (`src/pages/admin/AdminFaqsPage.jsx`) dan tersimpan di tabel database Supabase `faqs` (mendukung nomor urut `display_order` dan toggle status publikasi `is_active`). Dilarang keras menuliskan tanya jawab secara kaku (*hardcoded*) di kode antarmuka publik.
+13. **Autentikasi Admin Ganda & Pembatasan Email Whitelist (Dual Admin Auth & Google Whitelist):**
+    - Dashboard pengelola (`/admin/login`) wajib mendukung autentikasi ganda: login konvensional email & password dan Single Sign-On **"Masuk dengan Google"** (Google OAuth 2.0 via Supabase Auth).
+    - Tombol Google Sign-In wajib menggunakan logo resmi `FaGoogle` dari `react-icons/fa6` sesuai strategi dual-library.
+    - Sistem wajib memverifikasi akun Google terhadap daftar email pengelola yang diizinkan (`VITE_ALLOWED_ADMIN_EMAILS`). Akun Google di luar whitelist wajib ditolak dengan pembatalan sesi (*sign out*) otomatis dan pesan aman ramah pengguna tanpa kebocoran informasi teknis.
 
 ---
 
@@ -79,11 +83,11 @@ Agen AI tidak boleh melanggar atau mengubah aturan bisnis inti berikut tanpa izi
 - **Optimasi Gambar:** `react-lazy-load-image-component (v1.6.3)` untuk lazy loading foto katalog interaktif.
 - **Ikonografi Dual-Library:**
   - **Lucide React (v1.76.x):** Untuk semua kontrol antarmuka UI sistem (navigasi, search, filter, badge, modal, CRUD).
-  - **React Icons (v5.7.x):** Khusus untuk logo resmi aplikasi & brand media sosial (`react-icons/fa6` untuk `FaWhatsapp`, `FaInstagram`, `FaTiktok`).
+  - **React Icons (v5.7.x):** Khusus untuk logo resmi aplikasi & brand media sosial (`react-icons/fa6` untuk `FaWhatsapp`, `FaInstagram`, `FaTiktok`, `FaGoogle`).
 - **Supabase (v2.119.x via `@supabase/supabase-js`):**
   - `PostgreSQL Relational Database`: Penyimpanan data dokumen produk, testimoni, dan konfigurasi dengan Row Level Security (RLS).
   - `Supabase Storage`: Penyimpanan berbasis bucket untuk foto produk dan foto testimoni.
-  - `Supabase Auth`: Autentikasi pengelola/admin berbasis token sesi JWT.
+  - `Supabase Auth`: Autentikasi pengelola/admin berbasis token sesi JWT dengan dukungan ganda: Email/Password dan Google OAuth 2.0 Single Sign-On.
 - **Utility:** `clsx (v2.1.1)` dan `tailwind-merge (v3.7.x)`.
 
 ### 3.2. Disiplin Kode (Code Quality)
@@ -203,7 +207,7 @@ Bila tugas dikerjakan secara modular atau paralel oleh beberapa agen AI:
 ### B. Admin & Backend Agent
 - **Tanggung Jawab:**
   - Menginisialisasi koneksi Supabase di `src/lib/supabase/client.js`.
-  - Membangun halaman login admin dan proteksi rute dashboard (`src/pages/admin/` via `ProtectedRoute` dan Supabase Auth).
+  - Membangun antarmuka autentikasi pengelola ganda (Email/Password dan Google OAuth 2.0 via Supabase Auth) dan proteksi rute dashboard (`src/pages/admin/` via `ProtectedRoute` dengan verifikasi whitelist email pengelola `VITE_ALLOWED_ADMIN_EMAILS`).
   - Mengimplementasikan fitur CRUD produk yang responsif dan nyaman digunakan dari layar smartphone pemilik usaha: Tambah produk, edit harga dinamis, toggle status Ready/PO, badge featured, serta durasi PO per kategori.
   - Membangun antarmuka Manajemen Testimoni (`src/pages/admin/AdminTestimonialsPage.jsx`), komponen `TestimonialTable.jsx`, form modal tambah/edit testimoni, serta fungsi upload foto profil pembeli/bukti chat ke Supabase Storage.
   - Membangun antarmuka Manajemen FAQ (`src/pages/admin/AdminFaqsPage.jsx`), komponen `FaqTable.jsx`, modal tambah/edit FAQ (`FaqModal.jsx`), serta fungsi query Supabase di `src/lib/supabase/faqs.js`.
@@ -215,6 +219,7 @@ Bila tugas dikerjakan secara modular atau paralel oleh beberapa agen AI:
   - Memverifikasi kalkulasi matematis (Ready Stock lunas 100% tanpa DP, Pre-Order DP minimal 20% + sisa 80%) dan deteksi Free Ongkir Padang vs Luar Padang.
   - Menguji responsivitas antarmuka secara bertahap mulai dari resolusi mobile (360px - 414px), kemudian tablet (768px - 1023px), dan desktop (1024px+).
   - Memastikan tidak ada *broken link* foto dan seluruh pesan WhatsApp tergenerate dengan format yang rapi dan benar.
+  - Memverifikasi alur autentikasi ganda admin (login email/password dan login Google OAuth), termasuk penolakan otomatis dan pesan aman bagi akun Google yang tidak terdaftar di whitelist.
   - Memverifikasi siklus CRUD testimoni dan CRUD FAQ dari admin hingga tampil di landing page publik (termasuk verifikasi toggle `isActive`, `isFeatured`, dan `displayOrder`).
   - Memverifikasi fungsionalitas pencarian katalog real-time dan opsi pengiriman Padang (antar alamat vs ambil workshop).
   - Memverifikasi tampilan frame Google Maps dan fungsionalitas tombol buka Google Maps.
@@ -233,6 +238,7 @@ Setiap agen yang mengimplementasikan kode proyek harus mengikuti urutan langkah 
 
 2. **Langkah 2: Konfigurasi Supabase**
    - Buat helper inisialisasi di `src/lib/supabase/client.js`.
+   - Buat helper autentikasi di `src/lib/supabase/auth.js` (login email/password, login Google OAuth `signInWithOAuth`, sign out, dan validasi email whitelist).
    - Buat fungsi query Supabase untuk produk (`getProducts`, `addProduct`, `updateProduct`, `deleteProduct`).
    - Buat fungsi query Supabase untuk testimoni (`getTestimonials`, `addTestimonial`, `updateTestimonial`, `deleteTestimonial`).
    - Buat fungsi query Supabase untuk FAQ (`getFaqs`, `addFaq`, `updateFaq`, `deleteFaq`) di `src/lib/supabase/faqs.js`.
@@ -249,7 +255,8 @@ Setiap agen yang mengimplementasikan kode proyek harus mengikuti urutan langkah 
    - Buat generator teks WhatsApp di `src/lib/utils/whatsapp.js`.
 
 4. **Langkah 4: Pembuatan Dashboard Admin — Mobile-First**
-   - Buat halaman login admin di `src/pages/admin/AdminLoginPage.jsx`.
+   - Buat halaman login admin di `src/pages/admin/AdminLoginPage.jsx` dengan antarmuka login ganda (tombol "Masuk dengan Google" `FaGoogle`, pembatas form, dan form input email/password).
+   - Buat komponen penjaga rute `src/components/admin/ProtectedRoute.jsx` yang memvalidasi sesi aktif Supabase Auth serta memverifikasi kecocokan email akun Google dengan `VITE_ALLOWED_ADMIN_EMAILS`.
    - Buat antarmuka manajemen produk di `src/pages/admin/AdminProductsPage.jsx` yang adaptif di layar smartphone pemilik usaha.
    - Buat antarmuka manajemen testimoni di `src/pages/admin/AdminTestimonialsPage.jsx` dan `TestimonialTable.jsx`.
    - Buat antarmuka manajemen FAQ di `src/pages/admin/AdminFaqsPage.jsx`, `FaqTable.jsx`, dan `FaqModal.jsx`.
@@ -257,9 +264,9 @@ Setiap agen yang mengimplementasikan kode proyek harus mengikuti urutan langkah 
    - Buat form Pengaturan Usaha di `src/pages/admin/AdminSettingsPage.jsx` (profil, kontak, alamat Padang, maps, rekening DP, durasi PO).
 
 5. **Langkah 5: Verifikasi & Siap Deploy**
-   - Pengujian integrasi lokal (tambah produk, testimoni, dan FAQ via admin -> cek muncul di landing page publik -> coba klik order ke WhatsApp).
+   - Pengujian integrasi lokal (login admin via email/password dan Google OAuth, tambah produk, testimoni, dan FAQ via admin -> cek muncul di landing page publik -> coba klik order ke WhatsApp).
    - Pengujian tampilan mobile-first (360px - 414px), dilanjutkan pengujian tablet dan desktop.
-   - Konfigurasi variabel lingkungan untuk deployment Vercel.
+   - Konfigurasi variabel lingkungan untuk deployment Vercel (termasuk `VITE_ALLOWED_ADMIN_EMAILS`).
 
 ---
 
@@ -270,6 +277,7 @@ Sebuah fitur atau modul dinyatakan selesai jika:
 - [ ] Seluruh kode sumber, string antarmuka, dan dokumentasi 100% bebas dari karakter emoji Unicode (Zero Emoji).
 - [ ] Tampilan antarmuka mengikuti spesifikasi warna, radius, dan tipografi `DESIGN_SYSTEM.md`.
 - [ ] Aturan bisnis (Ready Stock lunas 100% tanpa DP, PO DP 20%, PO Rajutan 1 bulan, Free Ongkir Padang) berjalan secara otomatis dan akurat.
+- [ ] Fitur autentikasi admin ganda (Email/Password & Google OAuth) berfungsi normal, lengkap dengan proteksi filter email whitelist dan pesan error yang aman.
 - [ ] Pengalaman pengguna, tata letak, dan kontrol interaktif terverifikasi sempurna pada resolusi mobile (< 768px) sebelum peningkatan tablet dan desktop.
 - [ ] Foto produk dan foto testimoni berhasil diunggah ke storage dan ditampilkan tanpa kendala.
 - [ ] Fitur pencarian katalog real-time dan badge Terfavorit berfungsi akurat.

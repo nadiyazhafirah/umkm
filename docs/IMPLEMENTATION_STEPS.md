@@ -69,6 +69,9 @@ Buat berkas `.env` di direktori akar proyek:
 # Supabase Client Configuration (Shafina Craft)
 VITE_SUPABASE_URL=https://proyek-anda.supabase.co
 VITE_SUPABASE_ANON_KEY=kunci-anon-publik-anda
+
+# Whitelist Email Pengelola Admin Toko (Pisahkan dengan koma)
+VITE_ALLOWED_ADMIN_EMAILS=admin@shafinacraft.com,shafinacraft@gmail.com
 ```
 
 > [!TIP]
@@ -227,7 +230,100 @@ export const supabase = createClient(supabaseUrl || "", supabaseAnonKey || "", {
 
 ---
 
-### Langkah 1.6: Modul Kompresor Gambar Otomatis ke WebP
+### Langkah 1.6: Layanan Autentikasi Pengelola & Whitelist (auth.js)
+Buat berkas `src/lib/supabase/auth.js` untuk mengelola alur login ganda (Email/Password & Google OAuth) serta validasi email whitelist:
+
+```javascript
+import { supabase } from "./client";
+
+// Langkah 1: Memeriksa apakah email pengguna termasuk dalam daftar whitelist pengelola resmi toko
+export function isEmailAllowed(email) {
+  try {
+    if (!email) return false;
+    const rawAllowed = import.meta.env.VITE_ALLOWED_ADMIN_EMAILS || "";
+    const allowedList = rawAllowed
+      .split(",")
+      .map((item) => item.trim().toLowerCase())
+      .filter(Boolean);
+
+    // Jika whitelist kosong di mode pengembangan, izinkan untuk kemudahan setup awal
+    if (allowedList.length === 0 && import.meta.env.DEV) {
+      console.warn("[auth] Whitelist VITE_ALLOWED_ADMIN_EMAILS kosong. Mengizinkan login di mode DEV.");
+      return true;
+    }
+
+    return allowedList.includes(email.trim().toLowerCase());
+  } catch (error) {
+    console.error("[isEmailAllowed] Kendala saat validasi whitelist email:", error);
+    return false;
+  }
+}
+
+// Langkah 2: Masuk menggunakan Google OAuth 2.0 Single Sign-On
+export async function signInWithGoogle() {
+  try {
+    const redirectUrl = `${window.location.origin}/admin`;
+    const { data, error } = await supabase.auth.signInWithOAuth({
+      provider: "google",
+      options: {
+        redirectTo: redirectUrl,
+        queryParams: {
+          access_type: "offline",
+          prompt: "consent",
+        },
+      },
+    });
+
+    if (error) throw error;
+    return data;
+  } catch (error) {
+    console.error("[signInWithGoogle] Kendala login Google OAuth:", {
+      message: error?.message,
+      stack: error?.stack,
+    });
+    throw new Error("Maaf, terjadi kendala saat menghubungkan ke akun Google. Silakan coba kembali.");
+  }
+}
+
+// Langkah 3: Masuk menggunakan Email & Kata Sandi (Fallback)
+export async function signInWithPassword(email, password) {
+  try {
+    const { data, error } = await supabase.auth.signInWithPassword({
+      email,
+      password,
+    });
+
+    if (error) throw error;
+    return data;
+  } catch (error) {
+    console.error("[signInWithPassword] Kendala login kredensial:", {
+      message: error?.message,
+    });
+    throw new Error("Email atau kata sandi yang Anda masukkan belum sesuai. Silakan periksa kembali.");
+  }
+}
+
+// Langkah 4: Keluar dari sesi dashboard admin
+export async function signOutAdmin() {
+  try {
+    const { error } = await supabase.auth.signOut();
+    if (error) throw error;
+  } catch (error) {
+    console.error("[signOutAdmin] Kendala sign out:", error);
+    throw new Error("Gagal mengakhiri sesi login.");
+  }
+}
+
+// Langkah 5: Mendapatkan sesi login aktif saat ini
+export async function getCurrentSession() {
+  const { data } = await supabase.auth.getSession();
+  return data.session;
+}
+```
+
+---
+
+### Langkah 1.7: Modul Kompresor Gambar Otomatis ke WebP
 Buat berkas `src/lib/utils/imageCompressor.js`:
 
 ```javascript
@@ -938,8 +1034,8 @@ export function useCart() {
 Portal admin berada pada rute privat `/admin` dan tidak boleh memiliki tombol tautan dari navbar publik (akses langsung via URL).
 
 ### Ringkasan Urutan Pembuatan Portal Admin:
-1. `src/components/admin/ProtectedRoute.jsx`: Komponen pemeriksa sesi login Supabase Auth. Jika sesi kosong, otomatis redirect ke `/admin/login`.
-2. `src/pages/admin/AdminLoginPage.jsx`: Form login email & password admin dengan tampilan pastel lembut dan penanganan error ramah.
+1. `src/components/admin/ProtectedRoute.jsx`: Komponen pemeriksa sesi login Supabase Auth dan validasi email whitelist (`isEmailAllowed`). Jika sesi kosong atau email tidak terdaftar, otomatis redirect ke `/admin/login` dengan pesan ramah.
+2. `src/pages/admin/AdminLoginPage.jsx`: Form login admin ganda (tombol "Masuk dengan Google" menggunakan `FaGoogle`, divider "atau masuk dengan email", serta input email & kata sandi) dengan tampilan pastel lembut dan penanganan error ramah.
 3. `src/components/admin/AdminLayout.jsx`: Layout dashboard dengan navigasi thumb-friendly tab atas pada mobile (< 768px), header tab pada tablet, dan fixed sidebar 260px pada desktop.
 4. `src/components/admin/ImageUploader.jsx`: Komponen pemilih foto langsung dari kamera/galeri HP dengan preview dan kompresi WebP otomatis.
 5. `src/pages/admin/AdminProductsPage.jsx`: Halaman CRUD produk kriya (tambah, edit harga dinamis, toggle status Ready/PO, badge Terfavorit, dan hapus).
@@ -1019,6 +1115,10 @@ Setelah menyelesaikan penulisan kode, lakukan pengujian mandiri menggunakan chec
 - [ ] **Desktop (>= 1024px):** Periksa bahwa katalog menampilkan 4 kolom produk dan dashboard admin menampilkan fixed sidebar 260px.
 
 ### 3. Pengujian Fitur Tambahan & Admin:
+- [ ] **Autentikasi Ganda Admin:**
+  - Klik "Masuk dengan Google" menggunakan akun yang terdaftar di `VITE_ALLOWED_ADMIN_EMAILS` -> Berhasil masuk ke dashboard admin `/admin/products`.
+  - Klik "Masuk dengan Google" menggunakan akun di luar daftar whitelist -> Sesi otomatis dibatalkan (*sign out*) dan muncul pesan penolakan ramah tanpa error teknis.
+  - Login menggunakan formulir konvensional email dan kata sandi -> Berhasil masuk normal sebagai fallback.
 - [ ] **Pencarian Cepat Katalog:** Ketik nama produk di search bar -> Etalase menyaring produk secara real-time tanpa reload.
 - [ ] **FAQ Accordion:** Klik pertanyaan FAQ -> Jawaban terbuka dengan transisi halus -> Coba edit/tambah FAQ via admin `/admin/faqs` dan pastikan langsung terupdate di landing page.
 - [ ] **Carousel Testimoni:** Ulasan bergeser otomatis setiap 4 detik -> Menjeda saat mouse di atas kartu -> Swipe jempol berfungsi di mobile.
