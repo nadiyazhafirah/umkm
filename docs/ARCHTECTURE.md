@@ -351,6 +351,23 @@ CREATE TABLE public.order_inquiries (
  * @property {boolean} isFreeShipping - Penanda gratis ongkir Padang
  * @property {string} createdAt - Tanggal inquiry dibuat
  */
+
+/**
+ * Struktur Entitas Item Keranjang Belanja (State CartContext & LocalStorage)
+ * @typedef {Object} CartItem
+ * @property {string} id - ID unik item keranjang (kombinasi productId + opsi kustom)
+ * @property {string} productId - ID produk asli dari Supabase
+ * @property {string} name - Nama produk kriya
+ * @property {"souvenir" | "aksesoris" | "rajutan"} category - Kategori produk
+ * @property {"ready" | "po"} type - Status ketersediaan (Ready atau PO)
+ * @property {number} price - Harga satuan produk
+ * @property {number} quantity - Jumlah yang dipesan (minimal 1)
+ * @property {string} imageUrl - URL gambar foto WebP
+ * @property {string} [customColor] - Pilihan warna kustom benang (khusus varian PO)
+ * @property {string} [customInitial] - Inisial nama bordir (khusus varian PO)
+ * @property {string} [customNotes] - Catatan modifikasi ukuran/tali/furing (khusus varian PO)
+ * @property {number} [poDurationDays] - Durasi hari pengerjaan PO
+ */
 ```
 
 ---
@@ -373,6 +390,8 @@ UMKM/
 ├── src/
 │   ├── main.jsx                      # Bootstrap React & Root element mounting
 │   ├── index.css                     # Directive @import "tailwindcss"; & token @theme
+│   ├── context/
+│   │   └── CartContext.jsx           # State Keranjang Belanja Multi-Item & LocalStorage
 │   ├── routes/
 │   │   ├── AppRoutes.jsx             # Konfigurasi rute React Router v7
 │   │   └── ProtectedRoute.jsx        # Auth Guard pembungkus rute khusus admin
@@ -393,8 +412,9 @@ UMKM/
 │   ├── components/
 │   │   ├── ui/                       # Komponen dasar (Button, Input, Badge, Dialog)
 │   │   ├── landing/                  # Komponen Landing Page Publik (Header bersih tanpa badge dekoratif redundan)
-│   │   │   ├── Navbar.jsx            # Header Sticky (Desktop/Tablet & Burger Menu Mobile)
+│   │   │   ├── Navbar.jsx            # Header Sticky (Desktop/Tablet, Cart Badge & Burger Mobile)
 │   │   │   ├── MobileDrawer.jsx      # Slide-over navigation drawer untuk navigasi cepat mobile
+│   │   │   ├── CartDrawer.jsx        # Slide-over shopping cart drawer multi-item
 │   │   │   ├── HeroSection.jsx
 │   │   │   ├── CatalogSection.jsx    # Katalog & filter produk (Header bersih tanpa badge dekoratif)
 │   │   │   ├── ProductCard.jsx
@@ -528,6 +548,38 @@ FOTO REFERENSI MODEL:
 Wilayah Kirim: [Kota Padang (Gratis Ongkir) / Luar Kota Padang (Ekspedisi)]
 ------------------------------------------
 Mohon informasi estimasi biaya pembuatan dan ketersediaan bahan benangnya ya kak. Terima kasih!
+```
+
+**D. Format Pesan WhatsApp untuk Keranjang Belanja Multi-Item:**
+```text
+Halo Admin Shafina Craft, saya ingin memesan beberapa produk di keranjang belanja saya:
+------------------------------------------
+DAFTAR PESANAN SAYA:
+1. [Nama Produk 1]
+   - Tipe: [Pre-Order / Ready Stock]
+   - Kustomisasi: [Warna / Inisial / Standar]
+   - Jumlah: [Qty] pcs x Rp [Harga] = Rp [Subtotal]
+
+2. [Nama Produk 2]
+   - Tipe: [Pre-Order / Ready Stock]
+   - Jumlah: [Qty] pcs x Rp [Harga] = Rp [Subtotal]
+------------------------------------------
+WILAYAH PENGIRIMAN:
+[Kota Padang (GRATIS ONGKIR) / Luar Kota Padang (Ekspedisi)]
+------------------------------------------
+RINCIAN PEMBAYARAN:
+- Total Belanja ([X] Jenis Produk)   : Rp [Total Belanja]
+- Barang Ready Stock (Lunas 100%)    : Rp [Total Ready]
+- Barang Pre-Order (Estimasi Waktu)  : Rp [Total PO]
+  Komitmen Uang Muka DP (20%)        : Rp [DP PO]
+==========================================
+TOTAL TRANSFER AWAL (Lunas + DP)     : Rp [Transfer Awal]
+Sisa Pelunasan Sebelum Dikirim       : Rp [Sisa Pelunasan]
+------------------------------------------
+Transfer ke Rekening Resmi Toko:
+[Nama Bank] - [Nomor Rekening] a.n [Nama Pemilik]
+------------------------------------------
+Mohon konfirmasi ketersediaan barang dan antrean pengerjaan. Terima kasih!
 ```
 
 ### 6.3. Konvensi Penulisan Kode Junior-Friendly & Bahasa Penamaan

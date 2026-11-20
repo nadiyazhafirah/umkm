@@ -20,7 +20,7 @@ Seluruh skematik dirancang mengikuti **Mandat Mobile-First (Viewport < 768px seb
 
 ```text
 +-------------------------------------------------------------+
-| [LOGO Shafina Craft]                          [WA] [Menu =] |  <- Navbar Sticky (h-14, px-4, Bersih Tanpa Tombol Admin)
+| [LOGO Shafina Craft]               [Tas (2)] [WA] [Menu =]  |  <- Navbar Sticky (h-14, px-4, Bersih Tanpa Tombol Admin)
 +-------------------------------------------------------------+
 |                                                             |
 | HERO SECTION (py-8 px-4)                                    |
@@ -163,6 +163,52 @@ Saat tombol burger menu `[Menu =]` (menggunakan ikon `<Menu className="w-6 h-6" 
 
 ---
 
+### 2.1.2. Drawer Keranjang Belanja Multi-Item Mobile (*CartDrawer Component*)
+
+Saat ikon tas belanja `[Tas (2)]` diketuk pada navbar:
+
+```text
++-------------------------------------------------------------+
+| [Tutup X]               Keranjang Belanja          (2 Item) |
++-------------------------------------------------------------+
+| DAFTAR ITEM:                                                |
+|                                                             |
+| +---------------------------------------------------------+ |
+| | [Foto 56x56] Tas Rajut Pastel               [Hapus X]   | |
+| | Status: [ PO Rajutan (~30 Hari) ]                       | |
+| | Kustom: Warna Sage Green, Inisial 'N'                   | |
+| | Rp 150.000                                              | |
+| | Jumlah:  [ - ]  1  [ + ]           Subtotal: Rp 150.000 | |
+| +---------------------------------------------------------+ |
+|                                                             |
+| +---------------------------------------------------------+ |
+| | [Foto 56x56] Gantungan Kunci Bunga          [Hapus X]   | |
+| | Status: [ Ready Stock ]                                 | |
+| | Rp 25.000                                               | |
+| | Jumlah:  [ - ]  2  [ + ]           Subtotal: Rp  50.000 | |
+| +---------------------------------------------------------+ |
+|                                                             |
+| WILAYAH PENGIRIMAN:                                         |
+| (*) Kota Padang (Gratis)       ( ) Luar Kota Padang         |
+| [Banner Hijau: GRATIS ONGKIR Wilayah Padang (Hemat)]        |
+| ----------------------------------------------------------- |
+| RINCIAN PEMBAYARAN CAMPURAN:                                |
+| Total Nilai Belanja (3 pcs)      : Rp 200.000               |
+| - Porsi Ready Stock (Lunas 100%) : Rp  50.000               |
+| - Porsi Pre-Order (~30 Hari)     : Rp 150.000               |
+|   Komitmen DP Pre-Order (20%)    : Rp  30.000               |
+| ----------------------------------------------------------- |
+| TOTAL TRANSFER AWAL (Lunas + DP) : Rp  80.000               |
+| Sisa Pelunasan Sebelum Dikirim   : Rp 120.000               |
+|                                                             |
+| Rekening Transfer: Bank BCA 1234567890 [ Salin Rekening ]   |
++-------------------------------------------------------------+
+| [ Tombol: Checkout Seluruh Keranjang ke WhatsApp ]          |
++-------------------------------------------------------------+
+```
+
+---
+
 ### 2.2. Modal Pemesanan Mobile (*Bottom-Sheet 2-Mode: Ready vs Kustom PO*)
 
 Saat tombol *"Pesan Sekarang"* ditekan pada smartphone:
@@ -251,7 +297,7 @@ Pada perangkat tablet (iPad, Galaxy Tab, atau tablet layar lipat), tata letak be
 
 ```text
 +---------------------------------------------------------------------------------------+
-| [LOGO Shafina Craft]          Beranda  Katalog  Ketentuan  Testimoni  Lokasi   [WA]  |  <- Navbar Tablet Sticky (h-16, px-6)
+| [LOGO Shafina Craft]   Beranda  Katalog  Ketentuan  Testimoni  Lokasi  [Tas (2)] [WA] |  <- Navbar Tablet Sticky (h-16, px-6)
 +---------------------------------------------------------------------------------------+
 |                                                                                       |
 | HERO SECTION TABLET (Layout 2-Kolom Seimbang, py-10 px-6):                            |
@@ -368,7 +414,7 @@ Pada tablet, modal tampil melayang di tengah layar (*centered dialog*) berlatar 
 
 ```text
 +-------------------------------------------------------------------------------------------------+
-| [LOGO Shafina Craft]            Beranda   Katalog   Ketentuan   Testimoni   Lokasi     [Chat WA]|
+| [LOGO Shafina Craft]    Beranda   Katalog   Ketentuan   Testimoni   Lokasi   [Tas Belanja (2)] [WA] |
 +-------------------------------------------------------------------------------------------------+
 |                                                                                                 |
 | HERO SECTION (2-Kolom Asimetris, Rasio 55:45):                                                  |

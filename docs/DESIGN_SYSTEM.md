@@ -295,6 +295,12 @@ Merujuk pada cetak biru visual di [docs/WIREFRAMES.md](file:///d:/NADIYA%20ZHAFI
    - Wadah Drawer: Meluncur dari sisi kanan layar (`fixed inset-y-0 right-0 w-[80%] max-w-xs z-50 bg-[#FFF9F5]/98 backdrop-blur-md shadow-2xl p-6 border-l border-[#F0E2E7] flex flex-col justify-between`).
    - Tombol Tutup: Ikon `<X className="w-6 h-6 text-[#75676B] hover:text-[#2E2427]" />` di sudut kanan atas header drawer.
    - Konten Menu: Tautan vertikal dengan ikon Lucide (`<Home />`, `<Sparkles />`, `<Percent />`, `<Star />`, `<MapPin />`) yang memiliki efek *smooth-scroll* ke ID seksi terkait serta tombol chat WhatsApp berukuran penuh.
+6. **Drawer Keranjang Belanja Multi-Item (`CartDrawer`):**
+   - Komponen drawer belanja geser (*slide-over sheet*) yang dipicu oleh tombol tas belanja pada navbar (`<ShoppingBag className="w-5 h-5" />`).
+   - Badge Penanda Jumlah: Badge bulat melayang di sudut atas ikon (`bg-[#E89BA7] text-white text-[11px] font-bold w-5 h-5 rounded-full flex items-center justify-center -top-1.5 -right-1.5 shadow-sm`).
+   - Wadah Drawer: Meluncur dari sisi kanan layar (`fixed inset-y-0 right-0 w-full sm:max-w-md z-50 bg-[#FFF9F5]/98 backdrop-blur-md shadow-2xl p-6 border-l border-[#F0E2E7] flex flex-col justify-between`).
+   - Kartu Item Keranjang: Latar `bg-white`, border `border-[#F0E2E7]`, radius `rounded-2xl`, thumbnail 64x64, kontrol stepper kuantitas `[ - ] [ Qty ] [ + ]`, dan tombol hapus `<Trash2 className="w-4 h-4 text-rose-500 hover:text-rose-600" />`.
+   - Box Rincian Pembayaran Campuran: Latar `bg-[#FCEBEF]/60 rounded-2xl p-4 border border-[#F0E2E7]` yang menampilkan porsi lunas Ready Stock, DP 20% Pre-Order, total transfer awal, dan sisa pelunasan secara transparan.
 
 ---
 

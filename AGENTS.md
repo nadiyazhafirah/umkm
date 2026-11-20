@@ -31,6 +31,7 @@ Agen AI tidak boleh melanggar atau mengubah aturan bisnis inti berikut tanpa izi
 2. **Skema Pembayaran & Down Payment (DP):**
    - **Ready Stock (Stok Siap Kirim):** **TIDAK ADA DP** (Pembayaran langsung lunas 100% di awal pemesanan sebelum barang dikirim).
    - **Pre-Order (PO / Pesanan Khusus):** Wajib DP minimal **20%** dari total harga estimasi sebagai tanda jadi/komitmen pembuatan. Sisa pembayaran (80%) dilunasi setelah pesanan selesai dibuat dan sebelum produk dikirim.
+   - **Keranjang Belanja Campuran (Mixed Cart Multi-Item):** Porsi barang Ready Stock dibayar lunas 100%, porsi barang Pre-Order dibayar DP minimal 20%. Total transfer awal = Lunas Ready + DP 20% PO. Sisa 80% porsi PO dilunasi saat pengerjaan selesai sebelum pesanan dikirim.
 3. **Ketentuan Ongkos Kirim:**
    - **Sekitaran Kota Padang:** **GRATIS ONGKIR** (*Free Shipping*).
    - **Luar Kota Padang:** Ongkir **ditanggung oleh pembeli** via jasa ekspedisi (JNE, J&T, SiCepat, dll.).
@@ -187,7 +188,8 @@ Bila tugas dikerjakan secara modular atau paralel oleh beberapa agen AI:
   - Memastikan keselarasan 100% dengan [docs/DESIGN_SYSTEM.md](file:///d:/NADIYA%20ZHAFIRAH%20(Jangan%20Dihapus)/UMKM%20v2/docs/DESIGN_SYSTEM.md) untuk tiga tingkatan layout dan skala tipografi responsif: Mobile, Tablet, dan Desktop.
   - Menerapkan penyesuaian font responsif secara disiplin (Display 30px -> 40px -> 52px; Body 14px -> 15px -> 16px; Badge 11px -> 12px) agar hierarki visual seimbang dan nyaman dibaca.
   - Membangun Hero Section, Katalog Filter (Souvenir, Aksesoris, Rajutan, Ready/PO), dan Footer mulai dari tampilan layar ponsel.
-  - Mengimplementasikan modal pemesanan 2-mode (`OrderModal.jsx`: tab Ready Stock lunas 100% tanpa DP & tab Kustomisasi PO DP 20%) serta modal konsultasi custom bebas (`CustomRequestModal.jsx` dengan unggah foto referensi) dan generator URL WhatsApp 3 format terstruktur.
+  - Mengimplementasikan modal pemesanan 2-mode (`OrderModal.jsx`: tab Ready Stock lunas 100% tanpa DP & tab Kustomisasi PO DP 20%) serta modal konsultasi custom bebas (`CustomRequestModal.jsx` dengan unggah foto referensi) dan generator URL WhatsApp terstruktur.
+  - Mengimplementasikan sistem keranjang belanja multi-item (`CartContext.jsx` dengan persistensi `localStorage` dan `CartDrawer.jsx` slide-over sheet) yang mendukung akumulasi barang campuran ready stock dan pre-order beserta kalkulator cerdasnya.
   - Mengimplementasikan section ulasan dinamis dalam format Interactive Slide Carousel di `src/components/landing/Testimonials.jsx` dan `src/components/landing/TestimonialCard.jsx` (Auto-play 4 detik, pause on hover/touch, swipe jempol, dan dots pagination).
   - Membangun tampilan peta interaktif workshop di `src/components/landing/LocationMapSection.jsx` (Google Maps embed & tombol buka peta).
   - Menegakkan prinsip antarmuka bersih tanpa badge dekoratif redundan di atas judul seksi (meniadakan badge seperti *"Koleksi Pilihan"*, *"Informasi Penting"*, *"Kepuasan Pelanggan"*, *"Lokasi Fisik"*).

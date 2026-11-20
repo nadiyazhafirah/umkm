@@ -106,7 +106,22 @@ Sistem pemesanan Shafina Craft mengakomodasi 3 niat beli (*buyer intent*) pelang
   - Mengonversi data formulir secara otomatis ke dalam 3 template teks WhatsApp terstruktur bercabang (Ready Stock Lunas 100%, PO Modifikasi Katalog DP 20%, atau Konsultasi Custom Bebas dengan tautan foto referensi).
   - Membuka tautan direct chat ke nomor resmi WhatsApp Shafina Craft.
 
-#### D. Bagian Edukasi Ketentuan & Kebijakan Pemesanan
+#### D. Sistem Keranjang Belanja Multi-Item (*Shopping Cart System*)
+Untuk memenuhi kebutuhan pembelian lebih dari 1 jenis produk dalam 1 pesanan (misal: 1 tas rajut kustom PO ditambah 2 gantungan kunci ready stock), sistem menyediakan fitur keranjang belanja modern:
+- **Penyimpanan State Persisten (`localStorage`):** Data keranjang belanja disimpan secara lokal di peramban pembeli tanpa perlu login/registrasi akun, sehingga tidak hilang saat halaman dimuat ulang.
+- **Indikator Badge Keranjang:** Ikon tas belanja (`<ShoppingBag />`) pada navbar (mobile, tablet, desktop) dengan badge angka jumlah item yang terisi otomatis.
+- **Drawer Keranjang Geser (*Slide-Over Cart Drawer*):**
+  - Menampilkan ringkasan setiap barang yang dipilih (foto WebP, nama produk, status Ready/PO, opsi warna/inisial kustom, harga satuan, tombol `[ - ] [ Qty ] [ + ]`, dan tombol hapus).
+  - Pilihan wilayah pengiriman gabungan (Padang Gratis Ongkir / Luar Padang via Ekspedisi 1 paket hemat).
+- **Kalkulasi Pembayaran Campuran Cerdas (*Mixed Cart Calculation*):**
+  - Barang Ready Stock: Dihitung lunas 100% di awal.
+  - Barang Pre-Order: Dihitung minimal DP 20% tanda jadi pengerjaan.
+  - Total Transfer Awal = `Subtotal Ready` + `(Subtotal PO x 20%)`.
+  - Sisa Pelunasan = `Subtotal PO x 80%` (dilunasi setelah barang PO selesai sebelum seluruh paket dikirim).
+- **Checkout Multi-Item ke WhatsApp:**
+  - Tombol *"Checkout Seluruh Keranjang ke WhatsApp"* yang merangkum seluruh daftar item, rincian kustomisasi, pembagian DP, dan rekening resmi toko ke dalam 1 pesan WhatsApp rapi.
+
+#### E. Bagian Edukasi Ketentuan & Kebijakan Pemesanan
 - Penjelasan alur Pre-Order transparan:
   - Estimasi pengerjaan rajutan ~1 bulan.
   - Estimasi pengerjaan souvenir & aksesoris ~1-2 minggu.
@@ -115,17 +130,17 @@ Sistem pemesanan Shafina Craft mengakomodasi 3 niat beli (*buyer intent*) pelang
 - Ketentuan pengiriman lokal Padang (Free Ongkir) dan luar kota (ekspedisi).
 - Kebijakan perubahan harga bahan baku yang bersifat dinamis.
 
-#### E. Galeri Portofolio & Ulasan Pelanggan (Interactive Testimonial Carousel)
+#### F. Galeri Portofolio & Ulasan Pelanggan (Interactive Testimonial Carousel)
 - Menampilkan foto hasil karya rajutan, aksesoris, dan souvenir yang pernah diproduksi.
 - Ulasan/testimoni dari pelanggan untuk membangun kepercayaan calon pembeli baru, dimuat secara dinamis dari database Supabase (PostgreSQL) yang dikurasi dan dikelola langsung oleh admin.
 - **Format Tampilan Carousel Interaktif (Opsi 1):** Menggunakan slider horizontal responsif yang bergeser otomatis setiap 4 detik (Auto-Play) dengan jeda otomatis saat kursor mouse/sentuhan aktif (*pause-on-hover*), navigasi panah kiri/kanan, indikator titik halaman (*dots*), dan dukungan sapuan jempol (*touch swipe*) pada layar ponsel pintar. Header seksi bersih tanpa badge dekoratif redundan.
 
-#### F. Lokasi Workshop & Peta Interaktif (Google Maps Embed)
+#### G. Lokasi Workshop & Peta Interaktif (Google Maps Embed)
 - Menampilkan frame peta interaktif Google Maps responsif yang menunjukkan lokasi fisik workshop Shafina Craft di Kota Padang.
 - Menampilkan alamat lengkap fisik, patokan lokasi, dan jam operasional workshop.
 - Tombol aksi *"Buka di Google Maps"* yang langsung menghubungkan pengunjung ke aplikasi Google Maps di perangkat mereka untuk penunjuk rute.
 
-#### G. Footer & Informasi Kontak
+#### H. Footer & Informasi Kontak
 - Alamat lengkap workshop / domisili usaha di Padang, Sumatera Barat.
 - Tautan Google Maps untuk memudahkan pelanggan lokal menemukan workshop.
 - Tautan media sosial (Instagram, TikTok) dan kontak WhatsApp.
