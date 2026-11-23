@@ -4,12 +4,12 @@ import { FaGoogle } from "react-icons/fa6";
 import { Mail, KeyRound, LogIn, ArrowLeft, AlertCircle, Eye, EyeOff, Loader2 } from "lucide-react";
 import { signInWithGoogle, signInWithPassword, getCurrentSession, isEmailAllowed } from "../../lib/supabase/auth";
 
-// Langkah 1: Komponen halaman login pengelola toko dengan dukungan autentikasi ganda
+// Langkah 1: Komponen halaman login pengelola toko dengan karakter Studio Craft Artisanal
 export default function AdminLoginPage() {
   const navigate = useNavigate();
   const location = useLocation();
 
-  // Langkah 2: State lokal untuk input form, visibilitas password, status loading, dan pesan status
+  // Langkah 2: State lokal untuk input data, visibilitas password, status loading, dan pesan status
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -20,7 +20,7 @@ export default function AdminLoginPage() {
   // Langkah 3: Evaluasi pesan error awal dari redirection ProtectedRoute jika ada
   const locationError =
     location.state?.reason === "unauthorized_email"
-      ? "Akun Google Anda berhasil diautentikasi, namun email tersebut belum terdaftar sebagai pengelola resmi Shafina Craft. Silakan hubungi pemilik toko untuk penambahan akses."
+      ? "Akun Google Anda terhubung, tetapi belum terdaftar dalam daftar pengelola resmi Shafina Craft. Hubungi pemilik studio untuk penambahan akses."
       : "";
 
   const activeErrorMessage = customErrorMessage || locationError;
@@ -51,7 +51,7 @@ export default function AdminLoginPage() {
     } catch (error) {
       console.error("[AdminLoginPage] Kendala saat inisiasi Google OAuth:", error);
       setCustomErrorMessage(
-        error?.message || "Maaf, terjadi kendala saat menghubungkan ke akun Google. Silakan coba kembali."
+        error?.message || "Terjadi kendala saat menghubungkan ke akun Google. Silakan coba kembali."
       );
       setIsSubmittingGoogle(false);
     }
@@ -76,7 +76,7 @@ export default function AdminLoginPage() {
       const userEmail = data?.user?.email;
       if (!isEmailAllowed(userEmail)) {
         setCustomErrorMessage(
-          "Akun Anda berhasil diautentikasi, namun email belum terdaftar di whitelist pengelola toko."
+          "Akun Anda terverifikasi, tetapi email belum terdaftar di whitelist pengelola toko."
         );
         setIsSubmittingPassword(false);
         return;
@@ -96,74 +96,71 @@ export default function AdminLoginPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#FFF9F5] text-[#2E2427] flex flex-col items-center justify-center p-4 sm:p-6 selection:bg-[#E89BA7] selection:text-white">
-      {/* Container Utama Berbasis Mobile-First */}
-      <div className="w-full max-w-md bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-[#F0E2E7]">
+    <main className="min-h-screen bg-[#FFF9F5] text-[#2E2427] flex flex-col items-center justify-center p-4 sm:p-6 md:p-8 selection:bg-[#B84A5E] selection:text-white">
+      {/* Container Kartu Studio Login Berbasis Mobile-First */}
+      <div className="w-full max-w-[420px] bg-white rounded-2xl p-6 sm:p-8 border border-[#EFE6E9] shadow-[0_4px_24px_rgba(46,36,39,0.06)]">
         {/* Tautan Kembali ke Beranda */}
-        <Link
-          to="/"
-          className="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-[#75676B] hover:text-[#E89BA7] transition-colors mb-6 group"
-        >
-          <ArrowLeft className="w-4 h-4 transition-transform group-hover:-translate-x-1" />
-          <span>Kembali ke Beranda</span>
-        </Link>
+        <div className="mb-5">
+          <Link
+            to="/"
+            className="inline-flex items-center gap-2 text-xs font-medium text-[#6E6266] hover:text-[#2E2427] transition-colors duration-150 group"
+          >
+            <ArrowLeft className="w-3.5 h-3.5 text-[#8C8084] transition-transform duration-150 group-hover:-translate-x-0.5" />
+            <span>Kembali ke Beranda</span>
+          </Link>
+        </div>
 
-        {/* Header Bersih Tanpa Badge Dekoratif */}
+        {/* Header Bersih dengan Studio Mark */}
         <div className="mb-6 text-center">
-          <h1 className="text-2xl sm:text-3xl font-bold text-[#2E2427] leading-tight mb-2">
-            Portal Pengelola
+          {/* Monogram Studio Mark Shafina Craft */}
+          {/* <div className="mx-auto mb-3.5 w-11 h-11 rounded-xl bg-[#FBF0F2] border border-[#F3D9DE] flex items-center justify-center text-[#B84A5E]">
+            <svg
+              className="w-5 h-5"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.75"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            > */}
+          {/* Motif Simpul Benang Kriya Artisanal */}
+          {/* <circle cx="12" cy="12" r="3" />
+              <path d="M12 2a5 5 0 0 1 5 5c0 3-5 7-5 7s-5-4-5-7a5 5 0 0 1 5-5z" />
+              <path d="M12 22a5 5 0 0 1-5-5c0-3 5-7 5-7s5 4 5 7a5 5 0 0 1-5 5z" />
+            </svg>
+          </div> */}
+
+          <h1 className="text-xl sm:text-2xl font-semibold text-[#2E2427] tracking-tight mb-1.5">
+            Portal Pengelola Studio
           </h1>
-          <p className="text-sm text-[#75676B] leading-relaxed">
-            Masuk untuk mengelola katalog kriya, ulasan pembeli, FAQ, dan pengaturan usaha Shafina Craft Padang.
+          <p className="text-xs sm:text-sm text-[#6E6266] leading-relaxed">
+            Masuk untuk mengelola katalog kriya, pesanan pembeli, dan pengaturan usaha Shafina Craft Padang.
           </p>
         </div>
 
         {/* Banner Pesan Peringatan / Error */}
         {activeErrorMessage && (
-          <div className="mb-6 p-3.5 sm:p-4 rounded-2xl bg-[#FFF3EB] border border-[#FFD1BA] text-[#2E2427] text-xs sm:text-sm flex items-start gap-3">
-            <AlertCircle className="w-5 h-5 text-[#E89BA7] shrink-0 mt-0.5" />
+          <div className="mb-5 p-3.5 rounded-xl bg-[#FDF4F5] border border-[#F5D5D8] text-[#8F2939] text-xs sm:text-sm flex items-start gap-2.5">
+            <AlertCircle className="w-4 h-4 text-[#B84A5E] shrink-0 mt-0.5" />
             <div className="leading-relaxed">{activeErrorMessage}</div>
           </div>
         )}
 
         {/* Tombol Utama: Masuk dengan Google */}
         <div className="space-y-4">
-          <button
-            type="button"
-            onClick={handleGoogleLogin}
-            disabled={isSubmittingGoogle || isSubmittingPassword}
-            className="w-full min-h-[48px] px-5 py-3 rounded-2xl bg-white border border-[#E0D0D5] text-[#2E2427] text-sm font-semibold hover:bg-[#FFF9F5] hover:border-[#E89BA7] active:scale-[0.98] transition-all flex items-center justify-center gap-3 shadow-xs disabled:opacity-60 disabled:cursor-not-allowed"
-          >
-            {isSubmittingGoogle ? (
-              <Loader2 className="w-4 h-4 animate-spin text-[#E89BA7]" />
-            ) : (
-              <FaGoogle className="w-4 h-4 text-[#EA4335]" />
-            )}
-            <span>
-              {isSubmittingGoogle ? "Menghubungkan ke Google..." : "Masuk dengan Google"}
-            </span>
-          </button>
-
-          {/* Divider Pemisah */}
-          <div className="relative flex items-center justify-center my-6">
-            <div className="border-t border-[#F0E2E7] w-full" />
-            <span className="bg-white px-3 text-xs text-[#75676B] font-medium uppercase tracking-wider relative">
-              atau masuk dengan email
-            </span>
-          </div>
-
           {/* Form Login Konvensional (Email & Password Fallback) */}
-          <form onSubmit={handlePasswordLogin} className="space-y-4">
+          <form onSubmit={handlePasswordLogin} className="space-y-3.5">
             {/* Input Email */}
             <div>
               <label
                 htmlFor="admin-email"
-                className="block text-xs sm:text-sm font-semibold text-[#2E2427] mb-1.5"
+                className="block text-xs font-medium text-[#2E2427] mb-1.5"
               >
-                Alamat Email Pengelola
+                Email Pengelola
               </label>
               <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#75676B]">
+                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#8C8084]">
                   <Mail className="w-4 h-4" />
                 </div>
                 <input
@@ -175,7 +172,7 @@ export default function AdminLoginPage() {
                   autoComplete="email"
                   required
                   disabled={isSubmittingGoogle || isSubmittingPassword}
-                  className="w-full min-h-[44px] pl-10 pr-3.5 py-2.5 rounded-2xl bg-[#FFF9F5] border border-[#F0E2E7] text-sm text-[#2E2427] placeholder:text-[#B0A4A8] focus:outline-hidden focus:border-[#E89BA7] focus:ring-2 focus:ring-[#FCEBEF] transition-all disabled:opacity-60"
+                  className="w-full h-11 pl-10 pr-3.5 rounded-xl bg-white border border-[#E0D4D8] text-sm text-[#2E2427] placeholder:text-[#A89CA0] focus:outline-hidden focus:border-[#B84A5E] focus:ring-2 focus:ring-[#B84A5E]/15 transition-colors duration-150 disabled:opacity-60"
                 />
               </div>
             </div>
@@ -184,12 +181,12 @@ export default function AdminLoginPage() {
             <div>
               <label
                 htmlFor="admin-password"
-                className="block text-xs sm:text-sm font-semibold text-[#2E2427] mb-1.5"
+                className="block text-xs font-medium text-[#2E2427] mb-1.5"
               >
                 Kata Sandi
               </label>
               <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#75676B]">
+                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#8C8084]">
                   <KeyRound className="w-4 h-4" />
                 </div>
                 <input
@@ -201,13 +198,13 @@ export default function AdminLoginPage() {
                   autoComplete="current-password"
                   required
                   disabled={isSubmittingGoogle || isSubmittingPassword}
-                  className="w-full min-h-[44px] pl-10 pr-10 py-2.5 rounded-2xl bg-[#FFF9F5] border border-[#F0E2E7] text-sm text-[#2E2427] placeholder:text-[#B0A4A8] focus:outline-hidden focus:border-[#E89BA7] focus:ring-2 focus:ring-[#FCEBEF] transition-all disabled:opacity-60"
+                  className="w-full h-11 pl-10 pr-10 rounded-xl bg-white border border-[#E0D4D8] text-sm text-[#2E2427] placeholder:text-[#A89CA0] focus:outline-hidden focus:border-[#B84A5E] focus:ring-2 focus:ring-[#B84A5E]/15 transition-colors duration-150 disabled:opacity-60"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
                   aria-label={showPassword ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"}
-                  className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-[#75676B] hover:text-[#2E2427] transition-colors"
+                  className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-[#8C8084] hover:text-[#2E2427] transition-colors duration-150"
                 >
                   {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
@@ -218,26 +215,52 @@ export default function AdminLoginPage() {
             <button
               type="submit"
               disabled={isSubmittingGoogle || isSubmittingPassword}
-              className="w-full min-h-[48px] px-5 py-3 rounded-2xl bg-[#E89BA7] text-white text-sm font-semibold hover:bg-[#D47A88] active:scale-[0.98] transition-all flex items-center justify-center gap-2 shadow-xs disabled:opacity-60 disabled:cursor-not-allowed mt-2"
+              className="w-full h-11 px-4 rounded-xl bg-[#B84A5E] text-white text-sm font-medium hover:bg-[#A33D50] active:scale-[0.99] transition-colors duration-150 flex items-center justify-center gap-2 shadow-xs disabled:opacity-60 disabled:cursor-not-allowed pt-0.5 motion-reduce:transition-none motion-reduce:transform-none"
             >
               {isSubmittingPassword ? (
                 <>
-                  <Loader2 className="w-4 h-4 animate-spin" />
+                  <Loader2 className="w-4 h-4 animate-spin text-white" />
                   <span>Memverifikasi Akun...</span>
                 </>
               ) : (
                 <>
-                  <LogIn className="w-4 h-4" />
-                  <span>Masuk Dashboard</span>
+                  <LogIn className="w-4 h-4 text-white" />
+                  <span>Masuk ke Studio</span>
                 </>
               )}
             </button>
           </form>
+
+          {/* Divider Pemisah Tenang */}
+          <div className="flex items-center my-5">
+            <div className="flex-grow border-t border-[#EFE6E9]" />
+            <span className="px-3 text-xs text-[#8C8084] font-normal">
+              atau
+            </span>
+            <div className="flex-grow border-t border-[#EFE6E9]" />
+          </div>
+
+
+          <button
+            type="button"
+            onClick={handleGoogleLogin}
+            disabled={isSubmittingGoogle || isSubmittingPassword}
+            className="w-full h-11 px-4 rounded-xl bg-white border border-[#E0D4D8] text-[#2E2427] text-sm font-medium hover:bg-[#FAF6F7] hover:border-[#D6C5CB] active:scale-[0.99] transition-colors duration-150 flex items-center justify-center gap-2.5 disabled:opacity-60 disabled:cursor-not-allowed motion-reduce:transition-none motion-reduce:transform-none"
+          >
+            {isSubmittingGoogle ? (
+              <Loader2 className="w-4 h-4 animate-spin text-[#B84A5E]" />
+            ) : (
+              <FaGoogle className="w-4 h-4 text-[#EA4335]" />
+            )}
+            <span>
+              {isSubmittingGoogle ? "Menghubungkan ke Google..." : "Lanjutkan dengan Google"}
+            </span>
+          </button>
         </div>
 
         {/* Catatan Bantuan Keamanan */}
-        <p className="text-[11px] sm:text-xs text-[#75676B] text-center mt-6 leading-relaxed">
-          Akses portal ini dibatasi khusus untuk email pengelola resmi yang terdaftar pada sistem keamanan Shafina Craft.
+        <p className="text-[11px] text-[#8C8084] text-center mt-6 leading-relaxed">
+          Akses terbatas khusus pengelola resmi yang terdaftar pada sistem keamanan Shafina Craft.
         </p>
       </div>
     </main>

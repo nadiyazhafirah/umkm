@@ -7,7 +7,7 @@ export async function getBusinessSettings() {
       .from("business_settings")
       .select("*")
       .eq("id", "default")
-      .single();
+      .maybeSingle();
 
     if (error) throw error;
     return data;
@@ -25,8 +25,10 @@ export async function updateBusinessSettings(updatedFields) {
   try {
     const { data, error } = await supabase
       .from("business_settings")
-      .update({ ...updatedFields, updated_at: new Date().toISOString() })
-      .eq("id", "default")
+      .upsert(
+        { id: "default", ...updatedFields, updated_at: new Date().toISOString() },
+        { onConflict: "id" }
+      )
       .select()
       .single();
 

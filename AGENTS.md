@@ -73,9 +73,10 @@ Agen AI tidak boleh melanggar atau mengubah aturan bisnis inti berikut tanpa izi
     - Sistem wajib memverifikasi akun Google terhadap daftar email pengelola yang diizinkan (`VITE_ALLOWED_ADMIN_EMAILS`). Akun Google di luar whitelist wajib ditolak dengan pembatalan sesi (*sign out*) otomatis dan pesan aman ramah pengguna tanpa kebocoran informasi teknis.
 14. **Standarisasi Gerak Lembut & Aksesibilitas Reduksi Gerak (Artisanal Motion Mandate):**
     - Seluruh transisi UI dan mikro-interaksi wajib mematuhi skala durasi (Fast 150-200ms, Normal 250-300ms, Slow 350-500ms, Ambient 3.5s) dan kurva easing lembut (`ease-soft-out`, `ease-soft-in-out`) dari [docs/DESIGN_SYSTEM.md](file:///d:/NADIYA%20ZHAFIRAH%20(Jangan%20Dihapus)/UMKM%20v2/docs/DESIGN_SYSTEM.md).
-    - Seluruh animasi wajib berbasis CSS akselerasi GPU (`transform` dan `opacity`) demi menjamin 60 FPS bebas jank di layar ponsel pintar.
+    - Seluruh animasi UI interaktif (dialog modal, drawer belanja, carousel ulasan, expand FAQ accordion, banner notifikasi, dan tombol interaktif) wajib mengimplementasikan pustaka **`motion` (`v14.14.x` via `motion/react`)** dengan model fisika pegas lembut (`type: "spring", damping: 25, stiffness: 300`) serta `<AnimatePresence>` untuk transisi keluar (*exit animation*) yang mulus.
+    - Seluruh animasi wajib berbasis akselerasi GPU (`transform` dan `opacity`) demi menjamin 60 FPS bebas jank di layar ponsel pintar.
     - Tombol melayang WhatsApp (FAB) wajib menerapkan efek denyut mengambang lembut (*subtle floating pulse*) berulang setiap 3.5 detik untuk memikat pembeli secara santun.
-    - Seluruh efek gerak wajib menghormati preferensi aksesibilitas pengguna via varian Tailwind `motion-reduce:` (`motion-reduce:animate-none motion-reduce:transition-none motion-reduce:transform-none`).
+    - Seluruh efek gerak wajib menghormati preferensi aksesibilitas pengguna via varian Tailwind `motion-reduce:` (`motion-reduce:animate-none motion-reduce:transition-none motion-reduce:transform-none`) dan dukungan reduksi gerak bawaan peramban.
 
 ---
 
@@ -85,6 +86,7 @@ Agen AI tidak boleh melanggar atau mengubah aturan bisnis inti berikut tanpa izi
 - **Vite** dengan **React 19 (v19.3.x)** dan **JavaScript (ESNext/JSX)** sebagai Single Page Application (SPA).
 - **React Router DOM (v7.18.x):** Untuk sistem routing deklaratif (halaman publik dan Protected Route admin).
 - **Tailwind CSS (v4.3.x):** Menggunakan plugin native `@tailwindcss/vite` untuk modern CSS `@theme` styling (tanpa postcss.config.js).
+- **Pustaka Animasi Deklaratif:** **Motion (v14.14.x via `motion/react`)** untuk deklarasi animasi komponen React 19 (`motion.div`, `<AnimatePresence>`, `whileHover`, `whileTap`, accordion height folding, modal backdrop fade, slide-over drawer, dan banner notifikasi).
 - **Optimasi Gambar:** `react-lazy-load-image-component (v1.6.3)` untuk lazy loading foto katalog interaktif.
 - **Ikonografi Dual-Library:**
   - **Lucide React (v1.76.x):** Untuk semua kontrol antarmuka UI sistem (navigasi, search, filter, badge, modal, CRUD).
@@ -129,6 +131,7 @@ Agen AI tidak boleh melanggar atau mengubah aturan bisnis inti berikut tanpa izi
     - Button Text: `text-sm md:text-sm lg:text-base font-semibold`
   - Dilarang keras menggunakan ukuran font statis desktop pada tampilan mobile agar terhindar dari *line-wrap* berlebihan dan elemen terpotong.
 - **Standarisasi Gerak & Aksesibilitas (Motion & Reduced-Motion):**
+  - Menerapkan pustaka `motion` (`motion/react`) untuk transisi deklaratif berfisika pegas (`type: "spring", damping: 25, stiffness: 300`) pada dialog modal, slide-over drawer keranjang belanja, banner notifikasi, kartu testimoni, dan accordion FAQ.
   - Menerapkan kurva transisi lembut `--ease-soft-out` (`cubic-bezier(0.16, 1, 0.3, 1)`) dan `--ease-soft-in-out` (`cubic-bezier(0.4, 0, 0.2, 1)`).
   - Menggunakan animasi denyut melayang lembut `animate-float-pulse` pada tombol melayang WhatsApp (FAB).
   - Memastikan seluruh efek gerak mendukung `motion-reduce:` agar transisi langsung instan bagi pengguna dengan sensitivitas gerak.

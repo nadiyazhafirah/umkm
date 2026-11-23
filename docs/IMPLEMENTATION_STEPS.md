@@ -8,6 +8,7 @@ Setiap berkas kode yang ditulis **WAJIB** mengikuti standar rekayasa:
 2. **Bahasa Komentar & Penjelasan (Beginner-Friendly Indonesian Comments):** Komentar di dalam kode 100% menggunakan Bahasa Indonesia bernomor urut langkah kerja yang runtut (`// Langkah 1: ...`, `// Langkah 2: ...`).
 3. **Kebijakan Nol Emoji (Zero Emoji Policy):** Dilarang keras menggunakan karakter emoji Unicode di seluruh kode sumber dan UI. Semua representasi grafis wajib menggunakan ikon SVG resmi (`lucide-react` dan `react-icons`).
 4. **Pendekatan Mobile-First:** Rancang kode UI mulai dari viewport ponsel (< 768px) dengan *unprefixed classes*, lalu tambahkan prefix `md:` untuk tablet (768px - 1023px) dan `lg:` / `xl:` untuk desktop (>= 1024px).
+5. **Standarisasi Gerak Artisanal (Motion & AnimatePresence):** Komponen interaktif yang memiliki transisi buka-tutup (modal dialog, drawer keranjang, FAQ accordion, hero slider, dan banner alert) wajib mengadopsi pustaka `motion` (`motion/react`) dengan model fisika pegas lembut (`type: "spring", damping: 25, stiffness: 300`) serta `<AnimatePresence>` untuk transisi keluar (*exit animation*) yang mulus.
 
 ---
 
@@ -181,6 +182,16 @@ CREATE POLICY "Admin Full Access Products" ON public.products FOR ALL TO authent
 CREATE POLICY "Admin Full Access Testimonials" ON public.testimonials FOR ALL TO authenticated USING (true) WITH CHECK (true);
 CREATE POLICY "Admin Full Access FAQs" ON public.faqs FOR ALL TO authenticated USING (true) WITH CHECK (true);
 CREATE POLICY "Admin Full Access Settings" ON public.business_settings FOR ALL TO authenticated USING (true) WITH CHECK (true);
+
+-- Hak Akses Skema & Tabel (GRANT Privileges)
+GRANT USAGE ON SCHEMA public TO anon, authenticated;
+GRANT SELECT ON ALL TABLES IN SCHEMA public TO anon;
+GRANT ALL ON ALL TABLES IN SCHEMA public TO authenticated;
+GRANT ALL ON ALL SEQUENCES IN SCHEMA public TO anon, authenticated;
+
+ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT SELECT ON TABLES TO anon;
+ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON TABLES TO authenticated;
+ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON SEQUENCES TO anon, authenticated;
 
 -- 5. Pembuatan Public Storage Buckets Otomatis
 INSERT INTO storage.buckets (id, name, public)

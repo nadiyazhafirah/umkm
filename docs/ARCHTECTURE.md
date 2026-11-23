@@ -67,6 +67,7 @@ Sistem Shafina Craft dirancang dengan pendekatan **Fullstack Modern & Decoupled 
 | **Client Routing** | React Router (DOM) | `^7.2.0` | Standar industri routing deklaratif untuk SPA, mendukung nested layouts dan ProtectedRoute. |
 | **Bahasa Pemrograman** | JavaScript (ESNext / JSX) | Modern ECMAScript | Bahasa standar web yang fleksibel, cepat, ramah pemula, bebas kendala kompilasi tipe data statis, dan didukung penuh oleh ekosistem React 19 & Vite. |
 | **Styling Engine** | Tailwind CSS | `^4.0.9` | CSS-first modern engine v4 terbaru menggunakan plugin native `@tailwindcss/vite` tanpa file postcss.config.js. Mendukung tipografi adaptif 3 tingkatan (Mobile, Tablet, Desktop) berbasis token font Plus Jakarta Sans serta sistem gerak lembut artisanal (`--ease-soft-out`, `--animate-float-pulse`). |
+| **Pustaka Animasi UI** | Motion (`motion/react`) | `^14.14.0` | Pustaka animasi deklaratif modern untuk React 19 (spring physics, AnimatePresence exit animations, modal popups, slide-over drawer, accordion height folding, micro-interactions, dan responsive transitions). |
 | **Optimasi Gambar** | react-lazy-load-image-component | `^1.6.2` | Lazy loading foto katalog interaktif dengan efek transisi blur-up dan intersection observer. |
 | **Ikonografi UI Sistem** | Lucide React | `^0.475.0` | Khusus ikon antarmuka umum (pencarian, navigasi, filter keranjang, upload, delete, edit, status). |
 | **Ikonografi Brand & App** | React Icons | `^5.5.0` | Khusus ikon logo resmi aplikasi, pihak ketiga, dan media sosial (WhatsApp `FaWhatsapp`, Instagram `FaInstagram`, TikTok `FaTiktok`, Google `FaGoogle`). |
@@ -177,6 +178,16 @@ export function WhatsappOrderButton({ onClick }) {
   );
 }
 ```
+
+---
+
+### 3.3. Arsitektur Animasi Deklaratif (Motion & AnimatePresence)
+
+Untuk menghadirkan mikro-interaksi artisanal yang lembut, stabil 60 FPS, dan ramah pengguna, aplikasi mengadopsi pustaka **`motion` (`^14.14.x` via `motion/react`)**:
+- **Integrasi React 19:** Menggunakan modul resmi modern `import { motion, AnimatePresence } from "motion/react"`.
+- **Fisika Pegas Halus (Spring Physics):** Transisi modal popup dan slide-over drawer menggunakan konfigurasi `{ type: "spring", damping: 25, stiffness: 300 }` yang alami, stabil, dan tidak menyentak.
+- **Transisi Keluar Terkoordinasi (`AnimatePresence`):** Mengelola siklus unmount elemen kondisional (backdrop modal, drawer keranjang, item keranjang belanja yang dihapus, collapsible FAQ accordion, dan banner alert error/sukses).
+- **Aksesibilitas Bawaan:** Menghormati pengaturan reduksi gerak pengguna (*prefers-reduced-motion*) secara otomatis.
 
 ---
 

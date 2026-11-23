@@ -38,6 +38,7 @@ Berikut adalah daftar pustaka yang digunakan dalam arsitektur Shafina Craft bese
 | **clsx** | `^2.1.1` | Penggabungan Kelas Kondisional | [https://www.npmjs.com/package/clsx](https://www.npmjs.com/package/clsx) |
 | **tailwind-merge** | `^3.7.x` | Resolusi Konflik Kelas Tailwind | [https://www.npmjs.com/package/tailwind-merge](https://www.npmjs.com/package/tailwind-merge) |
 | **react-lazy-load-image-component** | `^1.6.3` | Optimasi & Lazy Loading Gambar | [https://www.npmjs.com/package/react-lazy-load-image-component](https://www.npmjs.com/package/react-lazy-load-image-component) |
+| **Motion** | `^14.14.x` | Pustaka Animasi Deklaratif React 19 (`motion/react`) | [https://motion.dev/](https://motion.dev/) |
 
 ---
 
@@ -70,6 +71,7 @@ npm i react-lazy-load-image-component
 npm i clsx
 npm i tailwind-merge
 npm install @supabase/supabase-js
+npm install motion
 ```
 
 ---

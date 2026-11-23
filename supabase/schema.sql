@@ -63,8 +63,8 @@ CREATE TABLE IF NOT EXISTS public.business_settings (
     whatsapp_number VARCHAR(20) NOT NULL DEFAULT '6281234567890',
     full_address TEXT NOT NULL DEFAULT 'Jl. Alai Parak Kopi No. 14, Alai Parak Kopi, Kec. Padang Utara, Kota Padang, Sumatera Barat',
     city VARCHAR(50) NOT NULL DEFAULT 'Kota Padang',
-    google_maps_url TEXT DEFAULT 'https://maps.google.com/?q=-0.9254,100.3652',
-    google_maps_embed_url TEXT DEFAULT 'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3989.314275138243!2d100.3652!3d-0.9254!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zMMKwNTUnMzEuNCJTIDEwMMKwMjEnNTQuNyJF!5e0!3m2!1sid!2sid!4v1700000000000!5m2!1sid!2sid',
+    google_maps_url TEXT DEFAULT 'https://maps.app.goo.gl/PZNRqv3ecp9t2XKB7',
+    google_maps_embed_url TEXT DEFAULT 'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3989.351906491287!2d100.35888087658773!3d-0.8760946353187148!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x2fd4c742ddedda85%3A0x1bd6fb4fe597bf73!2sRajutan%20Shafina%20craft!5e0!3m2!1sid!2sid!4v1795406485891!5m2!1sid!2sid',
     workshop_hours VARCHAR(100) DEFAULT 'Senin - Sabtu: 09.00 - 17.00 WIB',
     free_shipping_coverage VARCHAR(100) DEFAULT 'Wilayah Kota Padang',
     supported_couriers TEXT[] DEFAULT ARRAY['JNE', 'J&T', 'SiCepat'],
@@ -73,6 +73,7 @@ CREATE TABLE IF NOT EXISTS public.business_settings (
     default_po_duration_accessories_days INTEGER NOT NULL DEFAULT 14,
     default_po_duration_souvenir_days INTEGER NOT NULL DEFAULT 14,
     bank_accounts JSONB DEFAULT '[{"bankName": "Bank BCA", "accountNumber": "1234567890", "accountHolder": "Shafina Craft"}]'::jsonb,
+    hero_slides JSONB DEFAULT '[{"id": "slide-1", "imageUrl": "https://images.unsplash.com/photo-1590874103328-eac38a683ce7?auto=format&fit=crop&w=1000&q=80", "title": "Tas Rajut Motif Bunga Daisy", "topBadge": "100% Jahitan Tangan", "bottomBadge": "Benang Katun Halus"}, {"id": "slide-2", "imageUrl": "https://images.unsplash.com/photo-1563245372-f21724e3856d?auto=format&fit=crop&w=1000&q=80", "title": "Gantungan Boneka Amigurumi", "topBadge": "Ready Stock Siap Kirim", "bottomBadge": "Rajutan Teliti"}, {"id": "slide-3", "imageUrl": "https://images.unsplash.com/photo-1544816155-12df9643f363?auto=format&fit=crop&w=1000&q=80", "title": "Souvenir Pouch Kriya Serut", "topBadge": "Bisa Tambah Inisial", "bottomBadge": "Gratis Ongkir Padang"}]'::jsonb,
     instagram_url VARCHAR(255) DEFAULT 'https://instagram.com/shafinacraft',
     tiktok_url VARCHAR(255) DEFAULT 'https://tiktok.com/@shafinacraft',
     created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
@@ -126,6 +127,16 @@ CREATE POLICY "Admin Full Access Products" ON public.products FOR ALL TO authent
 CREATE POLICY "Admin Full Access Testimonials" ON public.testimonials FOR ALL TO authenticated USING (true) WITH CHECK (true);
 CREATE POLICY "Admin Full Access FAQs" ON public.faqs FOR ALL TO authenticated USING (true) WITH CHECK (true);
 CREATE POLICY "Admin Full Access Settings" ON public.business_settings FOR ALL TO authenticated USING (true) WITH CHECK (true);
+
+-- 3.5. Hak Akses Skema & Tabel (GRANT Privileges untuk anon dan authenticated)
+GRANT USAGE ON SCHEMA public TO anon, authenticated;
+GRANT SELECT ON ALL TABLES IN SCHEMA public TO anon;
+GRANT ALL ON ALL TABLES IN SCHEMA public TO authenticated;
+GRANT ALL ON ALL SEQUENCES IN SCHEMA public TO anon, authenticated;
+
+ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT SELECT ON TABLES TO anon;
+ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON TABLES TO authenticated;
+ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON SEQUENCES TO anon, authenticated;
 
 -- ------------------------------------------------------------------------
 -- LANGKAH 4: PEMBUATAN STORAGE BUCKETS OTOMATIS VIA SQL

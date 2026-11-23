@@ -5,9 +5,18 @@
 
 ## 1. Ikhtisar & Tujuan Dokumen
 
-Dokumen ini berfungsi sebagai **cetak biru arsitektur visual (*visual layout blueprint*)** bagi pengembang untuk membangun antarmuka web **Shafina Craft** menggunakan React 19, Tailwind CSS v4, dan Lucide React. 
+Dokumen ini berfungsi sebagai **cetak biru arsitektur visual (*visual layout blueprint*)** bagi pengembang untuk membangun antarmuka web **Shafina Craft** menggunakan React 19, Tailwind CSS v4, Lucide React, dan pustaka animasi deklaratif Motion (`motion/react`). 
 
 Seluruh skematik dirancang mengikuti **Mandat Mobile-First (Viewport < 768px sebagai basis utama)**, lalu diperluas secara bertahap ke **Tablet (768px - 1023px)** dan **Desktop (>= 1024px)**, mematuhi **Kebijakan Peniadaan Badge Dekoratif Judul Seksi**, serta **Akses Admin Privat via Rute URL Langsung (`/admin`)** tanpa tombol admin publik.
+
+> [!NOTE]
+> **Standarisasi Transisi Gerak Deklaratif (`motion/react`):**
+> Seluruh dialog modal (`OrderModal`, `CustomRequestModal`, `ProductModal`, `TestimonialModal`, `FaqModal`) dan slide-over drawer (`CartDrawer`, `MobileDrawer`) mengimplementasikan `<AnimatePresence>` dengan transisi pegas lembut:
+> - **Backdrop:** Efek pudar lembut (`opacity: 0` -> `1` -> `0`, durasi 200ms).
+> - **Dialog Modal:** Animasi muncul berpegas (`scale: 0.95, opacity: 0, y: 16` -> `scale: 1, opacity: 1, y: 0` dengan `damping: 25, stiffness: 300`).
+> - **Slide-Over Drawer:** Meluncur mulus dari sisi kanan layar (`x: "100%"` -> `0` -> `"100%"`).
+> - **FAQ Accordion:** Buka-tutup tinggi dinamis (`height: 0` -> `auto` -> `0`) tanpa lonjakan layout.
+> - **Hero Photo Slider:** Transisi pergantian foto halus cross-fade berkecepatan 600ms (`opacity: 0` -> `1` -> `0`).
 
 ---
 
