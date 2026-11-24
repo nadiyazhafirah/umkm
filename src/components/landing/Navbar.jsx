@@ -43,7 +43,7 @@ export default function Navbar({
 
   const settings = propSettings || fetchedSettings;
   const brandName = settings?.brand_name || "Shafina Craft";
-  const navbarSubtitle = settings?.navbar_subtitle || settings?.tagline || "Kriya & Rajutan Padang";
+  const navbarSubtitle = settings?.navbar_subtitle || "Kriya & Rajutan Padang";
   const whatsappNumber = propWhatsappNumber || settings?.whatsapp_number || "6281234567890";
   const isAnnouncementActive = settings?.is_announcement_active !== false;
   const announcementText =

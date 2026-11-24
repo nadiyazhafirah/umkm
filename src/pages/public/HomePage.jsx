@@ -107,18 +107,20 @@ export default function HomePage() {
           onOrder={handleOrderProduct}
           onAddToCart={handleAddToCartFromCard}
           onInquiry={handleInquiryProduct}
+          settings={settings}
         />
 
         {/* Bab 3: Seksi Ulasan & Kepuasan Pelanggan (Interactive Slide Carousel Auto-Play 4 Detik) */}
-        <Testimonials products={products} />
+        <Testimonials products={products} settings={settings} />
 
         {/* Bab 4: Seksi Cara Pemesanan & Alur Kustomisasi Tab 2-Mode (Ready Stock vs Custom PO) */}
         <HowToOrderSection
           onOpenCustomModal={() => setIsCustomModalOpen(true)}
+          settings={settings}
         />
 
         {/* Bab 5: Menjawab Keraguan Instan (Top 3 Pertanyaan Krusial & Link /ketentuan) */}
-        <HomeFaqSection />
+        <HomeFaqSection settings={settings} />
 
         {/* Bab 6: Sosok di Balik Karya & Rumah Studio (Workshop Alai Parak Kopi & Link /tentang) */}
         <HomeStudioSection settings={settings} />

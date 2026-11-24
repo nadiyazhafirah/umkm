@@ -70,7 +70,7 @@ export async function updateBusinessSettings(updatedFields) {
       const safePayload = {
         id: "default",
         brand_name: updatedFields.brand_name,
-        tagline: updatedFields.tagline,
+        navbar_subtitle: updatedFields.navbar_subtitle,
         description: updatedFields.description,
         whatsapp_number: updatedFields.whatsapp_number,
         full_address: updatedFields.full_address,

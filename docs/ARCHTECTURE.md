@@ -213,11 +213,13 @@ CREATE TABLE public.categories (
     updated_at TIMESTAMPTZ NOT NULL DEFAULT timezone('utc'::text, now())
 );
 
--- 0.1. Tabel Subkategori Produk Kriya Dinamis (Multi-Induk / Cross-Category)
+-- 0.1. Tabel Subkategori Produk Kriya Dinamis (Multi-Induk & Durasi PO Bawaan)
 CREATE TABLE public.subcategories (
     id VARCHAR(50) PRIMARY KEY,
     name VARCHAR(100) NOT NULL,
     category_ids TEXT[] NOT NULL DEFAULT '{}',
+    po_duration_days INT NOT NULL DEFAULT 14,
+    po_duration_text VARCHAR(100) NULL,
     display_order INT NOT NULL DEFAULT 0,
     is_active BOOLEAN NOT NULL DEFAULT true,
     created_at TIMESTAMPTZ NOT NULL DEFAULT timezone('utc'::text, now()),
@@ -266,7 +268,7 @@ CREATE TABLE public.testimonials (
 CREATE TABLE public.business_settings (
     id INT PRIMARY KEY DEFAULT 1 CHECK (id = 1),
     brand_name VARCHAR(150) NOT NULL DEFAULT 'Shafina Craft',
-    tagline VARCHAR(255) NOT NULL DEFAULT 'Kriya & Rajutan Handmade Khas Padang',
+    navbar_subtitle VARCHAR(255) DEFAULT 'Kriya & Rajutan Padang',
     description TEXT NOT NULL,
     logo_url TEXT NULL,
     whatsapp_number VARCHAR(50) NOT NULL,
@@ -336,7 +338,7 @@ CREATE TABLE public.faqs (
  * @typedef {Object} BusinessSettings
  * @property {number} id - Selalu bernilai 1 (single-row configuration)
  * @property {string} brandName - Nama brand toko ("Shafina Craft")
- * @property {string} tagline - Tagline brand
+ * @property {string} navbar_subtitle - Subtitle slogan navbar usaha
  * @property {string} description - Profil toko
  * @property {string} [logoUrl] - URL logo toko dari Supabase Storage
  * @property {string} whatsappNumber - Nomor WhatsApp resmi
@@ -538,7 +540,7 @@ Sistem pemesanan Shafina Craft mengakomodasi 3 mode transaksi:
    - Skema Pembayaran: **Lunas 100% (TIDAK ADA DP)**.
    - Pengiriman: Langsung dikemas dan dikirim setelah verifikasi transfer.
 2. **Mode 2 - Custom Modifikasi Katalog:** Memilih produk katalog tetapi meminta variasi warna benang, tambahan inisial nama, atau produk berstatus PO katalog.
-   - Status: **Pre-Order (PO)** dengan estimasi waktu otomatis (Rajutan ~30 hari, Aksesoris ~14 hari).
+   - Status: **Pre-Order (PO)** dengan estimasi waktu fleksibel 3-tingkat (Tingkat 1: per-produk `po_duration_days`, Tingkat 2: per-kategori `default_po_days`: Rajutan ~30 hari, Aksesoris ~14 hari, Tingkat 3: pengaturan global).
    - Skema Pembayaran: **Wajib DP Minimal 20%** dari total estimasi, sisa 80% dilunasi saat pesanan selesai dibuat sebelum dikirim.
 3. **Mode 3 - Custom Bebas Desain Sendiri:** Membawa foto referensi sendiri dari luar.
    - Foto referensi dipilih dari galeri perangkat pembeli dan diunggah ke Supabase Storage bucket `custom-references`.
@@ -572,7 +574,7 @@ Halo Admin Shafina Craft, saya ingin memesan PRE-ORDER (KUSTOM DARI KATALOG):
 ------------------------------------------
 Produk Acuan: [Nama Produk Katalog]
 Kategori: [Souvenir / Aksesoris / Rajutan]
-Estimasi Durasi: [30 Hari / 14 Hari]
+Estimasi Durasi: [Estimasi Hari Produk / Kategori, misal: ~7 Hari / ~14 Hari / ~30 Hari]
 Jumlah: [Jumlah] pcs
 ------------------------------------------
 RINCIAN KUSTOMISASI:

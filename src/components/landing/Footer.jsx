@@ -5,22 +5,20 @@ import { FaInstagram, FaTiktok, FaFacebook, FaWhatsapp } from "react-icons/fa6";
 // Langkah 1: Komponen footer studio kriya publik Shafina Craft
 export default function Footer({ settings }) {
   const brandName = settings?.brand_name || "Shafina Craft";
-  const tagline = settings?.navbar_subtitle || settings?.tagline || "Kriya & Rajutan Handmade Cantik Khas Kota Padang";
+  const navbarSubtitle = settings?.navbar_subtitle || "Kriya & Rajutan Padang";
   const description =
     settings?.footer_description ||
     settings?.description ||
     "UMKM Kriya dan Rajutan tangan teliti berbasis di Kota Padang, memadukan estetika warna pastel lembut dengan kualitas buatan tangan yang tahan lama.";
-  const fullAddress =
-    settings?.full_address ||
-    "Jl. Alai Parak Kopi No. 14, Alai Parak Kopi, Kec. Padang Utara, Kota Padang, Sumatera Barat";
-  const rawPhone = settings?.whatsapp_number || "6281234567890";
+  const fullAddress = settings?.full_address || "";
+  const rawPhone = settings?.whatsapp_number || "";
   const cleanPhone = rawPhone.replace(/\D/g, "");
-  const instagramUrl = settings?.instagram_url || "https://instagram.com/shafinacraft";
-  const tiktokUrl = settings?.tiktok_url || "https://tiktok.com/@shafinacraft";
-  const facebookUrl = settings?.facebook_url || "https://facebook.com/shafinacraft";
+  const instagramUrl = settings?.instagram_url || "";
+  const tiktokUrl = settings?.tiktok_url || "";
+  const facebookUrl = settings?.facebook_url || "";
   const copyrightText =
     settings?.copyright_text || "Hak Cipta Terpelihara. Dibuat dengan cinta di Kota Padang.";
-  const workshopHours = settings?.workshop_hours || "Senin - Sabtu: 09.00 - 17.00 WIB";
+  const workshopHours = settings?.workshop_hours || "";
 
   const whatsappUrl = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(
     "Halo Shafina Craft, saya ingin berkonsultasi seputar produk kriya dan rajutan handmade."
@@ -56,53 +54,61 @@ export default function Footer({ settings }) {
               <span className="text-base sm:text-lg font-bold text-[#2E2427]">{brandName}</span>
             </div>
 
-            <p className="text-xs font-semibold text-[#B84A5E] uppercase tracking-wider">{tagline}</p>
+            <p className="text-xs font-semibold text-[#B84A5E] uppercase tracking-wider">{navbarSubtitle}</p>
             <p className="text-xs sm:text-sm text-[#6E6266] leading-relaxed max-w-sm">{description}</p>
 
             {/* Ikon Media Sosial Resmi */}
-            <div className="flex items-center gap-2 pt-2">
-              <a
-                href={instagramUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Kunjungi Instagram Resmi Shafina Craft"
-                className="w-9 h-9 rounded-xl bg-[#FFF9F5] border border-[#EFE6E9] hover:bg-[#FBF0F2] hover:text-[#B84A5E] text-[#2E2427] flex items-center justify-center transition-colors shadow-2xs"
-              >
-                <FaInstagram className="w-4 h-4" />
-              </a>
+            {(instagramUrl || tiktokUrl || facebookUrl || cleanPhone) && (
+              <div className="flex items-center gap-2 pt-2">
+                {instagramUrl && (
+                  <a
+                    href={instagramUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="Kunjungi Instagram Resmi Shafina Craft"
+                    className="w-9 h-9 rounded-xl bg-[#FFF9F5] border border-[#EFE6E9] hover:bg-[#FBF0F2] hover:text-[#B84A5E] text-[#2E2427] flex items-center justify-center transition-colors shadow-2xs"
+                  >
+                    <FaInstagram className="w-4 h-4" />
+                  </a>
+                )}
 
-              <a
-                href={tiktokUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Kunjungi TikTok Resmi Shafina Craft"
-                className="w-9 h-9 rounded-xl bg-[#FFF9F5] border border-[#EFE6E9] hover:bg-[#FBF0F2] hover:text-[#B84A5E] text-[#2E2427] flex items-center justify-center transition-colors shadow-2xs"
-              >
-                <FaTiktok className="w-4 h-4" />
-              </a>
+                {tiktokUrl && (
+                  <a
+                    href={tiktokUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="Kunjungi TikTok Resmi Shafina Craft"
+                    className="w-9 h-9 rounded-xl bg-[#FFF9F5] border border-[#EFE6E9] hover:bg-[#FBF0F2] hover:text-[#B84A5E] text-[#2E2427] flex items-center justify-center transition-colors shadow-2xs"
+                  >
+                    <FaTiktok className="w-4 h-4" />
+                  </a>
+                )}
 
-              {facebookUrl && (
-                <a
-                  href={facebookUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="Kunjungi Facebook Resmi Shafina Craft"
-                  className="w-9 h-9 rounded-xl bg-[#FFF9F5] border border-[#EFE6E9] hover:bg-[#FBF0F2] hover:text-[#1877F2] text-[#2E2427] flex items-center justify-center transition-colors shadow-2xs"
-                >
-                  <FaFacebook className="w-4 h-4" />
-                </a>
-              )}
+                {facebookUrl && (
+                  <a
+                    href={facebookUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="Kunjungi Facebook Resmi Shafina Craft"
+                    className="w-9 h-9 rounded-xl bg-[#FFF9F5] border border-[#EFE6E9] hover:bg-[#FBF0F2] hover:text-[#1877F2] text-[#2E2427] flex items-center justify-center transition-colors shadow-2xs"
+                  >
+                    <FaFacebook className="w-4 h-4" />
+                  </a>
+                )}
 
-              <a
-                href={whatsappUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Hubungi WhatsApp Resmi Shafina Craft"
-                className="w-9 h-9 rounded-xl bg-[#FFF9F5] border border-[#EFE6E9] hover:bg-[#E6F4EA] hover:text-[#25D366] text-[#2E2427] flex items-center justify-center transition-colors shadow-2xs"
-              >
-                <FaWhatsapp className="w-4 h-4" />
-              </a>
-            </div>
+                {cleanPhone && (
+                  <a
+                    href={whatsappUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="Hubungi WhatsApp Resmi Shafina Craft"
+                    className="w-9 h-9 rounded-xl bg-[#FFF9F5] border border-[#EFE6E9] hover:bg-[#E6F4EA] hover:text-[#25D366] text-[#2E2427] flex items-center justify-center transition-colors shadow-2xs"
+                  >
+                    <FaWhatsapp className="w-4 h-4" />
+                  </a>
+                )}
+              </div>
+            )}
           </div>
 
           {/* Kolom 2: Navigasi Cepat (3 Kolom Desktop) */}
@@ -141,18 +147,29 @@ export default function Footer({ settings }) {
           <div className="lg:col-span-4 space-y-3">
             <h4 className="text-xs font-bold text-[#2E2427] uppercase tracking-wider">Kontak &amp; Workshop</h4>
             <div className="space-y-2.5 text-xs text-[#6E6266] leading-relaxed">
-              <div className="flex items-start gap-2.5">
-                <MapPin className="w-4 h-4 text-[#B84A5E] shrink-0 mt-0.5" />
-                <span>{fullAddress}</span>
-              </div>
-              <div className="flex items-center gap-2.5">
-                <Clock className="w-4 h-4 text-[#B84A5E] shrink-0" />
-                <span>{workshopHours}</span>
-              </div>
-              <div className="flex items-center gap-2.5">
-                <Phone className="w-4 h-4 text-[#B84A5E] shrink-0" />
-                <span>WhatsApp: +{cleanPhone}</span>
-              </div>
+              {fullAddress ? (
+                <div className="flex items-start gap-2.5">
+                  <MapPin className="w-4 h-4 text-[#B84A5E] shrink-0 mt-0.5" />
+                  <span>{fullAddress}</span>
+                </div>
+              ) : (
+                <div className="flex items-start gap-2.5">
+                  <MapPin className="w-4 h-4 text-[#B84A5E] shrink-0 mt-0.5" />
+                  <span>Alamat dapat diatur melalui menu Pengaturan Usaha di admin.</span>
+                </div>
+              )}
+              {workshopHours && (
+                <div className="flex items-center gap-2.5">
+                  <Clock className="w-4 h-4 text-[#B84A5E] shrink-0" />
+                  <span>{workshopHours}</span>
+                </div>
+              )}
+              {cleanPhone && (
+                <div className="flex items-center gap-2.5">
+                  <Phone className="w-4 h-4 text-[#B84A5E] shrink-0" />
+                  <span>WhatsApp: +{cleanPhone}</span>
+                </div>
+              )}
             </div>
           </div>
         </div>

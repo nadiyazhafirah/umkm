@@ -507,11 +507,17 @@ export default function AdminCategoriesPage() {
                       </span>
                     </div>
 
-                    {/* Kategori Induk Terhubung (Badges Multi-Parent) */}
-                    <div className="space-y-1.5 pt-2 border-t border-[#F3E8EB]">
-                      <div className="flex items-center gap-1 text-[11px] font-medium text-[#75676B]">
-                        <Layers className="w-3.5 h-3.5 text-[#B84A5E]" />
-                        <span>Kategori Induk Terhubung:</span>
+                    {/* Kategori Induk Terhubung & Estimasi PO */}
+                    <div className="space-y-2 pt-2 border-t border-[#F3E8EB]">
+                      <div className="flex items-center justify-between gap-1">
+                        <div className="flex items-center gap-1 text-[11px] font-medium text-[#75676B]">
+                          <Layers className="w-3.5 h-3.5 text-[#B84A5E]" />
+                          <span>Kategori Induk:</span>
+                        </div>
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#FFF9F5] border border-[#F3D9DE] text-[#B84A5E] text-[11px] font-bold">
+                          <Clock className="w-3 h-3 text-[#B84A5E]" />
+                          PO ~{sub.poDurationDays || 14} Hari
+                        </span>
                       </div>
                       <div className="flex flex-wrap gap-1.5 pt-0.5">
                         {Array.isArray(sub.categoryIds) && sub.categoryIds.length > 0 ? (

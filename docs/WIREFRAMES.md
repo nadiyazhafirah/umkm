@@ -245,7 +245,7 @@ Saat tombol *"Pesan Sekarang"* ditekan pada smartphone:
 | Total Lunas 100%: Rp 150.000 (TIDAK ADA DP)                 |
 +-------------------------------------------------------------+
 | (Jika Memilih Tab Kustomisasi Produk - Pre-Order):          |
-| [Ikon: Clock] Estimasi PO: 30 Hari (1 Bulan)                |
+| [Ikon: Clock] Estimasi PO: Sesuai Produk (misal ~7/~14/~30 Hari) |
 | Pilihan Warna: (o) Dusty Pink  ( ) Sage Green  ( ) Lainnya  |
 | Inisial Nama : [ Huruf 'N'                                ] |
 | Catatan Kustom: [ Tali tolong diperpanjang 10cm           ] |

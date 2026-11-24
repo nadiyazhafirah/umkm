@@ -53,7 +53,7 @@ const CUSTOM_PO_STEPS = [
 ];
 
 // Langkah 3: Komponen seksi tab interaktif alur pemesanan (HowToOrderSection) ala RajutKita
-export default function HowToOrderSection({ onOpenCustomModal }) {
+export default function HowToOrderSection({ onOpenCustomModal, settings = null }) {
   const [activeTab, setActiveTab] = useState("ready"); // "ready" | "po"
 
   return (
@@ -62,10 +62,10 @@ export default function HowToOrderSection({ onOpenCustomModal }) {
         {/* Header Seksi Bersih Tanpa Badge Dekoratif Sesuai Aturan AGENTS.md Rule 11 */}
         <div className="text-center max-w-2xl mx-auto mb-8 sm:mb-10">
           <h2 className="font-serif-heading text-2xl sm:text-3xl lg:text-4xl font-bold text-[#2E2427] tracking-tight">
-            Cara Pemesanan &amp; Alur Kustomisasi
+            {settings?.how_to_order_title || "Cara Pemesanan & Alur Kustomisasi"}
           </h2>
           <p className="mt-3 text-sm sm:text-base text-[#6E6266] leading-relaxed">
-            Pilih jalur pemesanan yang paling sesuai dengan kebutuhan Anda: beli cepat karya siap kirim atau pesan rajutan custom sesuai imajinasi Anda.
+            {settings?.how_to_order_subtitle || "Pilih jalur pemesanan yang paling sesuai dengan kebutuhan Anda: beli cepat karya siap kirim atau pesan rajutan custom sesuai imajinasi Anda."}
           </p>
 
           {/* Tab Pengalih Mode Interaktif (Ready Stock vs Custom PO) */}

@@ -135,8 +135,26 @@ export default function CatalogPage() {
       return matchesCategory && matchesSubcategory && matchesSearch && matchesStatus;
     });
 
-    // Langkah 3.2: Urutkan produk sesuai pilihan pengguna
-    return [...filtered].sort((a, b) => {
+    // Langkah 3.2: Urutkan produk sesuai pilihan pengguna dan perkaya dengan durasi PO dari subkategori
+    const enriched = filtered.map((item) => {
+      let resolvedPoDays = item.po_duration_days;
+      if (item.subcategory) {
+        const sub = subcategories.find((s) => s.id === item.subcategory);
+        if (sub && Number(sub.poDurationDays) > 0) {
+          resolvedPoDays = sub.poDurationDays;
+        }
+      }
+      if (!resolvedPoDays) {
+        const cat = categories.find((c) => c.id === item.category);
+        resolvedPoDays = cat?.defaultPoDays || (item.category === "crochet" ? 30 : 14);
+      }
+      return {
+        ...item,
+        po_duration_days: resolvedPoDays,
+      };
+    });
+
+    return [...enriched].sort((a, b) => {
       if (sortBy === "featured") {
         if (a.is_featured && !b.is_featured) return -1;
         if (!a.is_featured && b.is_featured) return 1;

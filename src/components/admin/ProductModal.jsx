@@ -3,6 +3,7 @@ import { X, Loader2, Save, Info } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import ImageUploader from "./ImageUploader";
 import { addProduct, updateProduct } from "../../lib/supabase/products";
+import { getCategories } from "../../lib/supabase/categories";
 import { getSubcategories } from "../../lib/supabase/subcategories";
 import { PRODUCT_CATEGORIES } from "../../constants/categories";
 
@@ -53,19 +54,29 @@ function ProductModalContent({
 }) {
   const isEditing = Boolean(productToEdit);
 
-  // Langkah 1: Inisialisasi state langsung dari props tanpa useEffect cascading
+  // Langkah 1: Inisialisasi daftar kategori & subkategori
+  const [categoriesList, setCategoriesList] = useState(
+    Array.isArray(availableCategories) && availableCategories.length > 0 ? availableCategories : []
+  );
+  const [subcategoriesList, setSubcategoriesList] = useState(
+    Array.isArray(availableSubcategories) && availableSubcategories.length > 0 ? availableSubcategories : []
+  );
+
+  const validCategories =
+    categoriesList.length > 0
+      ? categoriesList.filter((c) => c.id !== "all")
+      : PRODUCT_CATEGORIES.filter((c) => c.id !== "all");
+
   const [name, setName] = useState(productToEdit?.name || "");
-  const [category, setCategory] = useState(productToEdit?.category || "crochet");
+  const [category, setCategory] = useState(
+    productToEdit?.category || (validCategories.length > 0 ? validCategories[0].id : "crochet")
+  );
   const [subcategory, setSubcategory] = useState(productToEdit?.subcategory || "");
-  const [subcategoriesList, setSubcategoriesList] = useState(availableSubcategories || []);
 
   const [price, setPrice] = useState(productToEdit?.price != null ? String(productToEdit.price) : "");
   const [isStartingPrice, setIsStartingPrice] = useState(Boolean(productToEdit?.is_starting_price));
   const [hidePrice, setHidePrice] = useState(Boolean(productToEdit?.hide_price));
   const [status, setStatus] = useState(productToEdit?.status || "ready");
-  const [poDurationDays, setPoDurationDays] = useState(
-    productToEdit?.po_duration_days || (productToEdit?.category === "crochet" ? 30 : 14)
-  );
   const [imageUrl, setImageUrl] = useState(productToEdit?.image_url || "");
   const [storagePath, setStoragePath] = useState(productToEdit?.storage_path || "");
   const [description, setDescription] = useState(productToEdit?.description || "");
@@ -74,27 +85,42 @@ function ProductModalContent({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
 
-  // Langkah 1.1: Ambil data subkategori jika belum disediakan dari parent
+  // Langkah 1.1: Ambil data kategori & subkategori terkini secara langsung dari Supabase
   useEffect(() => {
     let ignore = false;
-    if (!availableSubcategories || availableSubcategories.length === 0) {
-      getSubcategories({ activeOnly: true }).then((data) => {
-        if (!ignore && Array.isArray(data)) {
-          setSubcategoriesList(data);
+    async function fetchTaxonomies() {
+      try {
+        const [cats, subs] = await Promise.all([
+          getCategories({ activeOnly: false }),
+          getSubcategories({ activeOnly: false }),
+        ]);
+        if (!ignore) {
+          if (Array.isArray(cats) && cats.length > 0) {
+            setCategoriesList(cats);
+            if (!productToEdit && !cats.some((c) => c.id === category)) {
+              setCategory(cats[0].id);
+              const matchedCat = cats.find((c) => c.id === cats[0].id);
+              const defaultDays = matchedCat?.defaultPoDays || (cats[0].id === "crochet" ? 30 : 14);
+              setPoDurationDays(defaultDays);
+            }
+          }
+          if (Array.isArray(subs)) {
+            setSubcategoriesList(subs);
+          }
         }
-      });
+      } catch (err) {
+        console.warn("[ProductModal] Kendala saat memuat taksonomi:", err?.message);
+      }
     }
+    fetchTaxonomies();
     return () => {
       ignore = true;
     };
-  }, [availableSubcategories]);
+  }, []);
 
   // Langkah 2: Handler saat kategori diganti
   function handleCategoryChange(newCategory) {
     setCategory(newCategory);
-    if (!productToEdit) {
-      setPoDurationDays(newCategory === "crochet" ? 30 : 14);
-    }
   }
 
   // Langkah 3: Handler simpan data produk ke Supabase
@@ -116,6 +142,11 @@ function ProductModalContent({
       setIsSubmitting(true);
       setErrorMessage("");
 
+      // Hitung durasi PO otomatis dari subkategori (atau kategori fallback)
+      const selectedSub = subcategoriesList.find((s) => s.id === subcategory);
+      const matchedCat = validCategories.find((c) => c.id === category);
+      const computedPoDays = selectedSub?.poDurationDays || matchedCat?.defaultPoDays || (category === "crochet" ? 30 : 14);
+
       const payload = {
         name: name.trim(),
         category,
@@ -124,7 +155,7 @@ function ProductModalContent({
         is_starting_price: isStartingPrice,
         hide_price: hidePrice,
         status,
-        po_duration_days: status === "po" ? Number(poDurationDays) || 0 : 0,
+        po_duration_days: computedPoDays,
         image_url: imageUrl.trim() || null,
         storage_path: storagePath.trim() || null,
         description: description.trim() || null,
@@ -147,17 +178,19 @@ function ProductModalContent({
     }
   }
 
-  const validCategories =
-    availableCategories && availableCategories.length > 0
-      ? availableCategories.filter((c) => c.id !== "all")
-      : PRODUCT_CATEGORIES.filter((c) => c.id !== "all");
-
-  // Filter subkategori yang relevan dengan kategori terpilih
-  const relevantSubcategories = subcategoriesList.filter(
+  // Kelompokkan subkategori: yang cocok dengan kategori terpilih vs lainnya
+  const matchingSubcategories = subcategoriesList.filter(
     (s) =>
       !Array.isArray(s.categoryIds) ||
       s.categoryIds.length === 0 ||
       s.categoryIds.includes(category)
+  );
+
+  const otherSubcategories = subcategoriesList.filter(
+    (s) =>
+      Array.isArray(s.categoryIds) &&
+      s.categoryIds.length > 0 &&
+      !s.categoryIds.includes(category)
   );
 
   // Deteksi relasi multi-induk pada subkategori terpilih
@@ -295,7 +328,9 @@ function ProductModalContent({
             <label htmlFor="product-subcategory" className="block font-medium text-[#2E2427]">
               Subkategori Kriya
             </label>
-            <span className="text-[11px] text-[#8C8084]">Opsional</span>
+            <span className="text-[11px] text-[#8C8084]">
+              {subcategoriesList.length > 0 ? `${subcategoriesList.length} Tersedia` : "Opsional"}
+            </span>
           </div>
           <select
             id="product-subcategory"
@@ -304,11 +339,24 @@ function ProductModalContent({
             className="w-full h-10 px-3 rounded-xl bg-white border border-[#E0D4D8] text-sm text-[#2E2427] focus:outline-hidden focus:border-[#B84A5E] focus:ring-2 focus:ring-[#B84A5E]/15 transition-colors"
           >
             <option value="">-- Tanpa Subkategori --</option>
-            {relevantSubcategories.map((sub) => (
-              <option key={sub.id} value={sub.id}>
-                {sub.name}
-              </option>
-            ))}
+            {matchingSubcategories.length > 0 && (
+              <optgroup label="Sesuai Kategori Ini">
+                {matchingSubcategories.map((sub) => (
+                  <option key={sub.id} value={sub.id}>
+                    {sub.name}
+                  </option>
+                ))}
+              </optgroup>
+            )}
+            {otherSubcategories.length > 0 && (
+              <optgroup label="Subkategori Lainnya">
+                {otherSubcategories.map((sub) => (
+                  <option key={sub.id} value={sub.id}>
+                    {sub.name}
+                  </option>
+                ))}
+              </optgroup>
+            )}
           </select>
 
           {/* Notifikasi Cerdas Kategori Silang (Cross-Category) */}
@@ -368,28 +416,20 @@ function ProductModalContent({
           </div>
         </div>
 
-        {/* Durasi PO Khusus jika Status PO */}
-        {status === "po" && (
-          <div className="p-3 rounded-xl bg-[#FAF6F7] border border-[#F3D9DE] space-y-1.5">
-            <label htmlFor="product-po-days" className="block font-medium text-[#2E2427]">
-              Estimasi Durasi Pengerjaan PO (Hari)
-            </label>
-            <div className="flex items-center gap-2">
-              <input
-                id="product-po-days"
-                type="number"
-                min="1"
-                max="120"
-                value={poDurationDays}
-                onChange={(e) => setPoDurationDays(e.target.value)}
-                className="w-24 h-9 px-3 rounded-lg bg-white border border-[#E0D4D8] text-xs text-[#2E2427] tabular-nums focus:outline-hidden focus:border-[#B84A5E]"
-              />
-              <span className="text-xs text-[#8C8084]">
-                Hari kerja (Standar: Rajutan 30 hari, Aksesoris 14 hari)
-              </span>
+          {/* Info Cerdas Estimasi Durasi PO dari Subkategori */}
+          <div className="p-3 rounded-xl bg-[#FAF6F7] border border-[#F3D9DE] flex items-center justify-between gap-2 mt-2">
+            <div className="flex items-center gap-1.5 text-xs text-[#2E2427]">
+              <span className="text-[#8C8084]">Estimasi PO Otomatis:</span>
+              <strong className="text-[#B84A5E]">
+                {selectedSubObj
+                  ? `${selectedSubObj.name} (~${selectedSubObj.poDurationDays || 14} Hari)`
+                  : `Kategori ${validCategories.find((c) => c.id === category)?.name || validCategories.find((c) => c.id === category)?.label || "Kriya"} (~${validCategories.find((c) => c.id === category)?.defaultPoDays || (category === "crochet" ? 30 : 14)} Hari)`}
+              </strong>
             </div>
+            <span className="text-[10px] text-[#6E6266] bg-white px-2 py-0.5 rounded-md border border-[#E0D4D8]">
+              {selectedSubObj ? "Dari Subkategori" : "Default Kategori"}
+            </span>
           </div>
-        )}
 
         {/* Deskripsi Produk */}
         <div>

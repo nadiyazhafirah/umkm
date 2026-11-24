@@ -3,6 +3,7 @@ import { Star, MapPin } from "lucide-react";
 
 // Langkah 1: Komponen kartu ulasan pembeli individual dengan bintang rating SVG
 export default function TestimonialCard({ testimonial }) {
+  if (!testimonial) return null;
   const { customer_name, customer_city, rating, review_text, product_name, avatar_url } = testimonial;
 
   return (

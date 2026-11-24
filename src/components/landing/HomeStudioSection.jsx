@@ -9,18 +9,18 @@ import { FaWhatsapp } from "react-icons/fa6";
  */
 export default function HomeStudioSection({ settings }) {
   const fullAddress =
-    settings?.full_address ||
-    "Jl. Alai Parak Kopi No. 14, Alai Parak Kopi, Kec. Padang Utara, Kota Padang, Sumatera Barat";
+    settings?.full_address || "Alamat workshop dapat diatur melalui menu Pengaturan Usaha di dashboard admin.";
   const workshopHours =
-    settings?.workshop_hours || "Senin - Sabtu: 09.00 - 17.00 WIB";
-  const mapsUrl =
-    settings?.google_maps_url || "https://maps.app.goo.gl/PZNRqv3ecp9t2XKB7";
-  const rawPhone = settings?.whatsapp_number || "6281234567890";
+    settings?.workshop_hours || "Senin - Sabtu (Konfirmasi melalui WhatsApp)";
+  const mapsUrl = settings?.google_maps_url || "";
+  const rawPhone = settings?.whatsapp_number || "";
   const cleanPhone = rawPhone.replace(/\D/g, "");
 
-  const waVisitUrl = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(
-    "Halo Shafina Craft, saya ingin berkunjung ke workshop di Alai Parak Kopi Padang."
-  )}`;
+  const waVisitUrl = cleanPhone
+    ? `https://wa.me/${cleanPhone}?text=${encodeURIComponent(
+        "Halo Shafina Craft, saya ingin berkunjung ke workshop kriya di Padang."
+      )}`
+    : "#";
 
   return (
     <section id="studio-preview" className="py-14 sm:py-20 bg-white border-t border-[#EFE6E9]">
@@ -29,10 +29,10 @@ export default function HomeStudioSection({ settings }) {
           {/* Header Seksi Bersih (Tanpa Badge Dekoratif Sesuai Aturan AGENTS.md Rule 11) */}
           <div className="text-center space-y-2.5 mb-8 sm:mb-10">
             <h2 className="font-serif-heading text-2xl sm:text-3xl lg:text-4xl font-bold text-[#2E2427] tracking-tight">
-              Kunjungi Studio Kami di Kota Padang
+              {settings?.studio_section_title || "Kunjungi Studio Kami di Kota Padang"}
             </h2>
             <p className="text-xs sm:text-sm lg:text-base text-[#6E6266] leading-relaxed max-w-xl mx-auto">
-              Melihat langsung sampel serat benang rajut, berdiskusi mengenai souvenir pernikahan, atau mengambil pesanan secara mandiri tanpa biaya kirim.
+              {settings?.studio_section_subtitle || "Melihat langsung sampel serat benang rajut, berdiskusi mengenai souvenir pernikahan, atau mengambil pesanan secara mandiri tanpa biaya kirim."}
             </p>
           </div>
 

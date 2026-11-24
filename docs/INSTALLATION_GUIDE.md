@@ -338,7 +338,7 @@ Struktur data pada JavaScript didokumentasikan menggunakan komentar JSDoc untuk 
 /**
  * @typedef {Object} BusinessSettings
  * @property {string} brandName - "Shafina Craft"
- * @property {string} tagline - "Kriya & Rajutan Handmade Khas Padang"
+ * @property {string} navbar_subtitle - "Kriya & Rajutan Padang"
  * @property {string} description - Deskripsi profil toko
  * @property {string} [logoUrl] - URL logo dari Supabase Storage
  * @property {string} whatsappNumber - Nomor WhatsApp utama pesanan

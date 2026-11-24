@@ -31,7 +31,7 @@ const DEFAULT_HOME_FAQS = [
  * Menampilkan Top 3 pertanyaan paling krusial dengan accordion interaktif
  * dan tombol tautan ke halaman ketentuan lengkap (/ketentuan).
  */
-export default function HomeFaqSection() {
+export default function HomeFaqSection({ settings = null }) {
   const [faqs, setFaqs] = useState(DEFAULT_HOME_FAQS);
   const [openFaqId, setOpenFaqId] = useState(DEFAULT_HOME_FAQS[0].id);
 
@@ -73,10 +73,10 @@ export default function HomeFaqSection() {
           {/* Header Seksi Bersih (Tanpa Badge Dekoratif Sesuai Aturan AGENTS.md Rule 11) */}
           <div className="text-center space-y-2.5">
             <h2 className="font-serif-heading text-2xl sm:text-3xl lg:text-4xl font-bold text-[#2E2427] tracking-tight">
-              Pertanyaan yang Sering Diajukan
+              {settings?.faq_title || "Pertanyaan yang Sering Diajukan"}
             </h2>
             <p className="text-xs sm:text-sm lg:text-base text-[#6E6266] leading-relaxed max-w-xl mx-auto">
-              Jawaban cepat seputar komitmen DP minimal 20%, estimasi waktu pembuatan rajutan rapi, serta fasilitas gratis ongkir wilayah Padang.
+              {settings?.faq_subtitle || "Jawaban cepat seputar komitmen DP minimal 20%, estimasi waktu pembuatan rajutan rapi, serta fasilitas gratis ongkir wilayah Padang."}
             </p>
           </div>
 

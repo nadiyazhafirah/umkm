@@ -25,10 +25,14 @@ Setiap Agen AI yang bekerja pada repositori ini **WAJIB** membaca dan mematuhi d
 
 Agen AI tidak boleh melanggar atau mengubah aturan bisnis inti berikut tanpa izin eksplisit dari pengguna:
 
-1. **Estimasi Pre-Order (PO) Berbasis Kategori:**
-   - Waktu pengerjaan standar: **Rajutan** adalah **1 bulan** (30 hari), sedangkan **Aksesoris & Souvenir** adalah **1-2 minggu** (7-14 hari).
-   - Nilai estimasi durasi ini bersifat dinamis dan dapat diperbarui oleh admin melalui menu Pengaturan Usaha di dashboard.
-   - Badge dan modal pemesanan harus selalu mencantumkan estimasi sesuai kategori produk secara transparan.
+1. **Estimasi Pre-Order (PO) Berbasis Subkategori (Subcategory-Centric PO Hierarchy):**
+   - Waktu pengerjaan produk kriya dan rajutan dikelompokkan secara terstruktur berdasarkan jenis fisik produk pada **Subkategori** (misal: Subkategori *Tas Rajut* ~30 hari, *Boneka Amigurumi* ~14 hari, *Gantungan Kunci Rajut* ~7 hari, *Bros & Aksesoris* ~3-7 hari).
+   - Pengaturan durasi pengerjaan PO ditentukan **satu kali saja saat membuat/mengedit Subkategori** (`poDurationDays` di `SubcategoryModal.jsx`). Dengan demikian, form penambahan katalog produk (`ProductModal.jsx`) menjadi sangat ringkas, cepat, dan bersih tanpa perlu menginput ulang hari PO secara manual untuk setiap item.
+   - Sistem menerapkan **Hierarki Durasi PO Terpadu**:
+     - **Prioritas 1 (Subkategori Produk):** `subcategory.po_duration_days` yang diatur langsung pada subkategori produk.
+     - **Prioritas 2 (Kategori Induk / Fallback Menengah):** `category.default_po_days` pada tabel `categories` (standar: Rajutan 30 hari, Aksesoris/Souvenir 14 hari) apabila produk tidak memiliki subkategori (*Tanpa Subkategori*).
+     - **Prioritas 3 (Global Usaha / Fallback Dasar):** Pengaturan durasi standar di Pengaturan Usaha (`business_settings`).
+   - Badge kartu produk di katalog publik dan modal pemesanan kalkulator DP (`OrderModal.jsx`) otomatis menampilkan estimasi durasi presisi dari subkategori produk tersebut (misal `PO ~7 Hari`, `PO ~14 Hari`, `PO ~30 Hari`) secara transparan dan menyertakannya ke draf pesan WhatsApp.
 2. **Skema Pembayaran & Down Payment (DP):**
    - **Ready Stock (Stok Siap Kirim):** **TIDAK ADA DP** (Pembayaran langsung lunas 100% di awal pemesanan sebelum barang dikirim).
    - **Pre-Order (PO / Pesanan Khusus):** Wajib DP minimal **20%** dari total harga estimasi sebagai tanda jadi/komitmen pembuatan. Sisa pembayaran (80%) dilunasi setelah pesanan selesai dibuat dan sebelum produk dikirim.
@@ -99,9 +103,9 @@ Agen AI tidak boleh melanggar atau mengubah aturan bisnis inti berikut tanpa izi
       - Tab 2 (`navbar_footer`): Navbar & Footer (Nama brand, subtitle slogan navbar, banner pengumuman promo atas aktif/nonaktif, deskripsi profil footer, tautan medsos resmi: Instagram, TikTok, Facebook via `FaFacebook`, dan teks hak cipta copyright).
       - Tab 3 (`workshop_contact`): Workshop & Kontak (Alamat fisik Padang 100% dinamis dan bebas diubah dari default awal Jl. Alai Parak Kopi No. 14, kota, nomor WA, Google Maps URL, dan iframe embed Google Maps).
       - Tab 4 (`po_rules_bank`): Aturan PO & Rekening (DP minimal 20%, durasi standar PO per kategori, gratis ongkir wilayah Padang, dan rekening bank transfer).
-    - **Sistem Subkategori Multi-Induk (Cross-Category):**
-      - Subkategori dikelola di portal admin (`src/pages/admin/AdminCategoriesPage.jsx` tab 'Subkategori' dan `src/components/admin/SubcategoryModal.jsx`) dengan relasi multi-parent ke 1 atau lebih kategori utama (misal: subkategori "Bros Rajutan" terhubung ke kategori "Bros" dan "Rajutan").
-      - Form tambah/edit produk (`src/components/admin/ProductModal.jsx`) otomatis mengenali relasi multi-parent ini dan menampilkan indikator cerdas kategori silang.
+    - **Sistem Subkategori Multi-Induk & Durasi PO Terpusat:**
+      - Subkategori dikelola di portal admin (`src/pages/admin/AdminCategoriesPage.jsx` tab 'Subkategori' dan `src/components/admin/SubcategoryModal.jsx`) dengan relasi multi-parent ke 1 atau lebih kategori utama serta pengaturan estimasi durasi PO bawaan subkategori (`poDurationDays`).
+      - Form tambah/edit produk (`src/components/admin/ProductModal.jsx`) dirancang ringkas dan bersih: mengambil data subkategori secara real-time dari Supabase, mengelompokkan opsi yang cocok dengan kategori utama di bagian atas, dan otomatis menerapkan durasi PO dari subkategori terpilih tanpa memerlukan input manual berulang dari admin.
       - Halaman katalog belanja publik (`/katalog`) menyajikan **Baris Pil Subkategori Adaptif 2-Tier** di bawah kategori utama untuk penelusuran instan dan pencarian silang multi-kategori.
 
 ---

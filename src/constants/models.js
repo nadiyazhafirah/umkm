@@ -69,7 +69,7 @@
  * @typedef {Object} BusinessSettings
  * @property {string} id - ID pengaturan ('default')
  * @property {string} brand_name - Nama brand usaha ("Shafina Craft")
- * @property {string} tagline - Slogan usaha kriya
+ * @property {string} navbar_subtitle - Subtitle slogan navbar usaha kriya
  * @property {string} description - Deskripsi profil usaha
  * @property {string} [logo_url] - URL logo toko
  * @property {string} whatsapp_number - Nomor WhatsApp utama penerima pesanan

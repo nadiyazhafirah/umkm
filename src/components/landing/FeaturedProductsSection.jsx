@@ -10,6 +10,7 @@ export default function FeaturedProductsSection({
   onOrder,
   onAddToCart,
   onInquiry,
+  settings = null,
 }) {
   // Langkah 1.1: Ambil produk terfavorit (is_featured === true), jika kurang ambil 4-6 produk teratas
   const featuredList = products.filter((p) => p.is_featured);
@@ -22,10 +23,10 @@ export default function FeaturedProductsSection({
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8 sm:mb-10">
           <div className="max-w-xl">
             <h2 className="font-serif-heading text-2xl sm:text-3xl lg:text-4xl font-bold text-[#2E2427] tracking-tight">
-              Koleksi Pilihan Terfavorit
+              {settings?.featured_title || "Koleksi Pilihan Terfavorit"}
             </h2>
             <p className="mt-2 text-sm sm:text-base text-[#6E6266] leading-relaxed">
-              Jelajahi karya rajutan dan aksesoris kriya paling digemari. Tersedia pilihan siap kirim berharga pasti maupun kustomisasi warna dan nama.
+              {settings?.featured_subtitle || "Jelajahi karya rajutan dan aksesoris kriya paling digemari. Tersedia pilihan siap kirim berharga pasti maupun kustomisasi warna dan nama."}
             </p>
           </div>
 

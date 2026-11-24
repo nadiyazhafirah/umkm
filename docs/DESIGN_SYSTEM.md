@@ -163,7 +163,7 @@ Untuk menciptakan tampilan antarmuka yang bersih, elegan, modern, dan bebas dari
 - **Badge Fungsional yang Sah:**
   Badge hanya digunakan khusus untuk informasi data yang esensial:
   - Badge ketersediaan produk: `Ready Stock` (rose lembut) dan `Pre-Order` (amber lembut).
-  - Badge estimasi pengerjaan PO: `PO Rajutan ~1 Bulan` dan `PO Aksesoris/Souvenir ~1-2 Minggu`.
+  - Badge estimasi pengerjaan PO: Dinamis sesuai hierarki 3-tingkat per-produk (misal: `PO ~7 Hari`, `PO ~14 Hari`, `PO ~30 Hari`).
   - Badge penanda pengiriman: `Gratis Ongkir Sekitaran Padang`.
   - Badge status kurasi admin: `Aktif` / `Nonaktif` dan `Featured`.
 
@@ -175,8 +175,7 @@ Untuk menciptakan tampilan antarmuka yang bersih, elegan, modern, dan bebas dari
 - **Badge Posisi:**
   - Melayang di atas sudut kiri foto:
     - Ready Stock: Badge warna rose lembut (`Ready Stock`).
-    - Custom / PO Rajutan: Badge warna amber/peach lembut (`PO ~1 Bulan` atau sesuai setting dinamis admin).
-    - Custom / PO Aksesoris & Souvenir: Badge warna purple/lilac lembut (`PO ~1-2 Minggu` atau sesuai setting dinamis admin).
+    - Custom / PO: Badge warna amber/peach lembut dinamis sesuai durasi presisi produk (`PO ~{days} Hari`, misal: `PO ~7 Hari`, `PO ~14 Hari`, `PO ~30 Hari`).
   - Melayang di atas sudut kanan foto (Khusus Produk Unggulan):
     - Badge Terfavorit: `bg-white/95 backdrop-blur-sm text-[#D47A88] border border-[#F0E2E7] text-[11px] font-bold px-2.5 py-0.5 rounded-full flex items-center gap-1 shadow-sm` disertai ikon `<Sparkles className="w-3 h-3 text-[#E89BA7]" />`.
 - **Badge Kategori:** Menempel di bawah judul produk (`Souvenir`, `Aksesoris`, atau `Rajutan`).
@@ -201,7 +200,7 @@ Modal pemesanan dirancang responsif (format *bottom-sheet drawer* pada smartphon
    - **Palet Warna Benang Kriya:** Pilihan pill warna pastel cepat (Dusty Pink, Soft Lilac, Sage Green, Sky Blue, Warm Cream, Broken White) atau input teks warna kustom.
    - **Inisial Nama / Bordir (Opsional):** Input teks pendek untuk menyematkan inisial nama penerima pada gantungan kunci, tas rajut, atau souvenir.
    - **Catatan Modifikasi:** Area teks untuk catatan penyesuaian ukuran, panjang tali, atau furing tas.
-   - **Badge Estimasi PO Dinamis:** Menampilkan estimasi pengerjaan kategori secara transparan (`PO Rajutan ~30 Hari` atau `PO Aksesoris ~14 Hari`).
+   - **Badge Estimasi PO Dinamis:** Menampilkan estimasi pengerjaan presisi produk atau kategori secara transparan (`PO ~7 Hari`, `PO ~14 Hari`, atau `PO ~30 Hari`).
 
 3. **Pilihan Lokasi Pengiriman Interaktif:**
    - Pilihan Radio / Toggle: *"Wilayah Kota Padang"* vs *"Luar Kota Padang"*.

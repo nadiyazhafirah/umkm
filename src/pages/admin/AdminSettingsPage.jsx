@@ -41,32 +41,32 @@ export default function AdminSettingsPage() {
     "Setiap Simpul Dirajut dengan Hati, Menemani Setiap Cerita"
   );
   const [heroSubtitle, setHeroSubtitle] = useState(
-    "Studio kerajinan tangan khas Kota Padang. Menghadirkan koleksi souvenir, aksesoris, dan rajutan berestetika warna pastel yang dibuat teliti satu demi satu."
+    "Shafina Craft menghadirkan karya kriya dan rajutan handmade berkualitas tinggi khas Kota Padang. Tersedia koleksi siap kirim dengan harga pasti serta layanan pesanan custom warna benang, bordir inisial nama, hingga souvenir acara istimewa dengan komitmen DP 20% yang transparan."
   );
-  const [heroCtaPrimary, setHeroCtaPrimary] = useState("Jelajahi Katalog");
-  const [heroCtaSecondary, setHeroCtaSecondary] = useState("Konsultasi Custom");
+  const [heroCtaPrimary, setHeroCtaPrimary] = useState("Jelajahi Koleksi");
+  const [heroCtaSecondary, setHeroCtaSecondary] = useState("Konsultasi Desain Custom");
   const [heroSlides, setHeroSlides] = useState([]);
 
   // Judul & Subjudul Tiap Seksi Beranda
-  const [featuredTitle, setFeaturedTitle] = useState("Koleksi Pilihan Paling Diminati");
+  const [featuredTitle, setFeaturedTitle] = useState("Koleksi Pilihan Terfavorit");
   const [featuredSubtitle, setFeaturedSubtitle] = useState(
-    "Karya kriya rajutan tangan dan souvenir terfavorit dengan harga transparan siap dipesan."
+    "Jelajahi karya rajutan dan aksesoris kriya paling digemari. Tersedia pilihan siap kirim berharga pasti maupun kustomisasi warna dan nama."
   );
   const [testimonialsTitle, setTestimonialsTitle] = useState("Cerita & Kepuasan Pelanggan");
   const [testimonialsSubtitle, setTestimonialsSubtitle] = useState(
-    "Pengalaman nyata para pecinta kriya yang telah mempercayakan rajutan dan souvenir momen spesialnya kepada Shafina Craft."
+    "Ulasan jujur dari para pecinta kriya rajutan dan pemesan souvenir kustom Shafina Craft."
   );
-  const [howToOrderTitle, setHowToOrderTitle] = useState("Cara Pemesanan Mudah & Transparan");
+  const [howToOrderTitle, setHowToOrderTitle] = useState("Cara Pemesanan & Alur Kustomisasi");
   const [howToOrderSubtitle, setHowToOrderSubtitle] = useState(
-    "Pilih produk langsung siap kirim atau pesan kustom dengan DP minimal 20% dan pengerjaan teliti."
+    "Pilih jalur pemesanan yang paling sesuai dengan kebutuhan Anda: beli cepat karya siap kirim atau pesan rajutan custom sesuai imajinasi Anda."
   );
   const [faqTitle, setFaqTitle] = useState("Pertanyaan yang Sering Diajukan");
   const [faqSubtitle, setFaqSubtitle] = useState(
     "Jawaban cepat seputar komitmen DP minimal 20%, estimasi waktu pembuatan rajutan rapi, serta fasilitas gratis ongkir wilayah Padang."
   );
-  const [studioSectionTitle, setStudioSectionTitle] = useState("Kunjungi Workshop Studio Kami");
+  const [studioSectionTitle, setStudioSectionTitle] = useState("Kunjungi Studio Kami di Kota Padang");
   const [studioSectionSubtitle, setStudioSectionSubtitle] = useState(
-    "Rasakan langsung kehangatan benang pastel dan lihat proses perajutan tangan teliti di studio kami di Kota Padang."
+    "Melihat langsung sampel serat benang rajut, berdiskusi mengenai souvenir pernikahan, atau mengambil pesanan secara mandiri tanpa biaya kirim."
   );
 
   // =========================================================================
@@ -87,39 +87,33 @@ export default function AdminSettingsPage() {
   );
 
   // Link Media Sosial
-  const [instagramUrl, setInstagramUrl] = useState("https://instagram.com/shafinacraft");
-  const [tiktokUrl, setTiktokUrl] = useState("https://tiktok.com/@shafinacraft");
-  const [facebookUrl, setFacebookUrl] = useState("https://facebook.com/shafinacraft");
+  const [instagramUrl, setInstagramUrl] = useState("");
+  const [tiktokUrl, setTiktokUrl] = useState("");
+  const [facebookUrl, setFacebookUrl] = useState("");
 
   // =========================================================================
   // TAB 3: WORKSHOP & KONTAK
   // =========================================================================
-  const [fullAddress, setFullAddress] = useState(
-    "Jl. Alai Parak Kopi No. 14, Alai Parak Kopi, Kec. Padang Utara, Kota Padang, Sumatera Barat"
-  );
-  const [city, setCity] = useState("Kota Padang");
-  const [whatsappNumber, setWhatsappNumber] = useState("6281234567890");
+  const [fullAddress, setFullAddress] = useState("");
+  const [city, setCity] = useState("");
+  const [whatsappNumber, setWhatsappNumber] = useState("");
   const [altWhatsappNumber, setAltWhatsappNumber] = useState("");
-  const [googleMapsUrl, setGoogleMapsUrl] = useState("https://maps.app.goo.gl/q6G7b8jB3D1Z9a3B8");
-  const [googleMapsEmbedUrl, setGoogleMapsEmbedUrl] = useState(
-    "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3989.289123456789!2d100.3654321!3d-0.9234567!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x2fd4b9123456789%3A0x123456789abcdef!2sAlai%20Parak%20Kopi%2C%20Padang%20Utara%2C%20Padang%20City%2C%20West%20Sumatra!5e0!3m2!1sen!2sid!4v1700000000000!5m2!1sen!2sid"
-  );
-  const [workshopHours, setWorkshopHours] = useState("Senin - Sabtu: 09.00 - 17.00 WIB");
+  const [googleMapsUrl, setGoogleMapsUrl] = useState("");
+  const [googleMapsEmbedUrl, setGoogleMapsEmbedUrl] = useState("");
+  const [workshopHours, setWorkshopHours] = useState("");
 
   // =========================================================================
   // TAB 4: ATURAN PRE-ORDER & REKENING
   // =========================================================================
   const [defaultDpPercent, setDefaultDpPercent] = useState(20);
-  const [crochetPoDays, setCrochetPoDays] = useState(30);
-  const [accessoriesPoDays, setAccessoriesPoDays] = useState(14);
-  const [souvenirPoDays, setSouvenirPoDays] = useState(14);
+  const [crochetPoDays, setCrochetPoDays] = useState("");
+  const [accessoriesPoDays, setAccessoriesPoDays] = useState("");
+  const [souvenirPoDays, setSouvenirPoDays] = useState("");
   const [freeShippingCoverage, setFreeShippingCoverage] = useState("Sekitaran Kota Padang");
   const [catalogMode, setCatalogMode] = useState("hybrid");
 
   // Rekening Bank
-  const [bankAccounts, setBankAccounts] = useState([
-    { bankName: "Bank BCA", accountNumber: "1234567890", accountHolder: "Shafina Craft" },
-  ]);
+  const [bankAccounts, setBankAccounts] = useState([]);
   const [copiedAccountIndex, setCopiedAccountIndex] = useState(null);
 
   // Langkah 1: Ambil data konfigurasi dari database Supabase / LocalStorage
@@ -151,38 +145,38 @@ export default function AdminSettingsPage() {
 
           // Tab 2: Navbar & Footer
           if (data.brand_name) setBrandName(data.brand_name);
-          if (data.navbar_subtitle || data.tagline) setNavbarSubtitle(data.navbar_subtitle || data.tagline);
+          if (data.navbar_subtitle) setNavbarSubtitle(data.navbar_subtitle);
           if (data.is_announcement_active !== undefined) setIsAnnouncementActive(data.is_announcement_active);
           if (data.announcement_text) setAnnouncementText(data.announcement_text);
 
           if (data.footer_description || data.description)
             setFooterDescription(data.footer_description || data.description);
           if (data.copyright_text) setCopyrightText(data.copyright_text);
-          if (data.instagram_url) setInstagramUrl(data.instagram_url);
-          if (data.tiktok_url) setTiktokUrl(data.tiktok_url);
-          if (data.facebook_url) setFacebookUrl(data.facebook_url);
+          if (data.instagram_url !== undefined) setInstagramUrl(data.instagram_url || "");
+          if (data.tiktok_url !== undefined) setTiktokUrl(data.tiktok_url || "");
+          if (data.facebook_url !== undefined) setFacebookUrl(data.facebook_url || "");
 
           // Tab 3: Workshop & Kontak
-          if (data.full_address) setFullAddress(data.full_address);
-          if (data.city) setCity(data.city);
-          if (data.whatsapp_number) setWhatsappNumber(data.whatsapp_number);
-          if (data.alt_whatsapp_number) setAltWhatsappNumber(data.alt_whatsapp_number);
-          if (data.google_maps_url) setGoogleMapsUrl(data.google_maps_url);
-          if (data.google_maps_embed_url) setGoogleMapsEmbedUrl(data.google_maps_embed_url);
-          if (data.workshop_hours) setWorkshopHours(data.workshop_hours);
+          if (data.full_address !== undefined) setFullAddress(data.full_address || "");
+          if (data.city !== undefined) setCity(data.city || "");
+          if (data.whatsapp_number !== undefined) setWhatsappNumber(data.whatsapp_number || "");
+          if (data.alt_whatsapp_number !== undefined) setAltWhatsappNumber(data.alt_whatsapp_number || "");
+          if (data.google_maps_url !== undefined) setGoogleMapsUrl(data.google_maps_url || "");
+          if (data.google_maps_embed_url !== undefined) setGoogleMapsEmbedUrl(data.google_maps_embed_url || "");
+          if (data.workshop_hours !== undefined) setWorkshopHours(data.workshop_hours || "");
 
           // Tab 4: Aturan PO & Rekening
           if (data.default_dp_percent != null) setDefaultDpPercent(data.default_dp_percent);
-          if (data.default_po_duration_crochet_days)
+          if (data.default_po_duration_crochet_days != null)
             setCrochetPoDays(data.default_po_duration_crochet_days);
-          if (data.default_po_duration_accessories_days)
+          if (data.default_po_duration_accessories_days != null)
             setAccessoriesPoDays(data.default_po_duration_accessories_days);
-          if (data.default_po_duration_souvenir_days)
+          if (data.default_po_duration_souvenir_days != null)
             setSouvenirPoDays(data.default_po_duration_souvenir_days);
           if (data.free_shipping_coverage) setFreeShippingCoverage(data.free_shipping_coverage);
           if (data.catalog_mode) setCatalogMode(data.catalog_mode);
 
-          if (Array.isArray(data.bank_accounts) && data.bank_accounts.length > 0) {
+          if (Array.isArray(data.bank_accounts)) {
             setBankAccounts(data.bank_accounts);
           }
         }
@@ -294,7 +288,6 @@ export default function AdminSettingsPage() {
 
         // Tab 2: Navbar & Footer
         brand_name: brandName.trim(),
-        tagline: navbarSubtitle.trim(),
         navbar_subtitle: navbarSubtitle.trim(),
         is_announcement_active: isAnnouncementActive,
         announcement_text: announcementText.trim(),
@@ -316,9 +309,9 @@ export default function AdminSettingsPage() {
 
         // Tab 4: Aturan PO & Rekening
         default_dp_percent: Number(defaultDpPercent) || 20,
-        default_po_duration_crochet_days: Number(crochetPoDays) || 30,
-        default_po_duration_accessories_days: Number(accessoriesPoDays) || 14,
-        default_po_duration_souvenir_days: Number(souvenirPoDays) || 14,
+        default_po_duration_crochet_days: crochetPoDays ? Number(crochetPoDays) : null,
+        default_po_duration_accessories_days: accessoriesPoDays ? Number(accessoriesPoDays) : null,
+        default_po_duration_souvenir_days: souvenirPoDays ? Number(souvenirPoDays) : null,
         free_shipping_coverage: freeShippingCoverage.trim(),
         catalog_mode: catalogMode,
         bank_accounts: bankAccounts,

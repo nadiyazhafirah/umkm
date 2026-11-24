@@ -1,7 +1,9 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { X, Loader2, Save, Tags } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import { addSubcategory, updateSubcategory } from "../../lib/supabase/subcategories";
+import { getCategories } from "../../lib/supabase/categories";
+import { PRODUCT_CATEGORIES } from "../../constants/categories";
 
 /**
  * Modal Tambah & Edit Subkategori Kriya Shafina Craft
@@ -43,16 +45,35 @@ function SubcategoryModalContent({ onClose, onSuccess, subcategoryToEdit, availa
   const isEditing = Boolean(subcategoryToEdit);
 
   // Langkah 1: Inisialisasi formulir state
+  const [categoriesList, setCategoriesList] = useState(
+    Array.isArray(availableCategories) && availableCategories.length > 0 ? availableCategories : []
+  );
   const [subcategoryId, setSubcategoryId] = useState(subcategoryToEdit?.id || "");
   const [name, setName] = useState(subcategoryToEdit?.name || "");
   const [selectedCategoryIds, setSelectedCategoryIds] = useState(
     Array.isArray(subcategoryToEdit?.categoryIds) ? subcategoryToEdit.categoryIds : []
   );
+  const [poDurationDays, setPoDurationDays] = useState(subcategoryToEdit?.poDurationDays || 14);
   const [displayOrder, setDisplayOrder] = useState(subcategoryToEdit?.displayOrder || 1);
   const [isActive, setIsActive] = useState(subcategoryToEdit?.isActive !== false);
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
+
+  // Ambil data kategori induk segar dari Supabase jika belum tersedia
+  useEffect(() => {
+    let ignore = false;
+    if (!availableCategories || availableCategories.length === 0) {
+      getCategories({ activeOnly: false }).then((data) => {
+        if (!ignore && Array.isArray(data) && data.length > 0) {
+          setCategoriesList(data);
+        }
+      });
+    }
+    return () => {
+      ignore = true;
+    };
+  }, [availableCategories]);
 
   // Langkah 2: Helper slug generator untuk ID subkategori baru
   function handleNameChange(newName) {
@@ -101,6 +122,7 @@ function SubcategoryModalContent({ onClose, onSuccess, subcategoryToEdit, availa
         id: subcategoryId.trim().toLowerCase(),
         name: name.trim(),
         categoryIds: selectedCategoryIds,
+        poDurationDays: Number(poDurationDays) > 0 ? Number(poDurationDays) : 14,
         displayOrder: Number(displayOrder) || 1,
         isActive,
       };
@@ -121,8 +143,11 @@ function SubcategoryModalContent({ onClose, onSuccess, subcategoryToEdit, availa
     }
   }
 
-  // Saring kategori utama yang valid (selain 'all')
-  const validParentCategories = availableCategories.filter((c) => c.id !== "all");
+  // Saring kategori utama yang valid (selain 'all'), fallback ke PRODUCT_CATEGORIES jika Supabase belum ada kategori kustom
+  const validParentCategories =
+    categoriesList && categoriesList.length > 0
+      ? categoriesList.filter((c) => c.id !== "all")
+      : PRODUCT_CATEGORIES.filter((c) => c.id !== "all");
 
   return (
     <motion.div
@@ -248,8 +273,34 @@ function SubcategoryModalContent({ onClose, onSuccess, subcategoryToEdit, availa
           </div>
         </div>
 
-        {/* Baris Urutan Tampilan & Status Aktif */}
+        {/* Baris Durasi PO & Urutan Tampilan */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-[#EFE6E9]">
+          <div className="space-y-1.5 p-3 rounded-xl bg-[#FAF6F7] border border-[#F3D9DE]">
+            <div className="flex items-center justify-between">
+              <label className="font-semibold text-xs text-[#2E2427]">
+                Estimasi PO (Hari) <span className="text-[#B84A5E]">*</span>
+              </label>
+              <span className="text-[10px] text-[#B84A5E] font-medium">Bawaan Produk</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <input
+                type="number"
+                min="1"
+                max="120"
+                value={poDurationDays}
+                onChange={(e) => setPoDurationDays(e.target.value)}
+                required
+                className="w-20 h-9 px-3 rounded-lg bg-white border border-[#E0D4D8] text-xs text-[#2E2427] font-semibold tabular-nums focus:outline-hidden focus:border-[#B84A5E]"
+              />
+              <span className="text-[11px] text-[#6E6266] leading-tight">
+                Hari kerja pengerjaan.
+              </span>
+            </div>
+            <p className="text-[10px] text-[#8C8084] leading-tight pt-0.5">
+              Semua produk berkatalog ini otomatis memakai durasi ini.
+            </p>
+          </div>
+
           <div className="space-y-1.5">
             <label className="font-semibold text-[#2E2427]">Urutan Tampilan</label>
             <input
@@ -260,27 +311,28 @@ function SubcategoryModalContent({ onClose, onSuccess, subcategoryToEdit, availa
               className="w-full h-10 px-3.5 rounded-xl bg-[#FAF6F7] border border-[#E0D4D8] text-[#2E2427] focus:outline-hidden focus:border-[#B84A5E] focus:bg-white transition-colors"
             />
           </div>
+        </div>
 
-          <div className="space-y-1.5">
-            <label className="font-semibold text-[#2E2427]">Status Tampil Publik</label>
-            <div className="flex items-center gap-2 h-10">
-              <button
-                type="button"
-                onClick={() => setIsActive(!isActive)}
-                className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
-                  isActive ? "bg-[#B84A5E]" : "bg-[#D8CACE]"
+        {/* Status Tampil Publik */}
+        <div className="space-y-1.5 pt-1">
+          <label className="font-semibold text-[#2E2427]">Status Tampil Publik</label>
+          <div className="flex items-center gap-2 h-10">
+            <button
+              type="button"
+              onClick={() => setIsActive(!isActive)}
+              className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
+                isActive ? "bg-[#B84A5E]" : "bg-[#D8CACE]"
+              }`}
+            >
+              <span
+                className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
+                  isActive ? "translate-x-6" : "translate-x-1"
                 }`}
-              >
-                <span
-                  className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
-                    isActive ? "translate-x-6" : "translate-x-1"
-                  }`}
-                />
-              </button>
-              <span className="text-xs text-[#6E6266]">
-                {isActive ? "Aktif di Etalase" : "Disembunyikan"}
-              </span>
-            </div>
+              />
+            </button>
+            <span className="text-xs text-[#6E6266]">
+              {isActive ? "Aktif di Etalase" : "Disembunyikan"}
+            </span>
           </div>
         </div>
 

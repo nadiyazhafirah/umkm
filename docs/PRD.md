@@ -132,9 +132,9 @@ Sistem pemesanan Shafina Craft mengakomodasi 3 niat beli (*buyer intent*) pelang
 
 2. **Skenario 2: Custom Modifikasi dari Katalog (Portofolio Adaptif):**
    - **Karakteristik:** Pembeli menyukai model produk di katalog, tetapi ingin menyesuaikan warna benang, menambah inisial/nama, atau produk katalog tersebut sedang berstatus PO.
-   - **Skema Pembayaran & Waktu:** Otomatis masuk status **Pre-Order (PO)** dengan estimasi durasi kategori (Rajutan ~30 hari, Aksesoris/Souvenir ~14 hari) dan skema **Wajib DP minimal 20%** (sisa 80% dilunasi saat barang selesai dibuat sebelum dikirim).
+   - **Skema Pembayaran & Waktu:** Otomatis masuk status **Pre-Order (PO)** dengan estimasi durasi fleksibel sesuai tingkat kerumitan fisik produk (Hierarki 3-Tingkat: spesifik produk `po_duration_days`, atau default kategori `default_po_days`: Rajutan ~30 hari, Aksesoris/Souvenir ~14 hari) dan skema **Wajib DP minimal 20%** (sisa 80% dilunasi saat barang selesai dibuat sebelum dikirim).
    - **Formulir:** Menampilkan produk acuan, pilihan palet warna pastel toko / warna kustom, kolom input inisial nama bordir, serta catatan penyesuaian ukuran/tali.
-   - **Format WhatsApp:** Menghasilkan draf pesanan PO kustom dengan rincian modifikasi, estimasi waktu, rincian DP 20% & sisa 80%, serta nomor rekening DP.
+   - **Format WhatsApp:** Menghasilkan draf pesanan PO kustom dengan rincian modifikasi, estimasi waktu presisi produk, rincian DP 20% & sisa 80%, serta nomor rekening DP.
 
 3. **Skenario 3: Custom Bebas dengan Foto Referensi Sendiri (Bespoke Custom):**
    - **Karakteristik:** Pembeli membawa model/desain impian sendiri dari Pinterest, Instagram, atau sketsa pribadi melalui tombol *"Konsultasi Desain Custom"*.
@@ -217,15 +217,15 @@ Untuk memenuhi kebutuhan pembelian lebih dari 1 jenis produk dalam 1 pesanan (mi
   - Akun Google lain yang tidak terdaftar otomatis dibatalkan sesinya (*sign out*) dan diarahkan kembali dengan notifikasi ramah tanpa kebocoran informasi teknis internal.
 - **Sesi Login Terenkripsi:** Menggunakan token sesi JWT aman dari Supabase Auth dengan listener status sesi otomatis (`onAuthStateChange`).
 
-#### B. Manajemen Produk (CRUD)
-- **Tambah Produk Baru:**
-  - Form nama produk, kategori (Souvenir, Aksesoris, Rajutan).
+#### B. Manajemen Produk (CRUD Ringkas & Cepat)
+- **Tambah / Edit Produk:**
+  - Form nama produk, kategori utama (Souvenir, Aksesoris, Rajutan, dll.) dan subkategori cerdas.
   - Tipe ketersediaan: *Ready Stock* vs *Custom / Pre-Order*.
-  - Pengaturan durasi PO: Secara default mengikuti estimasi kategori (Rajut: 30 hari, Aksesoris/Souvenir: 14 hari), dengan opsi kustom jika produk membutuhkan waktu khusus.
+  - **Durasi PO Otomatis:** Modal produk dirancang ringkas tanpa input manual durasi PO; estimasi pengerjaan otomatis mengikuti subkategori yang dipilih (misal: Subkategori *Tas Rajut* ~30 hari, *Boneka* ~14 hari, *Gantungan Kunci* ~7 hari) atau default kategori utama jika tanpa subkategori.
   - Input harga dinamis (harga tetap, opsi "Mulai dari", atau centang *"Sembunyikan Harga / Wajib Konsultasi WA"*).
   - Upload file foto langsung dari galeri HP atau laptop (otomatis dikompresi ke WebP sebelum disimpan ke cloud storage).
   - Deskripsi singkat produk.
-- **Edit Produk:** Memperbarui harga, mengganti foto, menyesuaikan durasi PO, atau mengubah status ketersediaan sewaktu-waktu.
+- **Edit Produk:** Memperbarui harga, mengganti foto, menyesuaikan subkategori, atau mengubah status ketersediaan sewaktu-waktu.
 - **Hapus / Arsipkan Produk:** Menghilangkan produk yang sudah tidak diproduksi lagi dari katalog publik.
 
 #### C. Manajemen Kategori Kriya (Category Management / CRUD)
@@ -234,9 +234,10 @@ Halaman khusus bagi pemilik usaha untuk mengelola kelompok dan kategori produk s
 - **Tambah / Edit Kategori:** Form ID slug unik (huruf kecil tanpa spasi), nama kategori, deskripsi, estimasi standar hari PO, label teks durasi PO, unggah foto sampul kategori ke Supabase Storage, urutan angka, dan switch tampil di etalase (`isActive`).
 - **Urutan Tampilan & Status Aktif:** Memungkinkan admin mengatur prioritas urutan kartu kategori di halaman beranda dan katalog, serta menyembunyikan kategori sementara saat tidak menerima pesanan.
 - **Hapus Kategori:** Menghapus kategori kriya dengan konfirmasi aman (tanpa menghapus produk yang sudah ada di database).
-- **Sistem Subkategori Dinamis Multi-Induk (Cross-Category):**
+- **Sistem Subkategori Dinamis Multi-Induk & Durasi PO Terpusat:**
   - Mengelola subkategori kriya terpadu dalam tab khusus di menu Manajemen Kategori.
   - Mendukung relasi multi-parent: sebuah subkategori (misal: "Bros Rajutan") dapat terhubung ke lebih dari satu kategori utama sekaligus ("Bros" dan "Rajutan").
+  - Menetapkan estimasi pengerjaan PO per subkategori (`po_duration_days`), sehingga seluruh produk yang menggunakan subkategori ini otomatis menggunakan estimasi waktu tersebut secara konsisten.
   - Produk yang memilih subkategori multi-induk otomatis terasosiasi dan muncul di seluruh kategori induk yang terhubung pada halaman etalase katalog publik.
 
 #### D. Pengaturan Usaha & Tampilan Landing Page Terpadu (4-Tab Layout)
@@ -295,11 +296,11 @@ Halaman khusus bagi pemilik usaha untuk menambah, mengedit, dan mengatur butir t
 | No | Parameter | Aturan Bisnis |
 |:---|:---|:---|
 | 1 | **Kategori Produk** | Souvenir, Aksesoris, Rajutan. |
-| 2 | **Estimasi Waktu PO Berbasis Kategori** | - **Rajutan:** Standar pengerjaan default adalah **1 bulan** (30 hari).<br>- **Aksesoris & Souvenir:** Standar pengerjaan default adalah **1-2 minggu** (7-14 hari).<br>- *Catatan:* Nilai estimasi dapat diubah secara global melalui Pengaturan Usaha di Admin Dashboard atau ditentukan secara khusus per produk. |
+| 2 | **Estimasi Waktu PO Berbasis Subkategori** | Menerapkan **Hierarki Durasi Terpadu**:<br>1. **Prioritas 1 (Subkategori Produk):** Mengikuti nilai `po_duration_days` pada subkategori produk (misal: Tas Rajut 30 hari, Boneka 14 hari, Gantungan Kunci 7 hari).<br>2. **Prioritas 2 (Kategori Induk / Fallback):** Nilai `default_po_days` pada tabel kategori (Rajutan 30 hari, Aksesoris/Souvenir 14 hari) untuk produk tanpa subkategori.<br>3. **Prioritas 3 (Global Usaha):** Pengaturan durasi standar di Pengaturan Usaha (`business_settings`). |
 | 3 | **Skema Pembayaran & DP** | **Ready Stock:** **TIDAK ADA DP** (Pembayaran langsung lunas 100% di awal sebelum dikirim).<br>**Pre-Order (PO):** Wajib Down Payment (DP) minimal **20%** dari total estimasi harga, dengan sisa pelunasan (80%) dilakukan setelah produk selesai dibuat sebelum pengiriman. |
 | 4 | **Ketentuan Ongkos Kirim** | **Gratis Ongkir** untuk wilayah sekitaran Kota Padang. Di luar Kota Padang, tarif ekspedisi ditanggung oleh pemesan (JNE/J&T/SiCepat). |
 | 5 | **Sifat Harga & Model Katalog Hybrid** | Fleksibel / Dinamis (*Price subject to change*). Menerapkan Model Hybrid Adaptif (Opsi C): mendukung harga tetap, harga rentang *"Mulai dari Rp..."*, serta opsi sembunyikan harga (*"Harga Kustom Konsultasi"*) per produk atau mode toko global (*hybrid*, *ecommerce*, *gallery*). |
-| 6 | **Kelengkapan Profil Usaha** | Seluruh data operasional (Nama brand, tagline, deskripsi, alamat lengkap Padang, link Google Maps, kontak WA, rekening transfer bank, dan link medsos) dikelola penuh oleh admin melalui dashboard. |
+| 6 | **Kelengkapan Profil Usaha** | Seluruh data operasional (Nama brand, subtitle slogan navbar, deskripsi, alamat lengkap Padang, link Google Maps, kontak WA, rekening transfer bank, dan link medsos) dikelola penuh oleh admin melalui dashboard. |
 | 7 | **Finalisasi Transaksi** | Dilakukan via WhatsApp Admin untuk konfirmasi detail desain, validasi bukti transfer pembayaran/DP, dan update progres pengerjaan kriya. |
 | 8 | **Manajemen Testimoni Terpusat** | Konten ulasan pelanggan dikelola secara dinamis melalui dashboard admin (bukan hardcoded), dengan kontrol kurasi, rating bintang, asal kota, dan upload bukti ulasan. |
 | 9 | **Standar Rekayasa Junior-Friendly & Pemisahan Error** | Identifier teknis 100% Bahasa Inggris standar industri. Komentar kode 100% Bahasa Indonesia edukatif bernomor langkah. Pesan error antarmuka pengguna wajib aman, ramah, dan bebas kebocoran teknis, sedangkan pencatatan teknis pengembang mencatat log lengkap untuk debugging. |

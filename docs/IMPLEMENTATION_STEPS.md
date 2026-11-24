@@ -143,7 +143,7 @@ CREATE TABLE IF NOT EXISTS public.faqs (
 CREATE TABLE IF NOT EXISTS public.business_settings (
     id VARCHAR(50) PRIMARY KEY DEFAULT 'default',
     brand_name VARCHAR(100) NOT NULL DEFAULT 'Shafina Craft',
-    tagline VARCHAR(255) DEFAULT 'Kriya & Rajutan Handmade Cantik Khas Kota Padang',
+    navbar_subtitle VARCHAR(255) DEFAULT 'Kriya & Rajutan Padang',
     description TEXT DEFAULT 'UMKM Kriya dan Rajutan tangan teliti berbasis di Kota Padang.',
     logo_url TEXT,
     whatsapp_number VARCHAR(20) NOT NULL DEFAULT '6281234567890',
