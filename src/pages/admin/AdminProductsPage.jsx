@@ -12,12 +12,16 @@ import {
 } from "lucide-react";
 import ProductModal from "../../components/admin/ProductModal";
 import { getProducts, updateProduct, deleteProduct } from "../../lib/supabase/products";
+import { getCategories } from "../../lib/supabase/categories";
+import { getSubcategories } from "../../lib/supabase/subcategories";
 import { PRODUCT_CATEGORIES } from "../../constants/categories";
 import { formatRupiah } from "../../lib/utils/whatsapp";
 
 // Langkah 1: Komponen halaman manajemen produk kriya di dashboard pengelola
 export default function AdminProductsPage() {
   const [products, setProducts] = useState([]);
+  const [categoriesList, setCategoriesList] = useState(PRODUCT_CATEGORIES);
+  const [subcategoriesList, setSubcategoriesList] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState("");
   const [refreshIndex, setRefreshIndex] = useState(0);
@@ -41,9 +45,27 @@ export default function AdminProductsPage() {
 
     async function fetchProducts() {
       try {
-        const data = await getProducts({ category: "all", status: "all" });
+        const [productsData, categoriesData, subcategoriesData] = await Promise.all([
+          getProducts({ category: "all", status: "all" }),
+          getCategories({ activeOnly: false }),
+          getSubcategories({ activeOnly: false }),
+        ]);
         if (!ignore) {
-          setProducts(data);
+          setProducts(productsData);
+          if (Array.isArray(subcategoriesData)) {
+            setSubcategoriesList(subcategoriesData);
+          }
+          if (Array.isArray(categoriesData) && categoriesData.length > 0) {
+            setCategoriesList([
+              { id: "all", label: "Semua Kategori" },
+              ...categoriesData.map((c) => ({
+                id: c.id,
+                label: c.name || c.label,
+                defaultPoDays: c.defaultPoDays,
+                defaultPoText: c.defaultPoText,
+              })),
+            ]);
+          }
           setIsLoading(false);
         }
       } catch (error) {
@@ -139,7 +161,7 @@ export default function AdminProductsPage() {
 
   // Label kategori ramah pengguna
   function getCategoryLabel(catId) {
-    const found = PRODUCT_CATEGORIES.find((c) => c.id === catId);
+    const found = categoriesList.find((c) => c.id === catId);
     return found ? found.label : catId;
   }
 
@@ -209,11 +231,10 @@ export default function AdminProductsPage() {
               <button
                 key={st.id}
                 onClick={() => setSelectedStatus(st.id)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-colors ${
-                  selectedStatus === st.id
+                className={`px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-colors ${selectedStatus === st.id
                     ? "bg-[#2E2427] text-white"
                     : "bg-[#FAF6F7] text-[#6E6266] hover:bg-[#F3E8EB]"
-                }`}
+                  }`}
               >
                 {st.label}
               </button>
@@ -224,15 +245,14 @@ export default function AdminProductsPage() {
         {/* Filter Kategori */}
         <div className="flex items-center gap-1.5 overflow-x-auto pt-1 border-t border-[#EFE6E9]">
           <span className="text-xs text-[#8C8084] font-medium hidden sm:inline mr-1">Kategori:</span>
-          {PRODUCT_CATEGORIES.map((cat) => (
+          {categoriesList.map((cat) => (
             <button
               key={cat.id}
               onClick={() => setSelectedCategory(cat.id)}
-              className={`px-3 py-1 rounded-lg text-xs font-medium whitespace-nowrap transition-colors ${
-                selectedCategory === cat.id
+              className={`px-3 py-1 rounded-lg text-xs font-medium whitespace-nowrap transition-colors ${selectedCategory === cat.id
                   ? "bg-[#FBF0F2] text-[#B84A5E] border border-[#F3D9DE]"
                   : "text-[#6E6266] hover:text-[#2E2427] hover:bg-[#FAF6F7]"
-              }`}
+                }`}
             >
               {cat.label}
             </button>
@@ -326,13 +346,21 @@ export default function AdminProductsPage() {
 
                       {/* Harga */}
                       <td className="py-3 px-4">
-                        <p className="font-semibold text-sm text-[#2E2427] tabular-nums">
-                          {formatRupiah(product.price)}
-                        </p>
-                        {product.is_starting_price && (
-                          <span className="text-[10px] text-[#B84A5E] font-medium">
-                            Mulai dari
+                        {product.hide_price ? (
+                          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#FBF0F2] text-[#B84A5E] border border-[#F3D9DE]">
+                            Konsultasi WA
                           </span>
+                        ) : (
+                          <>
+                            <p className="font-semibold text-sm text-[#2E2427] tabular-nums">
+                              {formatRupiah(product.price)}
+                            </p>
+                            {product.is_starting_price && (
+                              <span className="text-[10px] text-[#B84A5E] font-medium">
+                                Mulai dari
+                              </span>
+                            )}
+                          </>
                         )}
                       </td>
 
@@ -342,11 +370,10 @@ export default function AdminProductsPage() {
                           type="button"
                           onClick={() => handleToggleStatus(product)}
                           title="Klik untuk mengubah status Ready Stock / PO"
-                          className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium border transition-colors ${
-                            isReady
+                          className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium border transition-colors ${isReady
                               ? "bg-[#E8F5E9] text-[#2E7D32] border-[#C8E6C9] hover:bg-[#C8E6C9]"
                               : "bg-[#FFF8E1] text-[#F57F17] border-[#FFE082] hover:bg-[#FFE082]"
-                          }`}
+                            }`}
                         >
                           <span className={`w-1.5 h-1.5 rounded-full ${isReady ? "bg-[#2E7D32]" : "bg-[#F57F17]"}`} />
                           <span>{isReady ? "Ready Stock" : "Pre-Order"}</span>
@@ -364,11 +391,10 @@ export default function AdminProductsPage() {
                           type="button"
                           onClick={() => handleToggleFeatured(product)}
                           aria-label={product.is_featured ? "Hapus dari favorit" : "Jadikan favorit"}
-                          className={`p-1.5 rounded-lg transition-colors ${
-                            product.is_featured
+                          className={`p-1.5 rounded-lg transition-colors ${product.is_featured
                               ? "text-amber-500 hover:text-amber-600 bg-amber-50"
                               : "text-[#8C8084] hover:text-[#2E2427] hover:bg-[#FAF6F7]"
-                          }`}
+                            }`}
                         >
                           <Star className={`w-4 h-4 ${product.is_featured ? "fill-amber-400" : ""}`} />
                         </button>
@@ -451,12 +477,20 @@ export default function AdminProductsPage() {
                       </p>
 
                       <div className="flex items-baseline gap-1 mt-1.5">
-                        {product.is_starting_price && (
-                          <span className="text-[10px] text-[#B84A5E] font-medium">Mulai dari</span>
+                        {product.hide_price ? (
+                          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#FBF0F2] text-[#B84A5E] border border-[#F3D9DE]">
+                            Konsultasi WA
+                          </span>
+                        ) : (
+                          <>
+                            {product.is_starting_price && (
+                              <span className="text-[10px] text-[#B84A5E] font-medium">Mulai dari</span>
+                            )}
+                            <span className="font-bold text-sm text-[#2E2427] tabular-nums">
+                              {formatRupiah(product.price)}
+                            </span>
+                          </>
                         )}
-                        <span className="font-bold text-sm text-[#2E2427] tabular-nums">
-                          {formatRupiah(product.price)}
-                        </span>
                       </div>
                     </div>
                   </div>
@@ -466,11 +500,10 @@ export default function AdminProductsPage() {
                     <button
                       type="button"
                       onClick={() => handleToggleStatus(product)}
-                      className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium border ${
-                        isReady
+                      className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium border ${isReady
                           ? "bg-[#E8F5E9] text-[#2E7D32] border-[#C8E6C9]"
                           : "bg-[#FFF8E1] text-[#F57F17] border-[#FFE082]"
-                      }`}
+                        }`}
                     >
                       <span className={`w-1.5 h-1.5 rounded-full ${isReady ? "bg-[#2E7D32]" : "bg-[#F57F17]"}`} />
                       <span>{isReady ? "Ready Stock" : `PO (~${product.po_duration_days || 14}h)`}</span>
@@ -512,6 +545,8 @@ export default function AdminProductsPage() {
         onClose={() => setIsModalOpen(false)}
         onSuccess={handleReload}
         productToEdit={productToEdit}
+        availableCategories={categoriesList}
+        availableSubcategories={subcategoriesList}
       />
 
       {/* =========================================================================

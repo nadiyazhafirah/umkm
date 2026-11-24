@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { motion, AnimatePresence } from "motion/react";
 import { X, Sparkles, MapPin, Clock } from "lucide-react";
 import { FaWhatsapp } from "react-icons/fa6";
@@ -8,14 +9,6 @@ export default function MobileDrawer({ isOpen, onClose, onOpenCustomModal, whats
   const generalWhatsappUrl = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(
     "Halo Shafina Craft, saya ingin berkonsultasi seputar pesanan kriya dan rajutan handmade."
   )}`;
-
-  const navLinks = [
-    { href: "#hero", label: "Beranda" },
-    { href: "#terms", label: "Ketentuan & Durasi PO" },
-    { href: "#testimonials", label: "Cerita & Ulasan Pembeli" },
-    { href: "#faqs", label: "Tanya Jawab (FAQ)" },
-    { href: "#location", label: "Lokasi Workshop Padang" },
-  ];
 
   return (
     <AnimatePresence>
@@ -73,19 +66,51 @@ export default function MobileDrawer({ isOpen, onClose, onOpenCustomModal, whats
                 </button>
               </div>
 
-              {/* Daftar Tautan Navigasi */}
-              <nav className="mt-5 flex flex-col gap-1">
-                {navLinks.map((link) => (
-                  <a
-                    key={link.href}
-                    href={link.href}
-                    onClick={onClose}
-                    className="px-3.5 py-3 rounded-xl text-sm font-semibold text-[#2E2427] hover:bg-[#FBF0F2] hover:text-[#B84A5E] active:bg-[#F4E1E5] transition-colors min-h-[44px] flex items-center"
-                  >
-                    {link.label}
-                  </a>
-                ))}
-              </nav>
+              {/* Daftar Tautan Navigasi Terstruktur */}
+              <div className="mt-5 space-y-4">
+                <div>
+                  <p className="px-3 text-[11px] font-semibold text-[#8C8084] uppercase tracking-wider mb-1.5">
+                    Menu Navigasi
+                  </p>
+                  <nav className="flex flex-col gap-0.5">
+                    <Link
+                      to="/"
+                      onClick={onClose}
+                      className="px-3.5 py-2.5 rounded-xl text-sm font-semibold text-[#2E2427] hover:bg-[#FBF0F2] hover:text-[#B84A5E] active:bg-[#F4E1E5] transition-colors min-h-[44px] flex items-center"
+                    >
+                      Beranda
+                    </Link>
+                    <Link
+                      to="/katalog"
+                      onClick={onClose}
+                      className="px-3.5 py-2.5 rounded-xl text-sm font-semibold text-[#2E2427] hover:bg-[#FBF0F2] hover:text-[#B84A5E] active:bg-[#F4E1E5] transition-colors min-h-[44px] flex items-center"
+                    >
+                      Katalog
+                    </Link>
+                    <Link
+                      to="/galeri"
+                      onClick={onClose}
+                      className="px-3.5 py-2.5 rounded-xl text-sm font-semibold text-[#2E2427] hover:bg-[#FBF0F2] hover:text-[#B84A5E] active:bg-[#F4E1E5] transition-colors min-h-[44px] flex items-center"
+                    >
+                      Galeri
+                    </Link>
+                    <Link
+                      to="/ketentuan"
+                      onClick={onClose}
+                      className="px-3.5 py-2.5 rounded-xl text-sm font-semibold text-[#2E2427] hover:bg-[#FBF0F2] hover:text-[#B84A5E] active:bg-[#F4E1E5] transition-colors min-h-[44px] flex items-center"
+                    >
+                      Ketentuan
+                    </Link>
+                    <Link
+                      to="/tentang"
+                      onClick={onClose}
+                      className="px-3.5 py-2.5 rounded-xl text-sm font-semibold text-[#2E2427] hover:bg-[#FBF0F2] hover:text-[#B84A5E] active:bg-[#F4E1E5] transition-colors min-h-[44px] flex items-center"
+                    >
+                      Tentang
+                    </Link>
+                  </nav>
+                </div>
+              </div>
 
               {/* Tombol Aksi Cepat Konsultasi Desain Custom */}
               <div className="mt-6 pt-5 border-t border-[#EFE6E9] space-y-2.5">

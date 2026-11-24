@@ -1,15 +1,17 @@
 import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "motion/react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, MessageSquareQuote } from "lucide-react";
 import TestimonialCard from "./TestimonialCard";
+import CustomerReviewModal from "./CustomerReviewModal";
 import { getTestimonials } from "../../lib/supabase/testimonials";
 
-// Langkah 1: Komponen seksi ulasan pelanggan dengan Interactive Slide Carousel (auto-play & touch-friendly)
-export default function Testimonials() {
+// Langkah 1: Komponen seksi ulasan pelanggan dengan Interactive Slide Carousel & formulir testimoni customer
+export default function Testimonials({ products = [] }) {
   const [testimonials, setTestimonials] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
+  const [isReviewModalOpen, setIsReviewModalOpen] = useState(false);
 
   const touchStartXRef = useRef(0);
   const touchEndXRef = useRef(0);
@@ -83,12 +85,12 @@ export default function Testimonials() {
   }
 
   return (
-    <section id="testimonials" className="py-12 sm:py-16 lg:py-20 bg-[#FFF9F5]/50">
+    <section id="testimonials" className="py-12 sm:py-16 lg:py-20 bg-[#FFF9F5] border-b border-[#EFE6E9]/60">
       <div className="max-w-6xl mx-auto px-4 sm:px-6">
         {/* Header Seksi Bersih (Tanpa Badge Dekoratif Judul Sesuai Aturan AGENTS.md) */}
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8 sm:mb-12">
           <div className="max-w-2xl">
-            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-[#2E2427] leading-snug mb-2 sm:mb-3">
+            <h2 className="font-serif-heading text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-[#2E2427] leading-snug mb-2 sm:mb-3">
               Cerita &amp; Kepuasan Pelanggan
             </h2>
             <p className="text-sm sm:text-base text-[#6E6266] leading-relaxed">
@@ -96,27 +98,38 @@ export default function Testimonials() {
             </p>
           </div>
 
-          {/* Tombol Navigasi Desktop / Tablet */}
-          {testimonials.length > 1 && (
-            <div className="hidden sm:flex items-center gap-2">
-              <button
-                type="button"
-                onClick={handlePrev}
-                aria-label="Ulasan Sebelumnya"
-                className="w-10 h-10 rounded-xl bg-white border border-[#EFE6E9] hover:bg-[#FBF0F2] text-[#2E2427] flex items-center justify-center transition-colors cursor-pointer active:scale-95 shadow-2xs"
-              >
-                <ChevronLeft className="w-5 h-5" />
-              </button>
-              <button
-                type="button"
-                onClick={handleNext}
-                aria-label="Ulasan Berikutnya"
-                className="w-10 h-10 rounded-xl bg-white border border-[#EFE6E9] hover:bg-[#FBF0F2] text-[#2E2427] flex items-center justify-center transition-colors cursor-pointer active:scale-95 shadow-2xs"
-              >
-                <ChevronRight className="w-5 h-5" />
-              </button>
-            </div>
-          )}
+          {/* Tombol Aksi Tulis Ulasan & Navigasi Slide */}
+          <div className="flex items-center gap-2.5">
+            <button
+              type="button"
+              onClick={() => setIsReviewModalOpen(true)}
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white hover:bg-[#FBF0F2] text-[#B84A5E] border border-[#F3D9DE] text-xs sm:text-sm font-semibold shadow-2xs transition-all active:scale-95 cursor-pointer"
+            >
+              <MessageSquareQuote className="w-4 h-4" />
+              <span>Tulis Ulasan</span>
+            </button>
+
+            {testimonials.length > 1 && (
+              <div className="hidden sm:flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={handlePrev}
+                  aria-label="Ulasan Sebelumnya"
+                  className="w-10 h-10 rounded-xl bg-white border border-[#EFE6E9] hover:bg-[#FBF0F2] text-[#2E2427] flex items-center justify-center transition-colors cursor-pointer active:scale-95 shadow-2xs"
+                >
+                  <ChevronLeft className="w-5 h-5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={handleNext}
+                  aria-label="Ulasan Berikutnya"
+                  className="w-10 h-10 rounded-xl bg-white border border-[#EFE6E9] hover:bg-[#FBF0F2] text-[#2E2427] flex items-center justify-center transition-colors cursor-pointer active:scale-95 shadow-2xs"
+                >
+                  <ChevronRight className="w-5 h-5" />
+                </button>
+              </div>
+            )}
+          </div>
         </div>
 
         {/* Area Carousel Slide */}
@@ -194,6 +207,13 @@ export default function Testimonials() {
           </div>
         )}
       </div>
+
+      {/* Modal Formulir Tulis Ulasan Pembeli */}
+      <CustomerReviewModal
+        isOpen={isReviewModalOpen}
+        onClose={() => setIsReviewModalOpen(false)}
+        products={products}
+      />
     </section>
   );
 }

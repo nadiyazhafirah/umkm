@@ -16,6 +16,8 @@
   --color-text-muted: #75676B;
 
   --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --font-serif: 'Fraunces', Georgia, serif;
+  --font-heading: 'Fraunces', Georgia, serif;
 
   /* Motion & Easing Tokens */
   --ease-soft-out: cubic-bezier(0.16, 1, 0.3, 1);
@@ -54,4 +56,13 @@ body {
   background-color: var(--color-canvas);
   color: var(--color-text-main);
   font-family: var(--font-sans);
+}
+
+/* Utilitas Tipografi Dual-Font Soft Artisanal */
+.font-serif-heading {
+  font-family: 'Fraunces', Georgia, serif;
+}
+
+.font-sans-body {
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
 }

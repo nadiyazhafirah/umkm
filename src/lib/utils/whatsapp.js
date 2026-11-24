@@ -132,3 +132,23 @@ export function generateCartWhatsappUrl(phone, cartData) {
   const cleanPhone = (phone || "6281234567890").replace(/\D/g, "");
   return `https://wa.me/${cleanPhone}?text=${encodeURIComponent(message)}`;
 }
+
+// Langkah 4: Generator Pesan WhatsApp untuk Konsultasi Harga Produk Kriya (Model Hybrid Adaptif / Galeri Portofolio)
+export function generatePriceInquiryWhatsappUrl(phone, product) {
+  const cleanPhone = (phone || "6281234567890").replace(/\D/g, "");
+  const productName = product?.name || "Karya Kriya Rajutan";
+  const categoryLabel = product?.category === "crochet" ? "Rajutan" : product?.category === "accessories" ? "Aksesoris" : product?.category === "souvenir" ? "Souvenir" : "";
+
+  let message = "Halo Admin Shafina Craft, saya tertarik dengan produk kriya berikut di katalog website:\n\n";
+  message += `- Nama Produk: ${productName}\n`;
+  if (categoryLabel) {
+    message += `- Kategori: ${categoryLabel}\n`;
+  }
+  if (product?.po_duration_days) {
+    message += `- Estimasi Pengerjaan: ~${product.po_duration_days} hari\n`;
+  }
+  message += "\nBolehkah saya berkonsultasi mengenai estimasi harga, pilihan warna benang, atau penyesuaian kustom untuk karya ini?\n\n";
+  message += "Terima kasih!";
+
+  return `https://wa.me/${cleanPhone}?text=${encodeURIComponent(message)}`;
+}

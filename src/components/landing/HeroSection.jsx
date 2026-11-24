@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from "react";
+import { Link } from "react-router-dom";
 import { motion, AnimatePresence } from "motion/react";
 import {
   Sparkles,
@@ -106,40 +107,37 @@ export default function HeroSection({ onOpenCustomModal, settings }) {
               <span>Studio Kriya &amp; Rajutan Handmade Kota Padang</span>
             </div>
 
-            {/* Judul Utama (Display Headline Adaptif 3-Tingkatan) */}
-            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-[#2E2427] leading-[1.18] sm:leading-tight mb-4 sm:mb-5">
-              Sentuhan Rajutan Tangan Teliti untuk Hadiah &amp; Souvenir Berkesan
+            {/* Judul Utama (Display Headline Adaptif 3-Tingkatan dengan Font Fraunces) */}
+            <h1 className="font-serif-heading text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-[#2E2427] leading-[1.18] sm:leading-tight mb-4 sm:mb-5">
+              {settings?.hero_headline || "Setiap Simpul Dirajut dengan Hati, Menemani Setiap Cerita"}
             </h1>
 
             {/* Subtitle / Deskripsi Pengantar */}
             <p className="text-sm sm:text-base lg:text-lg text-[#6E6266] leading-relaxed mb-6 sm:mb-8 max-w-2xl">
-              Shafina Craft menghadirkan karya rajutan, souvenir acara, dan aksesoris handmade berkualitas tinggi.
-              Tersedia pilihan produk siap kirim lunas tanpa DP dan layanan pre-order custom dengan komitmen pengerjaan
-              serta DP 20% yang transparan.
+              {settings?.hero_subtitle ||
+                "Shafina Craft menghadirkan karya kriya dan rajutan handmade berkualitas tinggi khas Kota Padang. Tersedia koleksi siap kirim dengan harga pasti serta layanan pesanan custom warna benang, bordir inisial nama, hingga souvenir acara istimewa dengan komitmen DP 20% yang transparan."}
             </p>
 
-            {/* Tombol Aksi Utama (CTAs Ergonomis) */}
+            {/* Tombol Aksi Utama (CTAs Ergonomis: Jelajahi Koleksi & Konsultasi Custom) */}
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 mb-8 sm:mb-10">
+              <Link
+                to="/katalog"
+                className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl text-sm font-semibold text-white bg-[#B84A5E] hover:bg-[#A33D50] active:scale-[0.98] transition-all shadow-xs cursor-pointer min-h-[48px]"
+              >
+                <span>{settings?.hero_cta_primary || "Jelajahi Koleksi"}</span>
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+
               <motion.button
                 type="button"
                 whileHover={{ scale: 1.02 }}
                 whileTap={{ scale: 0.98 }}
                 onClick={onOpenCustomModal}
-                className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl text-sm font-semibold text-white bg-[#B84A5E] hover:bg-[#A33D50] active:scale-[0.98] transition-all shadow-xs cursor-pointer min-h-[48px]"
-              >
-                <Sparkles className="w-4 h-4" />
-                <span>Konsultasi Desain Custom</span>
-              </motion.button>
-
-              <motion.a
-                href="#terms"
-                whileHover={{ scale: 1.02 }}
-                whileTap={{ scale: 0.98 }}
                 className="inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl text-sm font-semibold text-[#2E2427] bg-white hover:bg-[#FBF0F2] active:bg-[#F4E1E5] border border-[#EFE6E9] active:scale-[0.98] transition-all cursor-pointer min-h-[48px]"
               >
-                <span>Pelajari Alur Pre-Order</span>
-                <ArrowRight className="w-4 h-4 text-[#6E6266]" />
-              </motion.a>
+                <Sparkles className="w-4 h-4 text-[#B84A5E]" />
+                <span>{settings?.hero_cta_secondary || "Konsultasi Desain Custom"}</span>
+              </motion.button>
             </div>
 
             {/* Butir Keunggulan Utama Studio (Mobile-First 3 Baris / Tablet 3 Kolom) */}
@@ -230,10 +228,10 @@ export default function HeroSection({ onOpenCustomModal, settings }) {
                   <span>{activeSlide.bottomBadge || settings?.city || "Kota Padang"}</span>
                 </motion.div>
 
-                {/* Judul Karya Slide Aktif (Pojok Kiri Bawah) */}
+                {/* Judul Karya Slide Aktif (Pojok Kiri Bawah dengan Font Fraunces) */}
                 {activeSlide.title && (
                   <div className="absolute bottom-3.5 left-3.5 z-20 text-white drop-shadow-sm pointer-events-none">
-                    <p className="text-xs sm:text-sm font-bold truncate max-w-[190px] sm:max-w-[220px]">
+                    <p className="font-serif-heading text-xs sm:text-sm font-bold truncate max-w-[190px] sm:max-w-[220px]">
                       {activeSlide.title}
                     </p>
                   </div>

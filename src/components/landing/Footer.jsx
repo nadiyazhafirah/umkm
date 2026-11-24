@@ -1,11 +1,13 @@
+import { Link } from "react-router-dom";
 import { MapPin, Phone, Clock, ArrowUp } from "lucide-react";
-import { FaInstagram, FaTiktok, FaWhatsapp } from "react-icons/fa6";
+import { FaInstagram, FaTiktok, FaFacebook, FaWhatsapp } from "react-icons/fa6";
 
 // Langkah 1: Komponen footer studio kriya publik Shafina Craft
 export default function Footer({ settings }) {
   const brandName = settings?.brand_name || "Shafina Craft";
-  const tagline = settings?.tagline || "Kriya & Rajutan Handmade Cantik Khas Kota Padang";
+  const tagline = settings?.navbar_subtitle || settings?.tagline || "Kriya & Rajutan Handmade Cantik Khas Kota Padang";
   const description =
+    settings?.footer_description ||
     settings?.description ||
     "UMKM Kriya dan Rajutan tangan teliti berbasis di Kota Padang, memadukan estetika warna pastel lembut dengan kualitas buatan tangan yang tahan lama.";
   const fullAddress =
@@ -15,6 +17,9 @@ export default function Footer({ settings }) {
   const cleanPhone = rawPhone.replace(/\D/g, "");
   const instagramUrl = settings?.instagram_url || "https://instagram.com/shafinacraft";
   const tiktokUrl = settings?.tiktok_url || "https://tiktok.com/@shafinacraft";
+  const facebookUrl = settings?.facebook_url || "https://facebook.com/shafinacraft";
+  const copyrightText =
+    settings?.copyright_text || "Hak Cipta Terpelihara. Dibuat dengan cinta di Kota Padang.";
   const workshopHours = settings?.workshop_hours || "Senin - Sabtu: 09.00 - 17.00 WIB";
 
   const whatsappUrl = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(
@@ -76,6 +81,18 @@ export default function Footer({ settings }) {
                 <FaTiktok className="w-4 h-4" />
               </a>
 
+              {facebookUrl && (
+                <a
+                  href={facebookUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Kunjungi Facebook Resmi Shafina Craft"
+                  className="w-9 h-9 rounded-xl bg-[#FFF9F5] border border-[#EFE6E9] hover:bg-[#FBF0F2] hover:text-[#1877F2] text-[#2E2427] flex items-center justify-center transition-colors shadow-2xs"
+                >
+                  <FaFacebook className="w-4 h-4" />
+                </a>
+              )}
+
               <a
                 href={whatsappUrl}
                 target="_blank"
@@ -93,29 +110,29 @@ export default function Footer({ settings }) {
             <h4 className="text-xs font-bold text-[#2E2427] uppercase tracking-wider">Navigasi Studio</h4>
             <ul className="space-y-2 text-xs sm:text-sm">
               <li>
-                <a href="#hero" className="text-[#6E6266] hover:text-[#B84A5E] transition-colors">
+                <Link to="/" className="text-[#6E6266] hover:text-[#B84A5E] transition-colors">
                   Beranda
-                </a>
+                </Link>
               </li>
               <li>
-                <a href="#terms" className="text-[#6E6266] hover:text-[#B84A5E] transition-colors">
-                  Ketentuan Pre-Order
-                </a>
+                <Link to="/katalog" className="text-[#6E6266] hover:text-[#B84A5E] transition-colors">
+                  Katalog Produk
+                </Link>
               </li>
               <li>
-                <a href="#testimonials" className="text-[#6E6266] hover:text-[#B84A5E] transition-colors">
-                  Cerita Pembeli
-                </a>
+                <Link to="/galeri" className="text-[#6E6266] hover:text-[#B84A5E] transition-colors">
+                  Galeri Kriya
+                </Link>
               </li>
               <li>
-                <a href="#faqs" className="text-[#6E6266] hover:text-[#B84A5E] transition-colors">
-                  Tanya Jawab (FAQ)
-                </a>
+                <Link to="/ketentuan" className="text-[#6E6266] hover:text-[#B84A5E] transition-colors">
+                  Ketentuan &amp; FAQ
+                </Link>
               </li>
               <li>
-                <a href="#location" className="text-[#6E6266] hover:text-[#B84A5E] transition-colors">
-                  Lokasi Workshop
-                </a>
+                <Link to="/tentang" className="text-[#6E6266] hover:text-[#B84A5E] transition-colors">
+                  Tentang Kami
+                </Link>
               </li>
             </ul>
           </div>
@@ -142,7 +159,7 @@ export default function Footer({ settings }) {
 
         {/* Hak Cipta & Tombol Kembali ke Atas */}
         <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#6E6266]">
-          <p>&copy; {new Date().getFullYear()} {brandName} Padang. Seluruh hak cipta dilindungi &bull; Foto karya kriya &amp; rajutan dikurasi untuk etalase studio.</p>
+          <p>&copy; {new Date().getFullYear()} {brandName}. {copyrightText}</p>
 
           <button
             type="button"

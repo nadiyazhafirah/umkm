@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { MapPin, Clock, Copy, Check, ExternalLink, Navigation } from "lucide-react";
+import { FaWhatsapp } from "react-icons/fa6";
 
 // Langkah 1: Komponen seksi workshop fisik Shafina Craft di Padang lengkap dengan iframe Google Maps
 export default function LocationMapSection({ settings }) {
@@ -22,6 +23,12 @@ export default function LocationMapSection({ settings }) {
       "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3989.351906491287!2d100.35888087658773!3d-0.8760946353187148!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x2fd4c742ddedda85%3A0x1bd6fb4fe597bf73!2sRajutan%20Shafina%20craft!5e0!3m2!1sid!2sid!4v1795406485891!5m2!1sid!2sid"
   );
 
+  const rawPhone = settings?.whatsapp_number || "6281234567890";
+  const cleanPhone = rawPhone.replace(/\D/g, "");
+  const waVisitUrl = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(
+    "Halo Shafina Craft, saya ingin berkunjung ke workshop di Alai Parak Kopi Padang."
+  )}`;
+
   // Langkah 2: Salin alamat fisik ke clipboard satu-klik
   async function handleCopyAddress() {
     try {
@@ -34,15 +41,15 @@ export default function LocationMapSection({ settings }) {
   }
 
   return (
-    <section id="location" className="py-12 sm:py-16 lg:py-20 bg-[#FFF9F5]/60">
+    <section id="location" className="py-12 sm:py-16 lg:py-20 bg-[#FFF9F5] border-b border-[#EFE6E9]/60">
       <div className="max-w-6xl mx-auto px-4 sm:px-6">
-        {/* Header Seksi Bersih (Tanpa Badge Dekoratif Judul Sesuai Aturan AGENTS.md) */}
+        {/* Header Seksi Bersih (Tanpa Badge Dekoratif Judul Sesuai Aturan AGENTS.md Rule 11) */}
         <div className="max-w-2xl mb-8 sm:mb-12">
-          <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-[#2E2427] leading-snug mb-2 sm:mb-3">
-            Lokasi Workshop Fisik
+          <h2 className="font-serif-heading text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-[#2E2427] leading-snug mb-2 sm:mb-3">
+            Workshop Studio di Kota Padang
           </h2>
           <p className="text-sm sm:text-base text-[#6E6266] leading-relaxed">
-            Kunjungi workshop kami di Kota Padang untuk melihat contoh karya rajutan, berkonsultasi langsung, atau
+            Kunjungi workshop kami di Kota Padang untuk melihat contoh karya rajutan, berkonsultasi langsung mengenai souvenir kustom, atau
             mengambil pesanan Anda secara mandiri (bebas ongkir).
           </p>
         </div>
@@ -88,34 +95,46 @@ export default function LocationMapSection({ settings }) {
               </div>
             </div>
 
-            {/* Tombol Aksi Cepat Salin & Buka Google Maps */}
-            <div className="mt-8 pt-6 border-t border-[#EFE6E9] flex flex-col sm:flex-row gap-2.5">
-              <button
-                type="button"
-                onClick={handleCopyAddress}
-                className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-xs font-semibold text-[#2E2427] bg-[#FFF9F5] hover:bg-[#FBF0F2] border border-[#EFE6E9] active:scale-[0.98] transition-all cursor-pointer min-h-[44px]"
-              >
-                {isCopied ? (
-                  <>
-                    <Check className="w-4 h-4 text-[#137333]" />
-                    <span className="text-[#137333]">Alamat Tersalin!</span>
-                  </>
-                ) : (
-                  <>
-                    <Copy className="w-4 h-4 text-[#6E6266]" />
-                    <span>Salin Alamat</span>
-                  </>
-                )}
-              </button>
+            {/* 3 Tombol Aksi Terpadu (Salin Alamat, Buka Google Maps, Konfirmasi via WA) */}
+            <div className="mt-8 pt-6 border-t border-[#EFE6E9] space-y-2.5">
+              <div className="flex flex-col sm:flex-row gap-2.5">
+                <button
+                  type="button"
+                  onClick={handleCopyAddress}
+                  className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-xs font-semibold text-[#2E2427] bg-[#FFF9F5] hover:bg-[#FBF0F2] border border-[#EFE6E9] active:scale-[0.98] transition-all cursor-pointer min-h-[44px]"
+                >
+                  {isCopied ? (
+                    <>
+                      <Check className="w-4 h-4 text-[#137333]" />
+                      <span className="text-[#137333]">Alamat Tersalin!</span>
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="w-4 h-4 text-[#6E6266]" />
+                      <span>Salin Alamat</span>
+                    </>
+                  )}
+                </button>
+
+                <a
+                  href={mapsUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-xs font-semibold text-white bg-[#B84A5E] hover:bg-[#A33D50] active:scale-[0.98] transition-all shadow-xs min-h-[44px]"
+                >
+                  <span>Buka Google Maps</span>
+                  <ExternalLink className="w-3.5 h-3.5" />
+                </a>
+              </div>
 
               <a
-                href={mapsUrl}
+                href={waVisitUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-xs font-semibold text-white bg-[#B84A5E] hover:bg-[#A33D50] active:scale-[0.98] transition-all shadow-xs min-h-[44px]"
+                className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-xs font-semibold text-[#1B643A] bg-[#EBF7EE] hover:bg-[#DDF2E2] border border-[#CEEAD6] active:scale-[0.98] transition-all min-h-[44px]"
               >
-                <span>Buka Google Maps</span>
-                <ExternalLink className="w-3.5 h-3.5" />
+                <FaWhatsapp className="w-4 h-4 text-[#25D366]" />
+                <span>Konfirmasi Rencana Kunjungan via WhatsApp</span>
               </a>
             </div>
           </div>

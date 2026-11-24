@@ -55,6 +55,7 @@ Palet warna menggunakan kombinasi *Dusty Pink*, *Soft Lilac*, dan *Cream* dengan
   --color-text-muted: #75676B;
 
   --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --font-serif: 'Fraunces', Georgia, serif;
 }
 ```
 
@@ -71,12 +72,15 @@ Palet warna menggunakan kombinasi *Dusty Pink*, *Soft Lilac*, dan *Cream* dengan
 
 ## 3. Tipografi (Typography)
 
-Seluruh sistem menggunakan jenis huruf **Plus Jakarta Sans**, yang memiliki proporsi modern, ramah, dan sedikit membulat di setiap sudutnya sehingga selaras dengan estetika kriya rajutan.
+Sistem mengadopsi **Sistem Tipografi Ganda (Dual-Font System) Soft Artisanal** ala RajutKita yang memadukan kehangatan seni kriya buatan tangan dengan keterbacaan modern:
+- **Display, Judul Halaman & Nama Produk (Headings):** **`Fraunces`** (Google Fonts Serif Artisanal) — memiliki karakter berlekuk lembut, organik (*tactile wonky curves*), dan anggun yang merefleksikan keindahan simpul benang rajut tangan.
+- **Teks Deskripsi, Form, Tombol & Harga Rupiah (Body & Controls):** **`Plus Jakarta Sans`** — sans-serif geometris modern berproporsi bersih yang menjamin keterbacaan prima di layar smartphone dan kerapian angka monospaced (`tabular-nums`).
 
 ### 3.1. Spesifikasi Skala Huruf Responsif (Responsive Typographic Scale)
 ```css
-/* Font Family Utama */
-font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+/* Font Family Token */
+--font-serif: 'Fraunces', Georgia, serif;
+--font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
 ```
 
 Sistem menerapkan skala tipografi 3 tingkatan adaptif dengan pendekatan **Mobile-First** (ukuran mobile sebagai kelas dasar *unprefixed*, kemudian ditingkatkan dengan prefix `md:` untuk tablet dan `lg:` / `xl:` untuk desktop):
@@ -176,12 +180,13 @@ Untuk menciptakan tampilan antarmuka yang bersih, elegan, modern, dan bebas dari
   - Melayang di atas sudut kanan foto (Khusus Produk Unggulan):
     - Badge Terfavorit: `bg-white/95 backdrop-blur-sm text-[#D47A88] border border-[#F0E2E7] text-[11px] font-bold px-2.5 py-0.5 rounded-full flex items-center gap-1 shadow-sm` disertai ikon `<Sparkles className="w-3 h-3 text-[#E89BA7]" />`.
 - **Badge Kategori:** Menempel di bawah judul produk (`Souvenir`, `Aksesoris`, atau `Rajutan`).
-- **Format Harga:**
-  - Ready stock: `Rp 120.000` (Bold, font size 18px, status Siap Kirim - Bayar Lunas).
+- **Format Harga & Model Hybrid Adaptif:**
+  - Ready stock: `Rp 120.000` (Bold, tabular-nums, status Siap Kirim - Bayar Lunas 100%).
   - Custom / PO: `Mulai Rp 150.000` (disertai keterangan kecil "PO - DP Min. 20%: Rp 30.000").
-- **Tombol Aksi Ganda:**
-  - Tombol Utama: *"Pesan / Custom"* (membuka modal detail/kustomisasi produk).
-  - Tombol Cepat: *"+ Keranjang"* (`inline-flex items-center gap-1 px-3 py-2 rounded-full border border-[#E89BA7] text-[#D47A88] hover:bg-[#FCEBEF] text-xs font-semibold transition-all`).
+  - Karya Kustom Konsultasi (`hide_price = true` atau Mode Toko Galeri): Menampilkan badge *"Harga Kustom Konsultasi"* berlatar `#FBF0F2` dengan border `#F3D9DE`.
+- **Tombol Aksi Adaptif:**
+  - *Produk Berharga Normal:* Tombol Utama *"Pesan / Custom"* (membuka modal detail/kustomisasi produk) dan tombol cepat *"+ Keranjang"* (`bg-[#FBF0F2] text-[#B84A5E]`).
+  - *Produk Konsultasi:* Tombol penuh *"Tanya Pengrajin di WA"* dengan ikon resmi `FaWhatsapp` hijau yang langsung membuka percakapan WhatsApp.
 
 ### 5.5. Modal Kalkulator Pemesanan 2-Mode & Konsultasi Custom
 Modal pemesanan dirancang responsif (format *bottom-sheet drawer* pada smartphone, *centered dialog* pada tablet dan desktop) berlatar putih bersih dengan rounded-3xl dan backdrop blur lembut (`backdrop-blur-md bg-black/40`):
@@ -305,27 +310,36 @@ Merujuk pada cetak biru visual di [docs/WIREFRAMES.md](file:///d:/NADIYA%20ZHAFI
    - Komponen placeholder saat data ditarik dari Supabase: `bg-gradient-to-r from-[#FCEBEF]/60 via-white to-[#FCEBEF]/60 animate-pulse rounded-3xl p-4 border border-[#F0E2E7]`.
 4. **Warm Empty State Component:**
    - Ditampilkan saat filter katalog tidak menghasilkan data: Box pastel membulat dengan ikon `<PackageOpen className="w-12 h-12 text-[#E89BA7] mx-auto mb-2" />`, pesan empati, dan tombol CTA *"Pesan Custom via WhatsApp"*.
-5. **Mobile Slide-Over Navigation Drawer (*Burger Menu*):**
-   - Komponen navigasi cepat pada layar ponsel (< 768px) yang dipicu oleh tombol burger `<Menu className="w-6 h-6 text-[#2E2427]" />`.
-   - Wadah Drawer: Meluncur dari sisi kanan layar (`fixed inset-y-0 right-0 w-[80%] max-w-xs z-50 bg-[#FFF9F5]/98 backdrop-blur-md shadow-2xl p-6 border-l border-[#F0E2E7] flex flex-col justify-between`).
-   - Tombol Tutup: Ikon `<X className="w-6 h-6 text-[#75676B] hover:text-[#2E2427]" />` di sudut kanan atas header drawer.
-   - Konten Menu: Tautan vertikal dengan ikon Lucide (`<Home />`, `<Sparkles />`, `<Percent />`, `<Star />`, `<MapPin />`) yang memiliki efek *smooth-scroll* ke ID seksi terkait serta tombol chat WhatsApp berukuran penuh.
+5. **Header Navigasi Bersih & Mobile Navigation Drawer (Opsi A):**
+   - **Navbar Desktop/Tablet:** Bersih dan proporsional dengan 4 tautan utama (`Beranda`, `Katalog`, `Galeri`, `Ketentuan & Lokasi`), tombol aksen lembut `"Konsultasi Custom"` di desktop lebar, dan tombol ikon Keranjang Belanja dengan badge counter jumlah barang. Menghilangkan tombol WhatsApp duplikat di header karena sudah diwakili oleh Floating Action Button (FAB) melayang di sudut layar.
+   - **Mobile Drawer:** Meluncur dari sisi kanan layar (`fixed inset-y-0 right-0 w-[290px] max-w-[85vw] z-50 bg-white shadow-xl p-5 sm:p-6 flex flex-col justify-between`). Tautan dikelompokkan rapi menjadi dua kategori (*Halaman Utama* dan *Informasi & Lokasi*), tombol aksi cepat kustomisasi dan WhatsApp, serta info jam operasional workshop Padang.
 6. **Drawer Keranjang Belanja Multi-Item (`CartDrawer`):**
    - Komponen drawer belanja geser (*slide-over sheet*) yang dipicu oleh tombol tas belanja pada navbar (`<ShoppingBag className="w-5 h-5" />`).
    - Badge Penanda Jumlah: Badge bulat melayang di sudut atas ikon (`bg-[#E89BA7] text-white text-[11px] font-bold w-5 h-5 rounded-full flex items-center justify-center -top-1.5 -right-1.5 shadow-sm`).
    - Wadah Drawer: Meluncur dari sisi kanan layar (`fixed inset-y-0 right-0 w-full sm:max-w-md z-50 bg-[#FFF9F5]/98 backdrop-blur-md shadow-2xl p-6 border-l border-[#F0E2E7] flex flex-col justify-between`).
    - Kartu Item Keranjang: Latar `bg-white`, border `border-[#F0E2E7]`, radius `rounded-2xl`, thumbnail 64x64, kontrol stepper kuantitas `[ - ] [ Qty ] [ + ]`, dan tombol hapus `<Trash2 className="w-4 h-4 text-rose-500 hover:text-rose-600" />`.
+7. **Bilah Ringkasan Hasil & Dropdown Pengurutan Produk (Catalog Result Bar & Sort Selector):**
+   - **Tata Letak:** Terletak tepat di antara panel filter/pencarian dan grid produk katalog (`flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1`).
+   - **Counter Dinamis (Sisi Kiri):** Menampilkan teks `text-xs sm:text-sm text-[#6E6266]`, jumlah produk `text-[#2E2427] font-semibold`, dan catatan kata kunci pencarian `text-[#B84A5E] font-medium` saat pencarian aktif.
+   - **Selector Pengurutan (Sisi Kanan):** Wadah relatif dengan label desktop `Urutkan:`, input select `h-9 pl-3 pr-8 rounded-xl bg-white border border-[#E0D4D8] text-xs font-semibold text-[#2E2427] shadow-2xs cursor-pointer appearance-none`, dan ikon `<ArrowUpDown className="w-3.5 h-3.5 absolute right-2.5 top-1/2 -translate-y-1/2 text-[#8C8084] pointer-events-none" />`.
+   - **4 Opsi Pengurutan:** `newest` (Terbaru - Default), `featured` (Paling Favorit), `price_asc` (Harga: Termurah), `price_desc` (Harga: Termahal).
    - Box Rincian Pembayaran Campuran: Latar `bg-[#FCEBEF]/60 rounded-2xl p-4 border border-[#F0E2E7]` yang menampilkan porsi lunas Ready Stock, DP 20% Pre-Order, total transfer awal, dan sisa pelunasan secara transparan.
+8. **Masonry Grid Galeri ala Pinterest & Lightbox Navigasi Geser (Gallery Masonry & Navigational Lightbox):**
+   - **Masonry Multi-Device:** Menggunakan CSS multi-columns (`columns-2 sm:columns-3 lg:columns-4 gap-3.5 sm:gap-5 space-y-3.5 sm:space-y-5`) dengan `break-inside-avoid` pada setiap kartu sehingga foto portrait, square, maupun landscape mengalir anggun tanpa terpotong.
+   - **Overlay Sentuhan & Hover:** Gradien lembut `from-black/80 via-black/25 to-transparent` yang memunculkan label kategori, nama karya kriya, dan indikator mikro *"Ketuk untuk perbesar"*.
+   - **Lightbox Modal Berfitur Geser (Prev/Next):** Tampilan foto ukuran besar alami (`max-h-[58vh] object-contain`) yang dilengkapi tombol panah melayang `<ChevronLeft />` dan `<ChevronRight />`, indikator urutan foto (*"Foto X dari Y"*), kontrol keyboard panah kiri/kanan & Escape, serta aksi ganda WhatsApp dan tautan ke katalog.
 
 ---
 
 ### 5.11. Komponen Tanya Jawab Populer (*Accordion FAQ*)
-- **Wadah Item Accordion:** Latar `bg-white`, border `border-[#F0E2E7]`, radius `rounded-2xl`, bayangan halus `shadow-sm`, dan margin antar-item `space-y-3 max-w-3xl mx-auto`.
+- **Wadah Item Accordion:** Latar `bg-white`, border `border-[#EFE6E9]`, radius `rounded-2xl`, bayangan halus `shadow-xs`, dan margin antar-item `space-y-3 max-w-3xl mx-auto`.
+- **Mode Fokus Tunggal (Single-Expand):** Hanya satu butir FAQ yang terbuka pada satu waktu. Saat pertanyaan lain diketuk, pertanyaan aktif sebelumnya otomatis melipat tertutup dengan transisi pegas lembut `motion/react`.
 - **Tombol Header Pertanyaan:**
-  - Layout: `w-full px-5 py-4 text-left font-semibold text-main flex justify-between items-center text-sm md:text-base hover:text-[#E89BA7] transition-colors`.
-  - Ikon Indikator Buka/Tutup: `<ChevronDown className="w-5 h-5 text-[#E89BA7] transition-transform duration-300" />` (berotasi 180 derajat saat status aktif terbuka).
+  - Layout: `w-full p-4 sm:p-5 text-left flex items-center justify-between gap-4 cursor-pointer focus:outline-hidden font-bold text-[#2E2427] text-sm sm:text-base leading-snug`.
+  - Ikon Indikator Buka/Tutup: `<ChevronDown className="w-4 h-4 text-[#8C8084] transition-transform duration-250" />` (wadah berputar 180 derajat dan berubah warna ke `bg-[#FBF0F2] text-[#B84A5E]` saat aktif).
 - **Wadah Konten Jawaban:**
-  - Layout: `px-5 pb-5 text-muted text-sm md:text-[15px] leading-relaxed border-t border-[#F0E2E7]/40 pt-3 animate-fadeIn`.
+  - Animasi: Deklaratif via `<AnimatePresence initial={false}>` dan `<motion.div>` dengan transisi tinggi otomatis (`height: 0` ke `height: auto`), `opacity: 1`, kurva easing pegas lembut `[0.16, 1, 0.3, 1]`, dan overflow hidden.
+  - Layout: `px-4 pb-4 sm:px-5 sm:pb-5 pt-2.5 text-xs sm:text-sm text-[#6E6266] leading-relaxed border-t border-[#EFE6E9]/60`.
 
 ---
 
@@ -337,6 +351,33 @@ Merujuk pada cetak biru visual di [docs/WIREFRAMES.md](file:///d:/NADIYA%20ZHAFI
   - Form dialog dengan input pertanyaan teks, textarea jawaban edukatif, input angka urutan tampil, dan toggle publikasi aktif.
 
 ---
+
+### 5.13. Komponen Showcase Kategori & Filter Pills Horizontal 2-Tier (`CatalogPage` & `CategoryModal`)
+- **Filter Pills 2-Tier Horizontal di Katalog:**
+  - **Tingkat 1 (Kategori Utama):** Wadah `flex items-center gap-2 overflow-x-auto pb-2 px-1 sm:justify-center no-scrollbar`. Tombol pill aktif `bg-[#2E2427] text-white` (untuk 'Semua') atau `bg-[#B84A5E] text-white` (untuk kategori terpilih), tombol pill non-aktif `bg-white text-[#6E6266] border border-[#EFE6E9]`. Masing-masing dilengkapi badge angka counter jumlah produk.
+  - **Tingkat 2 (Subkategori Adaptif Multi-Induk):** Wadah `flex items-center gap-1.5 overflow-x-auto pb-1 px-1 sm:justify-center` yang hanya muncul dinamis jika kategori terpilih memiliki subkategori. Tombol subkategori aktif `bg-[#B84A5E] text-white shadow-2xs`, non-aktif `bg-white text-[#6E6266] border border-[#EFE6E9]`, radius lembut `rounded-lg` dengan counter spesifik.
+- **Banner Jembatan Silang Antar-Halaman (Cross-Linking Banners):** Wadah `bg-white rounded-3xl border border-[#EFE6E9] p-6 sm:p-8 shadow-xs flex flex-col sm:flex-row items-center justify-between gap-6` dengan tombol aksi sekunder rounded-2xl.
+- **Ritme Tata Letak Beranda (Alternating Background Flow):** Beranda 6 Bab menerapkan ritme warna selang-seling alami untuk memandu mata pengunjung secara nyaman: Bab 1 Hero (`bg-[#FFF9F5]` Warm Cream) -> Bab 2 Featured Products (`bg-white border-y border-[#EFE6E9]/60`) -> Bab 3 Testimonials (`bg-[#FFF9F5] border-b border-[#EFE6E9]/60`) -> Bab 4 How To Order (`bg-white border-b border-[#EFE6E9]/60`) -> Bab 5 Home FAQ (`bg-[#FFF9F5] border-b border-[#EFE6E9]/60`) -> Bab 6 Home Studio (`bg-white border-b border-[#EFE6E9]`).
+
+---
+
+### 5.14. Komponen Portofolio Galeri & Lightbox Modal (`GalleryPage` & `GalleryPreviewSection`)
+- **Grid Foto Portofolio:** Grid 2 kolom mobile, 3 kolom tablet, 4 kolom desktop (`grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3.5 sm:gap-5`).
+- **Kartu Foto Interaktif:** `aspect-square bg-white rounded-2xl border border-[#EFE6E9] overflow-hidden group`. Overlay teks muncul lembut pada hover (`opacity-0 group-hover:opacity-100 transition-opacity duration-300`).
+- **Lightbox Modal:** Backdrop gelap transparan `bg-black/80 backdrop-blur-sm`, modal kontainer `bg-white rounded-3xl max-w-lg w-full overflow-hidden shadow-2xl`, gambar penuh aspect 1:1, judul produk, info harga/konsultasi, serta tombol aksi *"Pesan Model Ini"* hijau WhatsApp resmi `bg-[#25D366] hover:bg-[#20BD5A]`.
+
+---
+
+### 5.15. Komponen Manajemen Kategori Admin (`AdminCategoriesPage` & `CategoryModal`)
+- **Kartu Kategori Admin:** Grid responsif 1-3 kolom dengan foto sampul WebP, badge ID slug mono, status aktif/tersembunyi (`Eye`/`EyeOff`), durasi PO standar, dan tombol Edit/Hapus.
+- **Modal Kategori:** Dialog berpegas `CategoryModalContent` dengan input ID slug unik, nama kategori, deskripsi, estimasi hari PO, label teks PO, foto sampul via `ImageUploader`, urutan tampilan, dan toggle publikasi.
+
+---
+
+### 5.16. Modal Formulir Ulasan Mandiri Pembeli (`CustomerReviewModal`)
+- **Pemicu:** Tombol `+ Tulis Ulasan` berikon `MessageSquareQuote` di seksi Testimoni Beranda.
+- **Formulir:** Rating bintang 1-5 interaktif SVG, Nama Lengkap, Asal Kota, Dropdown Produk Terkait (dengan opsi `Lainnya / Tulis Sendiri...` yang memunculkan input teks manual), Textarea Ulasan (max 500 karakter dengan counter), serta Unggah Foto Opsional (otomatis kompres ke WebP via `imageCompressor.js`).
+- **Alur Moderasi:** Data tersimpan dengan status `is_active = false` (menunggu moderasi admin di dashboard) dan memunculkan layar feedback sukses yang menenangkan.
 
 ---
 
@@ -558,3 +599,23 @@ Aplikasi wajib menghormati preferensi pengguna yang mengaktifkan mode reduksi ge
    - Terapkan varian `motion-reduce:` pada kelas elemen:
    - Contoh: `motion-reduce:animate-none motion-reduce:transition-none motion-reduce:transform-none`
    - Transisi modal dan drawer beralih menjadi transisi instan tanpa efek zoom atau slide yang memusingkan.
+
+---
+
+## 8. Pola Navigasi Multi-Page & Scroll UX (ScrollToTop Pattern)
+
+Untuk menjamin pengalaman berselancar yang mulus dan bebas kendala visual (seperti posisi layar tersangkut di bagian bawah saat berpindah rute):
+
+1. **Konsistensi Navigasi 5 Rute Publik Utama:**
+   - Seluruh tautan publik menggunakan elemen `<Link to="...">` dari React Router DOM:
+     - Beranda (`/`)
+     - Katalog (`/katalog`)
+     - Galeri (`/galeri`)
+     - Ketentuan &amp; FAQ (`/ketentuan`)
+     - Tentang Kami &amp; Studio (`/tentang`)
+   - Dilarang keras menggunakan tag `<a href="/#section">` yang rapuh terhadap kegagalan lintas rute (*cross-route hash failure*).
+2. **Pola Pemulihan Posisi Layar Otomatis (`ScrollToTop`):**
+   - Komponen `src/components/common/ScrollToTop.jsx` disematkan tepat di dalam `<BrowserRouter>` pada `App.jsx`.
+   - Mengamati perubahan `pathname` dan `hash` melalui hook `useLocation()`.
+   - **Tanpa Hash:** Melakukan `window.scrollTo(0, 0)` seketika sehingga pengguna selalu disambut dari puncak halaman yang bersih.
+   - **Dengan Hash:** Mencari elemen DOM target (`document.getElementById(id)`) dan menjalankan `element.scrollIntoView({ behavior: "smooth" })` setelah DOM selesai dirender.

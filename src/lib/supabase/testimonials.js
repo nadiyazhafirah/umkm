@@ -80,3 +80,32 @@ export async function deleteTestimonial(testimonialId) {
     throw new Error("Gagal menghapus ulasan pelanggan.", { cause: error });
   }
 }
+
+// Langkah 5: Mengirimkan ulasan mandiri oleh customer dari landing page publik (Status otomatis: is_active = false / Menunggu Moderasi)
+export async function submitCustomerReview(payload) {
+  try {
+    const sanitizedPayload = {
+      customer_name: payload.customer_name?.trim(),
+      customer_city: payload.customer_city?.trim() || "Kota Padang",
+      rating: Math.min(5, Math.max(1, Number(payload.rating) || 5)),
+      review_text: payload.review_text?.trim(),
+      product_name: payload.product_name?.trim() || null,
+      avatar_url: payload.avatar_url || null,
+      avatar_storage_path: payload.avatar_storage_path || null,
+      is_active: false, // Wajib false: Menunggu moderasi pengelola/admin di dashboard
+      is_featured: false,
+    };
+
+    const { data, error } = await supabase.from("testimonials").insert([sanitizedPayload]).select().single();
+
+    if (error) throw error;
+    return data;
+  } catch (error) {
+    console.error("[submitCustomerReview] Gagal mengirimkan ulasan customer:", {
+      errorCode: error?.code,
+      errorMessage: error?.message,
+      payload,
+    });
+    throw new Error("Maaf, terjadi kendala saat mengirimkan ulasan. Silakan coba beberapa saat lagi.", { cause: error });
+  }
+}

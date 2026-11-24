@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { NavLink, Outlet, useNavigate, Link, useLocation } from "react-router-dom";
 import {
   Package,
+  FolderTree,
   MessageSquareQuote,
   HelpCircle,
   Settings,
@@ -14,6 +15,7 @@ import { getCurrentSession, signOutAdmin } from "../../lib/supabase/auth";
 // Langkah 1: Daftar menu navigasi utama portal admin pengelola studio
 const ADMIN_NAV_ITEMS = [
   { path: "/admin/products", label: "Katalog Produk", shortLabel: "Produk", icon: Package },
+  { path: "/admin/categories", label: "Kategori Produk", shortLabel: "Kategori", icon: FolderTree },
   { path: "/admin/testimonials", label: "Ulasan Pelanggan", shortLabel: "Testimoni", icon: MessageSquareQuote },
   { path: "/admin/faqs", label: "Tanya Jawab FAQ", shortLabel: "FAQ", icon: HelpCircle },
   { path: "/admin/settings", label: "Pengaturan Usaha", shortLabel: "Pengaturan", icon: Settings },

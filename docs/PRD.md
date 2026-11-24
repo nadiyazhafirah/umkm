@@ -51,36 +51,77 @@
 
 ## 5. Fitur & Spesifikasi Fungsional
 
-### 5.1. Landing Page Publik
+### 5.1. Arsitektur Halaman Publik Multi-Page
 
-#### A. Hero Section & Branding
-- Banner visual menampilkan keunggulan kerajinan handmade Shafina Craft.
-- Value proposition: *"Kriya & Rajutan Handmade Berkualitas Asal Padang — Ready Stock & Custom Order"*.
-- Call to Action (CTA) ganda: *"Jelajahi Katalog"* dan *"Konsultasi Custom Order"*.
+Sistem menerapkan arsitektur Multi-Page dengan routing deklaratif React Router:
 
-#### B. Filter & Penjelajahan Katalog
-- **Bilah Pencarian Cerdas (Search Bar):**
-  - Input teks pencarian instan dengan ikon `<Search />` untuk menyaring produk berdasarkan kata kunci nama kriya (misal: "tas", "dompet", "bros", "gantungan kunci").
-- **Filter Berdasarkan Kategori:**
-  - Semua Produk
-  - Souvenir
-  - Aksesoris
-  - Rajutan
-- **Filter Berdasarkan Ketersediaan:**
-  - Ready Stock (Siap Kirim)
-  - Pre-Order / Custom (Menyesuaikan durasi PO tiap kategori)
-- **Card Produk:**
-  - Foto produk utama (WebP otomatis, lazy-loading)
-  - Nama produk
-  - Label kategori & badge tipe:
-    - *Ready Stock*
-    - *PO Rajutan ~1 Bulan* (atau sesuai durasi yang diatur admin)
-    - *PO Aksesoris & Souvenir ~1-2 Minggu* (atau sesuai durasi yang diatur admin)
-    - *Badge "Terfavorit"* (khusus produk kurasi admin berflag `is_featured = true`)
-  - Label harga (harga tetap untuk ready stock, atau "Mulai dari Rp..." untuk custom)
-  - Tombol aksi ganda: Tombol *"Pesan / Custom"* dan tombol *"+ Keranjang"*
+#### A. Beranda Publik (HomePage — `/`)
+Menerapkan alur Storytelling 6 Bab Super Kompak yang mengalir secara alami (*Compact Artisanal Storytelling Arc*):
+- **Bab 1 - Hero Section & Branding:** Slider foto karya unggulan kriya otomatis dengan cross-fade halus, headline puitis Fraunces *"Setiap Simpul Dirajut dengan Hati, Menemani Setiap Cerita"*, dan tombol aksi ganda (*"Jelajahi Koleksi"* dan *"Konsultasi Desain Custom"*).
+- **Bab 2 - Seksi Koleksi Pilihan Berharga Nyata (FeaturedProductsSection):** Grid 3-6 produk kurasi terbaik langsung di halaman Beranda dengan harga Rupiah pasti, status ketersediaan, serta tombol aksi ganda (Pesan Modal & Keranjang Cepat).
+- **Bab 3 - Seksi Ulasan & Kepuasan Pelanggan (Testimonials):** Carousel interaktif ulasan pembeli asli dengan auto-play 4 detik, pause on hover/touch, swipe gesture di smartphone, rating bintang SVG, nama pemesan, kota asal, serta tombol formulir input ulasan mandiri bagi customer (`CustomerReviewModal` dengan dropdown produk/ketik manual dan unggah foto WebP) yang dimoderasi oleh admin.
+- **Bab 4 - Seksi Cara Pemesanan & Alur Custom (HowToOrderSection):** Tab interaktif 2-mode:
+  - *Tab 1: Beli Ready Stock (3 langkah cepat: Pilih Produk -> Bayar Lunas 100% -> Dikemas & Dikirim)*.
+  - *Tab 2: Pesan Custom Pre-Order (4 langkah personalisasi: Tentukan Desain -> Sesuaikan Warna & Nama -> Konfirmasi DP 20% -> Dirajut Khusus)*.
+- **Bab 5 - Tanya Jawab Ringkas (HomeFaqSection):** Accordion Top 3 pertanyaan paling krusial (DP 20%, durasi pengerjaan rapi, gratis ongkir Padang) dengan tautan menuju `/ketentuan`.
+- **Bab 6 - Informasi Workshop Studio Padang (HomeStudioSection):** Kartu ringkas studio fisik Jl. Alai Parak Kopi No. 14 dengan blok alamat interaktif klik langsung ke Google Maps, jam operasional, tombol rute Google Maps, opsi *self pick-up* gratis, dan tombol menuju `/tentang`.
+*(Catatan: Seksi redundan seperti Showcase Kategori, Cerita Filosofi Pengrajin, dan Kolase Galeri dieliminasi dari Beranda karena telah terlayani penuh pada halaman terdedikasi `/katalog`, `/tentang`, dan `/galeri`)*.
 
-#### C. Formulir Pemesanan Interaktif & Alur 3-Mode (Ready, Custom Katalog, Custom Bebas)
+#### B. Halaman Katalog Belanja Transparan Langsung (CatalogPage — `/katalog`)
+Mengadopsi tata letak etalase langsung (*Direct Product Grid*) tanpa hambatan 2-tier drilldown:
+- **Header Bersih & Ramah Mobile:** Judul dan deskripsi lugas yang menjelaskan etalase kriya siap kirim maupun pesan custom dengan estimasi transparan.
+- **Filter Pills Horizontal Kategori:** Bilah tombol pills scrollable di HP (*Semua Produk*, *Rajutan*, *Aksesoris*, *Souvenir*) lengkap dengan counter jumlah produk aktif yang dapat digeser santai menggunakan jempol. Terintegrasi mulus dengan parameter URL `?kategori=[id]` dari halaman Beranda.
+- **Pencarian Cepat & Filter Status:** Kolom pencarian instan nama/deskripsi karya berdampingan dengan pills status stok (*Semua Status*, *Ready Stock*, *Pre-Order*).
+- **Bilah Ringkasan Hasil & Pengurutan Produk (Result Summary & Sort Bar):**
+  - Sisi Kiri: Counter dinamis adaptif *"Menampilkan X dari Y karya kriya"* (dilengkapi catatan kata kunci pencarian bila filter pencarian aktif).
+  - Sisi Kanan: Dropdown pengurutan anggun berikon `ArrowUpDown` dengan urutan default awal **Terbaru (`newest`)**, serta opsi **Paling Favorit (`featured`)**, **Harga: Termurah (`price_asc`)**, dan **Harga: Termahal (`price_desc`)**.
+- **Grid Produk Adaptif (`ProductCard`):** Menampilkan harga transparan Rupiah, *"Mulai dari Rp..."*, atau badge *"Konsultasi Harga WA"*, tombol kalkulator pemesanan tunggal (`OrderModal`), dan keranjang belanja multi-item (`CartDrawer`).
+- **Banner Konsultasi Desain Kustom Bebas:** Wadah ajakan membawa foto model referensi sendiri dari Pinterest atau Instagram langsung via WhatsApp.
+- **Banner Jembatan Silang ke Galeri Portofolio:** Tautan ajakan terpadu di bawah grid produk bagi pengunjung yang ingin mencari inspirasi dari hasil karya pesanan pelanggan sebelumnya di halaman `/galeri`.
+
+#### C. Halaman Galeri Portofolio & Inspirasi Kriya (GalleryPage — `/galeri`)
+- Dokumentasi arsip visual seluruh kreasi kerajinan tangan, souvenir eksklusif, dan pesanan kustom pelanggan studio.
+- Filter pills horizontal responsif: *Semua Karya* dan tombol kategori dinamis dari database lengkap dengan counter foto.
+- **Bilah Ringkasan Hasil Galeri:** Menampilkan counter *"Menampilkan X dari Y karya inspirasi kriya"* serta petunjuk perbesar foto.
+- **Tata Letak Masonry Grid ala Pinterest (Multi-Device):** Menggunakan CSS columns responsif (2 kolom HP, 3 kolom Tablet, 4 kolom Desktop) yang mempertahankan rasio alami foto (portrait, square, landscape), rounded-2xl lembut, `break-inside-avoid`, serta efek hover kartu kriya.
+- **Lightbox Modal Berfitur Navigasi Geser (Prev / Next):**
+  - Tampilan foto ukuran proporsional alami (`max-h-[70vh] object-contain`).
+  - Tombol navigasi panah kiri (`Prev`) dan panah kanan (`Next`) serta dukungan keyboard arrow (`ArrowLeft`, `ArrowRight`, `Escape`) untuk menjelajah karya tanpa tutup modal.
+  - Indikator counter nomor foto: *"Foto X dari Y"*.
+  - Rincian deskripsi karya dan estimasi harga jika tersedia.
+  - Tombol aksi terintegrasi ganda: *"Pesan Model Ini"* (format teks WhatsApp otomatis) dan *"Buka di Katalog"*.
+- **Banner Ajakan Bawa Model Kustom:** Form modal unggah foto referensi mandiri dari Pinterest atau Instagram.
+- **Banner Jembatan Silang ke Katalog Belanja:** Tautan ajakan terpadu di bawah galeri bagi pengunjung yang ingin langsung berbelanja produk siap kirim atau melihat kalkulasi harga pasti & DP 20% di halaman `/katalog`.
+
+#### D. Halaman Ketentuan & Panduan Pre-Order (TermsPage — `/ketentuan`)
+- Halaman terdedikasi untuk edukasi pelanggan secara mendalam mengenai aturan transaksi kriya *handmade* dengan tata letak bertingkat bersih tanpa pembungkus ganda maupun judul duplikat:
+- **Header Bersih:** H1 *"Ketentuan & Panduan Pemesanan"* dan subtitle deskriptif transparan.
+- **3 Kartu Ketentuan Inti (`TermsSection`):**
+  1. *Estimasi Durasi Pengerjaan:* Rajutan standar ~30 hari (1 bulan), aksesoris & souvenir ~1-2 minggu.
+  2. *Skema Pembayaran Transparan:* Ready Stock lunas 100% tanpa DP, Pre-Order wajib DP minimal 20% (sisa 80% dilunasi saat selesai sebelum dikirim).
+  3. *Pengiriman Ramah Wilayah:* Wilayah Kota Padang Gratis Ongkir (antar alamat / ambil di workshop Alai Parak Kopi), Luar Kota Padang ekspedisi.
+- **Tanya Jawab Populer (`FaqSection`):** Accordion lipat responsif dengan mode fokus tunggal (*single-expand*) dan data dinamis dari Supabase (`faqs`).
+- **Banner Bantuan Aksi Ganda:** Tautan langsung membuka katalog belanja (*"Lihat Katalog"*) dan tombol chat WhatsApp dengan pesan konsultasi otomatis (*"Tanya via WhatsApp"*).
+
+#### E. Halaman Tentang Kami & Workshop Studio (AboutPage — `/tentang`)
+- Halaman terdedikasi profil studio kriya, dedikasi pengrajin kriya lokal Padang, filosofi simpul tangan, dan transparansi lokasi fisik workshop berbasis **Alur 4 Bab Terfokus**:
+- **Bab 1 - Header Bersih:** Judul H1 *"Tentang Shafina Craft"* dan pengantar hangat dedikasi kriya tangan tanpa badge dekoratif redundan.
+- **Bab 2 - Kisah Pengrajin, Timeline & 3 Pilar Nilai:**
+  - *Narasi Hangat & Kutipan Artisanal:* Perjalanan dedikasi workshop rumahan di Alai Parak Kopi Padang, alasan teguh memilih rajutan tangan dibanding mesin konveksi, dan komitmen serat katun susu ramah kulit.
+  - *Milestones Timeline:* Rangkaian tonggak sejarah 3 tahap: 2021 (Cinta Simpul Tangan), 2023 (Hadirnya Studio Alai Parak Kopi), dan Sekarang (Menemani Cerita se-Indonesia).
+  - *3 Pilar Nilai Kriya:* Kartu pastel 100% Buatan Tangan Teliti, Personalisasi Penuh Makna, dan Kearifan Kriya Padang.
+- **Bab 3 - Workshop Fisik & Frame Peta Interaktif Padang (LocationMapSection):**
+  - Alamat lengkap Jl. Alai Parak Kopi No. 14, jam buka operasional, informasi opsi gratis ambil sendiri (*self pick-up*).
+  - 3 tombol aksi terpadu: Salin Alamat, Buka di Google Maps, dan Konfirmasi Rencana Kunjungan via WhatsApp.
+  - Frame peta interaktif Google Maps embed responsif.
+- **Bab 4 - Banner Aksi Ganda Jembatan Konversi (CTA):**
+  - Ajakan penutup bagi calon pembeli untuk menjelajah etalase (*"Buka Katalog Belanja"*) atau memulai pesanan khusus (*"Konsultasi Desain Custom"*).
+- *(Catatan: Seksi testimoni dihilangkan dari halaman Tentang untuk menjaga fokus penuh pada kisah studio dan menghindari duplikasi dengan Beranda Bab 3)*.
+
+#### F. Komponen Navigasi Gulir Otomatis (ScrollToTop)
+- Komponen utilitas terpasang pada root `<BrowserRouter>` di `App.jsx` (`ScrollToTop.jsx`) yang otomatis mereset koordinat gulir peramban ke puncak layar `(0, 0)` pada setiap transisi rute URL, serta mendukung scroll halus (*smooth scroll*) bila mendeteksi URL dengan hash target.
+
+#### G. Formulir Pemesanan Interaktif & Alur 3-Mode (Ready, Custom Katalog, Custom Bebas)
 Sistem pemesanan Shafina Craft mengakomodasi 3 niat beli (*buyer intent*) pelanggan kriya:
 
 1. **Skenario 1: Ready Stock Direct (Beli Langsung Produk Jadi):**
@@ -181,45 +222,51 @@ Untuk memenuhi kebutuhan pembelian lebih dari 1 jenis produk dalam 1 pesanan (mi
   - Form nama produk, kategori (Souvenir, Aksesoris, Rajutan).
   - Tipe ketersediaan: *Ready Stock* vs *Custom / Pre-Order*.
   - Pengaturan durasi PO: Secara default mengikuti estimasi kategori (Rajut: 30 hari, Aksesoris/Souvenir: 14 hari), dengan opsi kustom jika produk membutuhkan waktu khusus.
-  - Input harga dinamis (harga tetap atau opsi "Mulai dari").
-  - Upload file foto langsung dari galeri HP atau laptop (otomatis disimpan ke cloud storage).
+  - Input harga dinamis (harga tetap, opsi "Mulai dari", atau centang *"Sembunyikan Harga / Wajib Konsultasi WA"*).
+  - Upload file foto langsung dari galeri HP atau laptop (otomatis dikompresi ke WebP sebelum disimpan ke cloud storage).
   - Deskripsi singkat produk.
 - **Edit Produk:** Memperbarui harga, mengganti foto, menyesuaikan durasi PO, atau mengubah status ketersediaan sewaktu-waktu.
 - **Hapus / Arsipkan Produk:** Menghilangkan produk yang sudah tidak diproduksi lagi dari katalog publik.
 
-#### C. Pengaturan Usaha Lengkap (Comprehensive Business Settings)
-Halaman khusus pengelola untuk mengontrol seluruh data operasional bisnis tanpa menyentuh kode:
-- **Profil & Identitas Brand:**
-  - Nama Brand (default: "Shafina Craft").
-  - Slogan / Tagline usaha.
-  - Deskripsi singkat usaha / bio toko.
-  - Upload / ubah Logo Usaha.
-- **Kontak & Pesanan:**
-  - Nomor WhatsApp Utama (penerima pesanan pelanggan).
-  - Nomor WhatsApp Cadangan (opsional).
-  - Kustomisasi template teks WhatsApp generator.
-- **Alamat & Lokasi Workshop:**
-  - Alamat Lengkap Workshop/Toko di Kota Padang (nama jalan, nomor, kelurahan, kecamatan, kode pos).
-  - Tautan URL Google Maps / Lokasi GPS untuk pelanggan lokal.
-  - Tautan URL Iframe Embed Google Maps untuk tampilan peta interaktif di landing page.
-  - Informasi jam operasional dan patokan workshop.
-- **Ketentuan Pengiriman & Ekspedisi:**
-  - Definisi cakupan wilayah Gratis Ongkir (default: "Sekitaran Kota Padang").
-  - Daftar opsi kurir/ekspedisi untuk pengiriman luar Padang (JNE, J&T, SiCepat, dll.).
-  - Catatan kebijakan pengiriman.
-- **Aturan Transaksi, PO, & Pembayaran:**
-  - Persentase minimal Down Payment / DP (default: 20%).
-  - Estimasi Default Durasi PO per Kategori:
-    - Kategori Rajutan (default: 30 hari / 1 bulan).
-    - Kategori Aksesoris (default: 14 hari / 1-2 minggu).
-    - Kategori Souvenir (default: 14 hari / 1-2 minggu).
-  - Daftar Rekening Bank & E-Wallet Resmi (Nama Bank/Platform, Nomor Rekening, Nama Pemilik) untuk pembayaran DP.
-- **Media Sosial:**
-  - Tautan profil Instagram resmi.
-  - Tautan profil TikTok resmi.
-  - Tautan marketplace tambahan (opsional).
+#### C. Manajemen Kategori Kriya (Category Management / CRUD)
+Halaman khusus bagi pemilik usaha untuk mengelola kelompok dan kategori produk secara dinamis (`src/pages/admin/AdminCategoriesPage.jsx`):
+- **Daftar Kategori:** Menampilkan seluruh kategori kriya dengan slug id, nama, deskripsi singkat, estimasi pengerjaan PO bawaan, foto sampul etalase WebP, urutan tampilan (*display order*), dan status publikasi aktif.
+- **Tambah / Edit Kategori:** Form ID slug unik (huruf kecil tanpa spasi), nama kategori, deskripsi, estimasi standar hari PO, label teks durasi PO, unggah foto sampul kategori ke Supabase Storage, urutan angka, dan switch tampil di etalase (`isActive`).
+- **Urutan Tampilan & Status Aktif:** Memungkinkan admin mengatur prioritas urutan kartu kategori di halaman beranda dan katalog, serta menyembunyikan kategori sementara saat tidak menerima pesanan.
+- **Hapus Kategori:** Menghapus kategori kriya dengan konfirmasi aman (tanpa menghapus produk yang sudah ada di database).
+- **Sistem Subkategori Dinamis Multi-Induk (Cross-Category):**
+  - Mengelola subkategori kriya terpadu dalam tab khusus di menu Manajemen Kategori.
+  - Mendukung relasi multi-parent: sebuah subkategori (misal: "Bros Rajutan") dapat terhubung ke lebih dari satu kategori utama sekaligus ("Bros" dan "Rajutan").
+  - Produk yang memilih subkategori multi-induk otomatis terasosiasi dan muncul di seluruh kategori induk yang terhubung pada halaman etalase katalog publik.
 
-#### D. Manajemen Testimoni Pelanggan (Testimonials Management / CRUD)
+#### D. Pengaturan Usaha & Tampilan Landing Page Terpadu (4-Tab Layout)
+Halaman khusus pengelola untuk mengontrol seluruh data operasional bisnis dan konten landing page dari Navbar hingga Footer melalui 4 Tab Menu terorganisir:
+- **Tab 1: Tampilan Beranda & Seksi (`home_sections`):**
+  - Teks Headline utama (font Fraunces), Sub-headline / Pengantar studio.
+  - Teks tombol aksi CTA 1 ("Jelajahi Katalog") dan CTA 2 ("Konsultasi Custom").
+  - Manajemen Slideshow Foto Hero (upload WebP, judul slide, badge atas, badge bawah).
+  - Judul & Subjudul dinamis untuk seluruh seksi Beranda: Seksi Koleksi Pilihan, Cerita & Ulasan, Cara Pemesanan, Tanya Jawab (FAQ), dan Workshop Studio.
+- **Tab 2: Navbar & Footer (`navbar_footer`):**
+  - Nama Brand studio (default: "Shafina Craft").
+  - Subtitle Slogan Navbar (default: "Kriya & Rajutan Padang").
+  - Banner Pengumuman Promo Atas (sakelar aktif/nonaktif dan teks promo gratis ongkir).
+  - Deskripsi singkat studio di Footer.
+  - Tautan Media Sosial Resmi: Instagram, TikTok, Facebook (`FaFacebook`), dan WhatsApp.
+  - Teks Hak Cipta (*Copyright*).
+- **Tab 3: Workshop Studio & Kontak (`workshop_contact`):**
+  - Alamat Fisik Lengkap Workshop Padang (100% dinamis, nilai default: Jl. Alai Parak Kopi No. 14, Alai Parak Kopi, Padang Utara).
+  - Nama Kota (default: "Kota Padang").
+  - Nomor WhatsApp Utama & Cadangan.
+  - Tautan URL Google Maps navigasi langsung dan URL Iframe Embed Google Maps.
+  - Jam operasional studio kriya.
+- **Tab 4: Aturan Pre-Order & Rekening (`po_rules_bank`):**
+  - Pilihan Mode Tampilan Katalog Toko (Model Bisnis): *Hybrid Adaptif*, *Toko E-Commerce*, atau *Galeri Portofolio*.
+  - Persentase minimal Down Payment / DP (default: 20%).
+  - Estimasi Default Durasi PO per Kategori (Rajutan ~30 hari, Aksesoris ~14 hari, Souvenir ~14 hari).
+  - Cakupan wilayah Gratis Ongkir (default: "Sekitaran Kota Padang").
+  - Daftar Rekening Bank Transfer resmi (Bank BCA, Mandiri, BRI, BNI, BSI, dll.) untuk pembayaran DP.
+
+#### E. Manajemen Testimoni Pelanggan (Testimonials Management / CRUD)
 Halaman khusus bagi pemilik usaha untuk mengelola ulasan kepuasan pelanggan yang tampil di landing page publik:
 - **Daftar Testimoni:** Melihat seluruh testimoni masuk dengan ringkasan nama pembeli, rating bintang, cuplikan ulasan, tanggal, dan status aktif.
 - **Tambah Testimoni Baru:**
@@ -234,7 +281,7 @@ Halaman khusus bagi pemilik usaha untuk mengelola ulasan kepuasan pelanggan yang
   - Switch `isFeatured`: Menjadikan ulasan tampil di deretan terdepan / carousel utama.
 - **Hapus Testimoni:** Menghapus testimoni yang tidak diinginkan beserta file fotonya dari storage secara otomatis.
 
-#### E. Manajemen Tanya Jawab / FAQ (FAQ Management / CRUD)
+#### F. Manajemen Tanya Jawab / FAQ (FAQ Management / CRUD)
 Halaman khusus bagi pemilik usaha untuk menambah, mengedit, dan mengatur butir tanya jawab yang tampil pada accordion FAQ di landing page publik (`src/pages/admin/AdminFaqsPage.jsx`):
 - **Daftar FAQ:** Menampilkan seluruh pertanyaan dan jawaban dengan nomor urut tampilan (*display order*) dan switch status aktif.
 - **Tambah / Edit FAQ:** Form pertanyaan (`question`), jawaban lengkap (`answer`), urutan angka (`display_order`), dan status publikasi (`is_active`).
@@ -251,7 +298,7 @@ Halaman khusus bagi pemilik usaha untuk menambah, mengedit, dan mengatur butir t
 | 2 | **Estimasi Waktu PO Berbasis Kategori** | - **Rajutan:** Standar pengerjaan default adalah **1 bulan** (30 hari).<br>- **Aksesoris & Souvenir:** Standar pengerjaan default adalah **1-2 minggu** (7-14 hari).<br>- *Catatan:* Nilai estimasi dapat diubah secara global melalui Pengaturan Usaha di Admin Dashboard atau ditentukan secara khusus per produk. |
 | 3 | **Skema Pembayaran & DP** | **Ready Stock:** **TIDAK ADA DP** (Pembayaran langsung lunas 100% di awal sebelum dikirim).<br>**Pre-Order (PO):** Wajib Down Payment (DP) minimal **20%** dari total estimasi harga, dengan sisa pelunasan (80%) dilakukan setelah produk selesai dibuat sebelum pengiriman. |
 | 4 | **Ketentuan Ongkos Kirim** | **Gratis Ongkir** untuk wilayah sekitaran Kota Padang. Di luar Kota Padang, tarif ekspedisi ditanggung oleh pemesan (JNE/J&T/SiCepat). |
-| 5 | **Sifat Harga** | Fleksibel / Dinamis (*Price subject to change* berdasarkan spesifikasi custom dan harga bahan baku). |
+| 5 | **Sifat Harga & Model Katalog Hybrid** | Fleksibel / Dinamis (*Price subject to change*). Menerapkan Model Hybrid Adaptif (Opsi C): mendukung harga tetap, harga rentang *"Mulai dari Rp..."*, serta opsi sembunyikan harga (*"Harga Kustom Konsultasi"*) per produk atau mode toko global (*hybrid*, *ecommerce*, *gallery*). |
 | 6 | **Kelengkapan Profil Usaha** | Seluruh data operasional (Nama brand, tagline, deskripsi, alamat lengkap Padang, link Google Maps, kontak WA, rekening transfer bank, dan link medsos) dikelola penuh oleh admin melalui dashboard. |
 | 7 | **Finalisasi Transaksi** | Dilakukan via WhatsApp Admin untuk konfirmasi detail desain, validasi bukti transfer pembayaran/DP, dan update progres pengerjaan kriya. |
 | 8 | **Manajemen Testimoni Terpusat** | Konten ulasan pelanggan dikelola secara dinamis melalui dashboard admin (bukan hardcoded), dengan kontrol kurasi, rating bintang, asal kota, dan upload bukti ulasan. |

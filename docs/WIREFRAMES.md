@@ -29,7 +29,7 @@ Seluruh skematik dirancang mengikuti **Mandat Mobile-First (Viewport < 768px seb
 
 ```text
 +-------------------------------------------------------------+
-| [LOGO Shafina Craft]               [Tas (2)] [WA] [Menu =]  |  <- Navbar Sticky (h-14, px-4, Bersih Tanpa Tombol Admin)
+| [LOGO Shafina Craft]                      [Tas (2)] [Menu =]|  <- Navbar Sticky (h-14, px-4, Bersih & Proporsional - Opsi A)
 +-------------------------------------------------------------+
 |                                                             |
 | HERO SECTION (py-8 px-4)                                    |
@@ -51,102 +51,89 @@ Seluruh skematik dirancang mengikuti **Mandat Mobile-First (Viewport < 768px seb
 |                                                             |
 +-------------------------------------------------------------+
 |                                                             |
-| KATALOG PRODUK (py-10 px-4, Header Bersih Tanpa Badge)      |
-| [H1: Katalog Produk & Kreasi Custom]                        |
-| [Sub: Pilih ready stock atau pesan custom sesuai selera]    |
+| KOLEKSI PILIHAN TERFAVORIT (py-10 px-4, Header Bersih)      |
+| [H2 Fraunces: Koleksi Pilihan Terfavorit]                   |
+| [Sub: Karya rajutan dan aksesoris kriya paling digemari]    |
+| [Tautan: Buka Seluruh Katalog ->]                           |
 |                                                             |
-| [Ikon: Search] Cari tas rajut, bros, gantungan kunci...     |  <- Bilah Pencarian Instan (rounded-full)
-|                                                             |
-| Filter Kategori (Horizontal Scrollable Pills, flex-nowrap): |
-| [Semua Kategori] [Rajutan] [Aksesoris] [Souvenir]  -> swipe |
-|                                                             |
-| Filter Tipe (Ready vs PO):                                  |
-| [ Semua Tipe ]  [ Ready Stock ]  [ Pre-Order (PO) ]         |
-|                                                             |
-| Grid Produk (2 Kolom Kompak, grid-cols-2 gap-3):            |
+| Grid Produk (2 Kolom Mobile / 4 Kolom Desktop):             |
 | +-------------------------+   +-------------------------+   |
-| | [Foto (1:1, rounded-2xl)|   | [Foto (1:1, rounded-2xl)|   |
-| | [Ready]   [Terfavorit *]|   | [Badge: PO ~1 Bulan]    |   |
-| | Gantungan Kunci Rajut   |   | Tas Jinjing Lilac       |   |
-| | Kategori: Aksesoris     |   | Kategori: Rajutan       |   |
-| | Rp 35.000 (Lunas)       |   | Mulai Rp 180.000 (PO)   |   |
-| | [ Pesan ] [ +Keranjang ]|   | [ Pesan ] [ +Keranjang ]|   |
+| | [Foto 1:1, rounded-2xl] |   | [Foto 1:1, rounded-2xl] |   |
+| | [Ready Stock]           |   | [PO ~30 Hari]           |   |
+| | Judul: Tas Daisy Pastel |   | Judul: Dompet Koin Rajut|   |
+| | Harga: Rp 150.000       |   | Harga: Mulai Rp 45.000  |   |
+| | [Pesan (4)] [Tas (1)]   |   | [Pesan (4)] [Tas (1)]   |   | <- Aksi Ganda
 | +-------------------------+   +-------------------------+   |
 |                                                             |
-| (Jika Filter Kosong / Empty State):                         |
++-------------------------------------------------------------+
+|                                                             |
+| TESTIMONI & ULASAN PELANGGAN (py-10 px-4, Header Bersih)    |
+| [H2 Fraunces: Cerita & Kepuasan Pelanggan]                  |
+| [Sub: Ulasan jujur pecinta kriya & pemesan custom studio]   |
+| [ Tombol: + Tulis Ulasan ]   [< Panah] [Panah >]            |
+|                                                             |
+| Carousel Slide Interaktif (Auto-Play 4 Detik & Touch-Swipe):|
 | +---------------------------------------------------------+ |
-| | [Ikon: PackageOpen] Belum ada produk untuk filter ini.  | |
-| | Pesan custom kreasi impian Anda via WhatsApp!           | |
-| | [ Tombol: Pesan Custom via WhatsApp ]                   | |
-| +---------------------------------------------------------+ |
-|                                                             |
-+-------------------------------------------------------------+
-|                                                             |
-| KETENTUAN PEMESANAN (py-10 px-4, Header Bersih)             |
-| [H1: Ketentuan Pemesanan Transparan]                        |
-| [Sub: Pelayanan kriya yang jelas, aman, dan memuaskan]      |
-|                                                             |
-| 3 Kartu Vertikal Stack (rounded-3xl, p-5):                  |
-| 1. [Ikon: Percent]  Down Payment (DP) 20%                   |
-|    Khusus Pre-Order, cukup DP 20% tanda jadi komitmen.      |
-| 2. [Ikon: Clock]    Estimasi PO Berbasis Kategori           |
-|    Rajutan ~1 bulan, Souvenir & Aksesoris ~1-2 minggu.      |
-| 3. [Ikon: Truck]    Gratis Ongkir Sekitaran Padang          |
-|    Padang Gratis Ongkir, luar Padang via kurir ekspedisi.   |
-|                                                             |
-+-------------------------------------------------------------+
-|                                                             |
-| TANYA JAWAB POPULER / FAQ (py-10 px-4, Header Bersih)       |
-| [H1: Pertanyaan yang Sering Diajukan]                       |
-| [Sub: Jawaban ringkas seputar kriya rajutan & pesanan]      |
-|                                                             |
-| 4 Accordion Items (rounded-2xl, p-4, bg-white):             |
-| [v] Bagaimana cara mencuci & merawat tas rajut agar awet?   |
-|     Cuci lembut dengan tangan dan air dingin, hindari mesin |
-|     cuci, dan jemur mendatar di tempat teduh.               |
-| [>] Berapa batas waktu transfer DP 20% komitmen antrean?    |
-| [>] Apakah pesanan Padang bisa diambil langsung ke workshop?|
-| [>] Apakah warna benang bisa berbeda sedikit dari foto?     |
-|                                                             |
-+-------------------------------------------------------------+
-|                                                             |
-| TESTIMONI PELANGGAN (py-10 px-4, Header Bersih)             |
-| [H1: Cerita dari Pembeli Kami]                              |
-| [Sub: Ulasan jujur dari pelanggan setia Shafina Craft]      |
-|                                                             |
-| Interactive Slide Carousel (Scroll Snap, Touch-Swipe):      |
-| +------------------------------------+  +-----------------+ |
-| | [Avatar] Rina S. (Kota Padang)     |  | [Avatar] Maya   | | <- 1 Card Full
-| | [Rating: 5 Bintang]                |  | [Rating: 5 Bint | |    + 20% Preview
-| | "Tas rajutnya rapi sekali dan      |  | "Souvenir gant  | |    Intipan
-| | warnanya pastel manis. Suka!"      |  | pengerjaan tep  | |
-| | Tag: [Tas Selempang Pastel]        |  | Tag: [Gantungan | |
-| +------------------------------------+  +-----------------+ |
-|                                                             |
-| Navigasi & Dots:                                            |
-| [< Prev]                   (o) ( ) ( ) ( )           [Next >|
-| *(Auto-play tiap 4 detik, otomatis pause saat disentuh)*    |
-|                                                             |
-+-------------------------------------------------------------+
-|                                                             |
-| WORKSHOP & PETA LOKASI (py-10 px-4, Header Bersih)          |
-| [H1: Kunjungi Workshop Shafina Craft]                       |
-| [Sub: Lihat langsung material benang kriya di Padang]       |
-|                                                             |
-| Container Kartu Terpadu (rounded-3xl, p-5):                 |
-| +---------------------------------------------------------+ |
-| | [Ikon: MapPin] Alamat Workshop:                         | |
-| | Jl. Alai Parak Kopi No. 14, Kota Padang 25139           | |
-| | [ Tombol: Salin Alamat ]                                | |
+| | [Rating: 5 Bintang SVG]                                 | |
+| | "Tas rajutannya rapi banget, benangnya halus & warnanya | |
+| | soft cantik! Dikasih bonus pouch mini juga, makasih."   | |
 | |                                                         | |
-| | [Ikon: Clock] Jam Operasional:                          | |
-| | Senin - Sabtu: 09.00 - 17.00 WIB                        | |
-| |                                                         | |
-| | Frame Peta Responsif (aspect-[4/3], rounded-2xl):       | |
-| | [ Google Maps Iframe Embed Alai Parak Kopi Padang ]     | |
-| |                                                         | |
-| | [ Tombol: Buka Petunjuk Arah di Google Maps ]           | |
+| | [Avatar] Annisa P. - Kota Padang                        | |
+| | Produk: Tas Rajut Daisy Pastel                          | |
 | +---------------------------------------------------------+ |
+| [ (.) ( ) ( ) ]  <- Dots Indikator Pagination               |
+|                                                             |
++-------------------------------------------------------------+
+|                                                             |
+| CARA PEMESANAN & ALUR KUSTOM (py-10 px-4, Header Bersih)    |
+| [H2 Fraunces: Cara Pemesanan & Alur Kustomisasi]            |
+| Tab: [ (o) Beli Ready Stock ]  [ ( ) Pesan Custom PO ]      |
+|                                                             |
+| (Jika Tab Beli Ready Stock Aktif):                          |
+| 1. [01] Pilih Karya di Etalase                              |
+| 2. [02] Pembayaran Lunas 100% (Tanpa DP)                    |
+| 3. [03] Langsung Dikemas & Dikirim (Gratis Ongkir Padang)   |
+|                                                             |
+| (Jika Tab Pesan Custom PO Aktif):                           |
+| 1. [01] Tentukan Desain / Bawa Foto Model Sendiri           |
+| 2. [02] Personalisasi Warna & Inisial Nama                  |
+| 3. [03] Konfirmasi Harga & Bayar DP 20% di WhatsApp         |
+| 4. [04] Dirajut Khusus Teliti (~14-30 hari) & Pelunasan     |
+| [ Tombol: Konsultasi Desain Custom -> ]                     |
+|                                                             |
++-------------------------------------------------------------+
+|                                                             |
+| TANYA JAWAB RINGKAS / MINI FAQ (py-10 px-4, Header Bersih)  |
+| [H2: Pertanyaan yang Sering Diajukan]                       |
+| [Sub: Jawaban cepat seputar komitmen DP 20% & ongkir Padang]|
+|                                                             |
+| Top 3 Accordion FAQ (rounded-2xl, p-4, bg-white, border):   |
+| 1. [HelpCircle] Minimal DP untuk pesanan custom?            |
+|    -> DP minimal 20% komitmen bahan baku, ready lunas 100%. |
+| 2. [HelpCircle] Standar waktu pengerjaan rajutan?           |
+|    -> Rajutan ~30 hari, aksesoris/souvenir ~7-14 hari.      |
+| 3. [HelpCircle] Ketentuan ongkir wilayah Padang?            |
+|    -> Sekitaran Kota Padang GRATIS ONGKIR / self pick-up.   |
+|                                                             |
+| [ Tombol: Pelajari Seluruh Ketentuan & Tanya Jawab -> ]     | <- Tautan ke /ketentuan
+|                                                             |
++-------------------------------------------------------------+
+|                                                             |
+| WORKSHOP STUDIO KOTA PADANG (py-10 px-4, Header Bersih)     |
+| [H2: Kunjungi Studio Kami di Kota Padang]                   |
+| [Sub: Melihat sampel benang rajut atau ambil pesanan gratis]|
+|                                                             |
+| Kartu Studio Padang (rounded-3xl, p-6, bg-cream, border):   |
+| +---------------------------------------------------------+ |
+| | [Store] Workshop Fisik Shafina Craft                    | |
+| | [MapPin] Jl. Alai Parak Kopi No. 14 [Buka di Gmaps ->]  | |
+| | [Clock] Jam Buka: Senin - Sabtu: 09.00 - 17.00 WIB      | |
+| | Keuntungan Kunjungan: Ambil Sendiri & Sentuh Bahan      | |
+| |                                                         | |
+| | [WA: Kunjungan] [Buka Google Maps] [Kisah Studio ->]    | |
+| +---------------------------------------------------------+ |
+|                                                             |
++-------------------------------------------------------------+
 |                                                             |
 +-------------------------------------------------------------+
 | FOOTER (py-8 px-4, bg-white): Copyright, Sosmed (IG, WA)    |
@@ -325,7 +312,7 @@ Pada perangkat tablet (iPad, Galaxy Tab, atau tablet layar lipat), tata letak be
 
 ```text
 +---------------------------------------------------------------------------------------+
-| [LOGO Shafina Craft]   Beranda  Katalog  Ketentuan  Testimoni  Lokasi  [Tas (2)] [WA] |  <- Navbar Tablet Sticky (h-16, px-6)
+| [LOGO Shafina Craft]       Beranda  Katalog  Galeri  Ketentuan  Tentang       [Tas (2)]|  <- Navbar Tablet Sticky (h-16, px-6 - Opsi A)
 +---------------------------------------------------------------------------------------+
 |                                                                                       |
 | HERO SECTION TABLET (Layout 2-Kolom Seimbang, py-10 px-6):                            |
@@ -351,6 +338,9 @@ Pada perangkat tablet (iPad, Galaxy Tab, atau tablet layar lipat), tata letak be
 | Filter Kategori (Wrapping Flex Pills, flex-wrap gap-2.5):                             |
 | [ Semua Kategori ]  [ Rajutan ]  [ Aksesoris ]  [ Souvenir ]                          |
 | Filter Status: [ Semua Tipe ]  [ Ready Stock ]  [ Pre-Order (PO) ]                    |
+|                                                                                       |
+| Bilah Kontrol Ringkasan Hasil & Pengurutan Produk:                                    |
+| [Menampilkan 12 dari 18 karya kriya]           [Ikon: ArrowUpDown] Urutkan: [Terbaru v]|
 |                                                                                       |
 | Grid Produk (3 Kolom Tablet, md:grid-cols-3 gap-5):                                   |
 | +----------------------+  +----------------------+  +----------------------+          |
@@ -467,7 +457,7 @@ Pada tablet, modal tampil melayang di tengah layar (*centered dialog*) berlatar 
 
 ```text
 +-------------------------------------------------------------------------------------------------+
-| [LOGO Shafina Craft]    Beranda   Katalog   Ketentuan   Testimoni   Lokasi   [Tas Belanja (2)] [WA] |
+| [LOGO Shafina Craft]   Beranda   Katalog   Galeri   Ketentuan   Tentang   [Custom] [Tas Belanja] |  <- Navbar Desktop (Opsi A)
 +-------------------------------------------------------------------------------------------------+
 |                                                                                                 |
 | HERO SECTION (2-Kolom Asimetris, Rasio 55:45):                                                  |
@@ -488,6 +478,9 @@ Pada tablet, modal tampil melayang di tengah layar (*centered dialog*) berlatar 
 | [Search] Cari produk kriya atau rajutan pilihan Anda...                          [Ikon: Search] |
 |                                                                                                 |
 | Filter Kategori (Wrapping flex pills di tengah) + Filter Tipe (Ready / PO)                      |
+|                                                                                                 |
+| Bilah Kontrol Ringkasan Hasil & Pengurutan Produk:                                              |
+| [Menampilkan 12 dari 18 karya kriya]                       [Ikon: ArrowUpDown] Urutkan: [Terbaru v]|
 |                                                                                                 |
 | Grid Produk (4 Kolom, grid-cols-4 gap-6):                                                       |
 | +------------------+  +------------------+  +------------------+  +------------------+          |
@@ -555,6 +548,163 @@ Pada tablet, modal tampil melayang di tengah layar (*centered dialog*) berlatar 
 +-------------------------------------------------------------------------------------------------+
 | FOOTER: Kolom Profil Usaha | Tautan Navigasi | Tautan Media Sosial | Hak Cipta                  |
 +-------------------------------------------------------------------------------------------------+
+```
+
+---
+
+### 2.5. Skematik Wireframe Halaman Galeri Portofolio (/galeri) - Masonry Feed & Lightbox Interaktif
+
+```text
++-------------------------------------------------------------+
+| [LOGO Shafina Craft]                      [Tas (2)] [Menu =]|  <- Navbar Sticky
++-------------------------------------------------------------+
+|                                                             |
+| HEADER HALAMAN (py-6 px-4, Header Bersih Tanpa Badge Redundan)|
+| [H1: Galeri Portofolio & Inspirasi Kriya]                   |
+| [Sub: Arsip dokumentasi kreasi rajutan tangan, souvenir,    |
+|  dan pesanan kustom pelanggan studio Shafina Craft Padang]  |
+|                                                             |
+| FILTER PILLS KATEGORI HORIZONTAL:                           |
+| [ (o) Semua Karya (18) ] [ Rajutan (8) ] [ Aksesoris (6) ]  |
+|                                                             |
+| BILAH RINGKASAN HASIL GALERI:                               |
+| [Menampilkan 18 dari 18 karya inspirasi]  [Ketuk perbesar]  |
+|                                                             |
+| FEED MASONRY ALA PINTEREST (2 Kolom HP / 3 Tablet / 4 PC):  |
+| +-------------------------+   +-------------------------+   |
+| | [Foto Portrait 3:4]     |   | [Foto Square 1:1]       |   |
+| | Tas Selempang Pastel    |   | Gantungan Bunga Daisy   |   |
+| | (Hover: Overlay Gelap)  |   | (Hover: Overlay Gelap)  |   |
+| +-------------------------+   +-------------------------+   |
+| +-------------------------+   +-------------------------+   |
+| | [Foto Square 1:1]       |   | [Foto Portrait 4:5]     |   |
+| | Dompet Koin Rajutan     |   | Buket Bunga Crochet     |   |
+| +-------------------------+   +-------------------------+   |
+|                                                             |
+| BANNER KONSULTASI CUSTOM BEBAS (rounded-3xl, bg-[#FAF6F7]): |
+| [Sparkles] Punya Model Impian Sendiri dari Pinterest / IG?  |
+| [ Tombol: Unggah Foto Referensi ]                           |
+|                                                             |
+| BANNER JEMBATAN SILANG KE KATALOG (rounded-3xl, bg-white):  |
+| Cari Produk Siap Kirim Hari Ini atau Ingin Cek Harga Pasti? |
+| [ Tombol: Kunjungi Katalog Belanja -> ]                     |
+|                                                             |
++-------------------------------------------------------------+
+| LIGHTBOX PREVIEW MODAL (Saat Foto Diklik):                  |
+| +---------------------------------------------------------+ |
+| | [Kategori: Rajutan]       Foto 3 dari 18       [Tutup X]| |
+| |---------------------------------------------------------| |
+| | [< Panah Prev]   [Foto Resolusi Tinggi]   [Panah Next >]| |
+| |                  (Rasio Proporsional)                   | |
+| |---------------------------------------------------------| |
+| | [H3: Tas Rajut Bunga Pastel Selempang]                  | |
+| | Deskripsi rajutan katun halus, serat awet ramah kulit.  | |
+| | [Harga: Mulai Rp 150.000]                               | |
+| | [ Buka di Katalog -> ]   [ Pesan Model Ini (WhatsApp) ] | |
+| +---------------------------------------------------------+ |
++-------------------------------------------------------------+
+| FOOTER STUDIO                                               |
++-------------------------------------------------------------+
+```
+
+---
+
+### 2.6. Skematik Wireframe Halaman Ketentuan (/ketentuan) - Mobile-First
+
+```text
++-------------------------------------------------------------+
+| [LOGO Shafina Craft]                      [Tas (2)] [Menu =]|  <- Navbar Sticky
++-------------------------------------------------------------+
+|                                                             |
+| HEADER HALAMAN (py-6 px-4, Header Bersih Tanpa Badge Redundan)|
+| [H1: Ketentuan & Panduan Pemesanan]                         |
+| [Sub: Transparansi durasi pengerjaan kriya rajutan handmade,|
+|  skema komitmen DP 20%, dan kemudahan pengiriman Padang/luar]|
+|                                                             |
+| 3 KARTU KETENTUAN INTI (Tanpa Pembungkus Ganda):            |
+| +---------------------------------------------------------+ |
+| | [Clock] Estimasi Durasi Pengerjaan                      | |
+| | - Rajutan Handmade: ~30 hari (1 bulan)                  | |
+| | - Aksesoris & Souvenir: ~1-2 minggu                     | |
+| +---------------------------------------------------------+ |
+| +---------------------------------------------------------+ |
+| | [CreditCard] Skema Pembayaran Transparan                | |
+| | - Ready Stock: Lunas 100% di awal tanpa DP              | |
+| | - Pre-Order (PO): Wajib DP minimal 20% (sisa 80% siap)  | |
+| +---------------------------------------------------------+ |
+| +---------------------------------------------------------+ |
+| | [Truck] Pengiriman Ramah Wilayah                        | |
+| | - Kota Padang: GRATIS ONGKIR / Ambil di Workshop Alai   | |
+| | - Luar Padang: Ekspedisi (JNE/J&T/SiCepat)              | |
+| +---------------------------------------------------------+ |
+|                                                             |
+| SEKSI TANYA JAWAB DINAMIS (FAQ) (rounded-3xl, p-6, border): |
+| [H2: Pertanyaan yang Sering Diajukan]                       |
+| [Sub: Temukan jawaban cepat seputar pemesanan & DP]         |
+|                                                             |
+| Accordion Fokus Tunggal (Single-Expand, Spring Physics):    |
+| [v] Berapa lama estimasi waktu pengerjaan untuk rajutan?    |
+|     (Penjelasan durasi ~30 hari rajutan & ~14 hr aksesoris) |
+| [>] Bagaimana ketentuan pembayaran Down Payment (DP) 20%?   |
+| [>] Apakah pengiriman di Kota Padang benar-benar Gratis?    |
+|                                                             |
+| BANNER BANTUAN AKSI GANDA (rounded-3xl, bg-[#FAF6F7]):      |
+| [MessageCircle] Masih Ada Hal yang Ingin Ditanyakan?        |
+| [Sub: Konsultasikan kebutuhan Anda langsung dgn pengrajin]  |
+| [ Tombol: Lihat Katalog ]   [ Tombol: Tanya via WhatsApp ]  |
+|                                                             |
++-------------------------------------------------------------+
+| FOOTER STUDIO                                               |
++-------------------------------------------------------------+
+```
+
+---
+
+### 2.7. Skematik Wireframe Halaman Tentang Kami & Workshop Studio (/tentang) - Mobile-First
+
+```text
++-------------------------------------------------------------+
+| [LOGO Shafina Craft]                      [Tas (2)] [Menu =]|  <- Navbar Sticky
++-------------------------------------------------------------+
+|                                                             |
+| HEADER HALAMAN (pt-24 pb-12 px-4, Header Bersih)            |
+| [H1: Tentang Shafina Craft]                                 |
+| [Sub: Kisah dedikasi merajut kehangatan simpul demi simpul  |
+|  dari sudut Kota Padang, kriya rajut dan aksesoris personal]|
+|                                                             |
+| SEKSI KISAH, TIMELINE & 3 PILAR (bg-white, border-y, py-12):|
+| - Narasi Dedikasi Pengrajin & Kutipan Artisanal             |
+|                                                             |
+| - Milestones Timeline Perjalanan Usaha (Grid 3 Langkah):    |
+|   1. [2021] Cinta Simpul Tangan (Hobi rumahan kriya rajut)  |
+|   2. [2023] Hadirnya Studio Padang (Membuka workshop fisik) |
+|   3. [Sekarang] Menemani Cerita se-Indonesia (Ribuan karya) |
+|                                                             |
+| - 3 Pilar Nilai Kriya (rounded-2xl, p-5, bg-soft-pastel):   |
+|   1. [HeartHandshake] 100% Buatan Tangan Teliti             |
+|   2. [Palette] Personalisasi Penuh Makna                    |
+|   3. [Sparkles] Kearifan Kriya Padang                       |
+|                                                             |
+| WORKSHOP FISIK & PETA PADANG (LocationMapSection, py-12):   |
+| +---------------------------------------------------------+ |
+| | [MapPin] Jl. Alai Parak Kopi No. 14, Kota Padang 25139  | |
+| | [Clock] Jam Buka: Senin - Sabtu: 09.00 - 17.00 WIB      | |
+| | [Navigation] Opsi Gratis Ambil Sendiri (Self Pick-up)   | |
+| |                                                         | |
+| | 3 Tombol Aksi Terpadu:                                  | |
+| | [Salin Alamat] [Buka Google Maps] [Janji Temu via WA]   | |
+| |                                                         | |
+| | Frame Peta Embed Google Maps Interaktif (aspect-video)  | |
+| +---------------------------------------------------------+ |
+|                                                             |
+| BANNER AKSI GANDA JEMBATAN KONVERSI (CTA, py-12):           |
+| [H2: Tertarik Memiliki Karya Rajutan Tangan Kami?]          |
+| [Sub: Jelajahi etalase atau konsultasikan rajutan kustom]   |
+| [ Tombol: Buka Katalog Belanja ] [ Konsultasi Desain ]      |
+|                                                             |
++-------------------------------------------------------------+
+| FOOTER STUDIO                                               |
++-------------------------------------------------------------+
 ```
 
 ---
@@ -788,6 +938,59 @@ Pada tablet, dashboard menyajikan ringkasan metrik dalam 4 kartu horizontal dan 
 +-------------------------------------------------------------+
 | [ Batal ]                          [ Simpan Pertanyaan ]    |
 +-------------------------------------------------------------+
+```
+
+---
+
+### 3.7. Pengaturan Usaha & Landing Page 4-Tab (AdminSettingsPage.jsx)
+```text
++---------------------------------------------------------------------------------------+
+| HEADER: Pengaturan Usaha & Landing Page                     [ Simpan Perubahan ]      |
++---------------------------------------------------------------------------------------+
+| TAB MENU: [1. Beranda & Seksi] [2. Navbar & Footer] [3. Workshop & Kontak] [4. Aturan]|
++---------------------------------------------------------------------------------------+
+| TAB 1: HERO & SEKSI BERANDA                                                           |
+| Headline Hero       : [ Setiap Simpul Dirajut dengan Hati, Menemani Setiap Cerita   ] |
+| Sub-headline        : [ Studio kerajinan tangan khas Kota Padang...                 ] |
+| Tombol CTA 1        : [ Jelajahi Katalog   ]   Tombol CTA 2 : [ Konsultasi Custom   ] |
+| Slideshow Foto Hero : [ + Tambah Slide ] -> Upload WebP, Judul, Badge Atas & Bawah    |
+| Judul Seksi-Seksi   : Koleksi Pilihan, Ulasan Pelanggan, Cara Pesan, FAQ, Workshop    |
++---------------------------------------------------------------------------------------+
+| TAB 2: NAVBAR & FOOTER                                                                |
+| Brand & Slogan      : [ Shafina Craft               ] [ Kriya & Rajutan Padang      ] |
+| Banner Promo Atas   : [x] Aktif  [ Gratis Ongkos Kirim untuk Seluruh Wilayah Padang!] |
+| Medsos Resmi        : [ Instagram URL ] [ TikTok URL ] [ Facebook URL ]               |
++---------------------------------------------------------------------------------------+
+| TAB 3: WORKSHOP & KONTAK PADANG (100% DINAMIS)                                        |
+| Alamat Lengkap      : [ Jl. Alai Parak Kopi No. 14, Alai Parak Kopi, Padang Utara   ] |
+| Google Maps         : [ Direct Maps URL ]  [ Iframe Embed URL                       ] |
++---------------------------------------------------------------------------------------+
+| TAB 4: ATURAN PRE-ORDER & REKENING BANK                                               |
+| DP Minimal (%)      : [ 20% ]  Durasi PO: Rajutan [ 30 hr ] Aksesoris [ 14 hr ]       |
+| Rekening Transfer   : [ + Tambah Rekening ] -> BCA, Mandiri, BRI, BNI (Salin Cepat)   |
++---------------------------------------------------------------------------------------+
+```
+
+---
+
+### 3.8. Manajemen Kategori & Subkategori Multi-Induk (AdminCategoriesPage.jsx)
+```text
++---------------------------------------------------------------------------------------+
+| HEADER: Manajemen Kategori & Subkategori                   [ + Tambah Kategori Baru ] |
++---------------------------------------------------------------------------------------+
+| TAB PILIHAN: [ Kategori Utama (4) ]   [ Subkategori Multi-Induk (7) ]                 |
++---------------------------------------------------------------------------------------+
+| DAFTAR SUBKATEGORI (Card Grid):                                                       |
+| +-----------------------------------------------------------------------------------+ |
+| | [Tags] Bros Rajutan (/bros-rajutan)                               Urutan: #2      | |
+| | Kategori Induk Terhubung: [ Bros ] [ Rajutan ]                                    | |
+| | Status: [Aktif di Etalase]                                  [ Edit ] [ Hapus ]    | |
+| +-----------------------------------------------------------------------------------+ |
+| | [Tags] Bros Akrilik (/bros-akrilik)                               Urutan: #1      | |
+| | Kategori Induk Terhubung: [ Bros ] [ Aksesoris ]                                  | |
+| | Status: [Aktif di Etalase]                                  [ Edit ] [ Hapus ]    | |
+| +-----------------------------------------------------------------------------------+ |
++---------------------------------------------------------------------------------------+
 ```
 
 ---

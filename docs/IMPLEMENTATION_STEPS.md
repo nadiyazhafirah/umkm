@@ -23,37 +23,48 @@ Setiap berkas kode yang ditulis **WAJIB** mengikuti standar rekayasa:
   - [Langkah 1.6: Modul Kompresor Gambar Otomatis ke WebP](#langkah-16-modul-kompresor-gambar-otomatis-ke-webp)
   - [Langkah 1.7: Modul Storage Supabase](#langkah-17-modul-storage-supabase)
   - [Langkah 1.8: Layanan Query Produk](#langkah-18-layanan-query-produk)
-  - [Langkah 1.9: Layanan Query Testimoni](#langkah-19-layanan-query-testimoni)
-  - [Langkah 1.10: Layanan Query FAQ](#langkah-110-layanan-query-faq)
-  - [Langkah 1.11: Layanan Query Pengaturan Usaha](#langkah-111-layanan-query-pengaturan-usaha)
+  - [Langkah 1.9: Layanan Query Kategori Kriya Dinamis](#langkah-19-layanan-query-kategori-kriya-dinamis)
+  - [Langkah 1.10: Layanan Query Testimoni](#langkah-110-layanan-query-testimoni)
+  - [Langkah 1.11: Layanan Query FAQ](#langkah-111-layanan-query-faq)
+  - [Langkah 1.12: Layanan Query Pengaturan Usaha](#langkah-112-layanan-query-pengaturan-usaha)
 - [Fase 2: Utilitas Bisnis & Manajemen State (Context)](#fase-2-utilitas-bisnis--manajemen-state-context)
   - [Langkah 2.1: Model Data JSDoc & Konstanta Kategori](#langkah-21-model-data-jsdoc--konstanta-kategori)
   - [Langkah 2.2: Generator Pesan WhatsApp 3-Mode & Multi-Item](#langkah-22-generator-pesan-whatsapp-3-mode--multi-item)
   - [Langkah 2.3: Provider Keranjang Belanja Multi-Item (CartContext)](#langkah-23-provider-keranjang-belanja-multi-item-cartcontext)
-- [Fase 3: Pembuatan Antarmuka Publik (Landing Page) — Mobile-First](#fase-3-pembuatan-antarmuka-publik-landing-page--mobile-first)
+- [Fase 3: Pembuatan Antarmuka Publik Multi-Page — Mobile-First](#fase-3-pembuatan-antarmuka-publik-multi-page--mobile-first)
   - [Langkah 3.1: Navigasi Header & Burger Menu Drawer](#langkah-31-navigasi-header--burger-menu-drawer)
-  - [Langkah 3.2: Hero Section Responsif](#langkah-32-hero-section-responsif)
-  - [Langkah 3.3: Komponen Kartu Produk (ProductCard)](#langkah-33-komponen-kartu-produk-productcard)
-  - [Langkah 3.4: Seksi Katalog & Search Bar Real-Time](#langkah-34-seksi-katalog--search-bar-real-time)
-  - [Langkah 3.5: Modal Pemesanan 2-Mode (OrderModal)](#langkah-35-modal-pemesanan-2-mode-ordermodal)
-  - [Langkah 3.6: Modal Konsultasi Custom Bebas (CustomRequestModal)](#langkah-36-modal-konsultasi-custom-bebas-customrequestmodal)
-  - [Langkah 3.7: Slide-Over Drawer Keranjang Belanja (CartDrawer)](#langkah-37-slide-over-drawer-keranjang-belanja-cartdrawer)
-  - [Langkah 3.8: Seksi Ketentuan Transparan (TermsSection)](#langkah-38-seksi-ketentuan-transparan-termssection)
-  - [Langkah 3.9: Seksi FAQ Accordion Dinamis (FaqSection)](#langkah-39-seksi-faq-accordion-dinamis-faqsection)
-  - [Langkah 3.10: Seksi Carousel Testimoni Pelanggan (Testimonials)](#langkah-310-seksi-carousel-testimoni-pelanggan-testimonials)
-  - [Langkah 3.11: Seksi Peta Google Maps Workshop (LocationMapSection)](#langkah-311-seksi-peta-google-maps-workshop-locationmapsection)
-  - [Langkah 3.12: Footer Toko (Footer)](#langkah-312-footer-toko-footer)
-  - [Langkah 3.13: Floating Action Button WhatsApp](#langkah-313-floating-action-button-whatsapp)
-  - [Langkah 3.14: Halaman Publik Utama (HomePage)](#langkah-314-halaman-publik-utama-homepage)
+  - [Langkah 3.2: Hero Section Responsif & Headline Fraunces Artisanal](#langkah-32-hero-section-responsif)
+  - [Langkah 3.2.1: Seksi Cerita & Nilai Kriya (CraftsmanshipStorySection)](#langkah-321-seksi-cerita--nilai-kriya-craftsmanshipstorysection)
+  - [Langkah 3.2.2: Seksi Cara Pemesanan Tab 2-Mode (HowToOrderSection)](#langkah-322-seksi-cara-pemesanan-tab-2-mode-howtoordersection)
+  - [Langkah 3.2.3: Seksi Koleksi Pilihan Berharga Nyata (FeaturedProductsSection)](#langkah-323-seksi-koleksi-pilihan-berharga-nyata-featuredproductssection)
+  - [Langkah 3.3: Seksi Showcase Kategori Pilihan (CategoryShowcaseSection)](#langkah-33-seksi-showcase-kategori-pilihan-categoryshowcasesection)
+  - [Langkah 3.4: Seksi Pratinjau Dokumentasi Karya Studio (GalleryPreviewSection)](#langkah-34-seksi-pratinjau-dokumentasi-karya-studio-gallerypreviewsection)
+  - [Langkah 3.5: Komponen Kartu Produk Hybrid (ProductCard)](#langkah-35-komponen-kartu-produk-hybrid-productcard)
+  - [Langkah 3.6: Halaman Katalog Belanja Langsung (CatalogPage)](#langkah-36-halaman-katalog-belanja-langsung-catalogpage)
+  - [Langkah 3.7: Halaman Galeri Portofolio Visual (GalleryPage)](#langkah-37-halaman-galeri-portofolio-visual-gallerypage)
+  - [Langkah 3.8: Modal Pemesanan 2-Mode (OrderModal)](#langkah-38-modal-pemesanan-2-mode-ordermodal)
+  - [Langkah 3.9: Modal Konsultasi Custom Bebas (CustomRequestModal)](#langkah-39-modal-konsultasi-custom-bebas-customrequestmodal)
+  - [Langkah 3.10: Slide-Over Drawer Keranjang Belanja (CartDrawer)](#langkah-310-slide-over-drawer-keranjang-belanja-cartdrawer)
+  - [Langkah 3.11: Seksi Ketentuan Transparan (TermsSection)](#langkah-311-seksi-ketentuan-transparan-termssection)
+  - [Langkah 3.12: Seksi FAQ Accordion Dinamis (FaqSection)](#langkah-312-seksi-faq-accordion-dinamis-faqsection)
+  - [Langkah 3.13: Seksi Carousel Testimoni Pelanggan (Testimonials)](#langkah-313-seksi-carousel-testimoni-pelanggan-testimonials)
+  - [Langkah 3.14: Seksi Peta Google Maps Workshop (LocationMapSection)](#langkah-314-seksi-peta-google-maps-workshop-locationmapsection)
+  - [Langkah 3.15: Footer Toko (Footer)](#langkah-315-footer-toko-footer)
+  - [Langkah 3.16: Floating Action Button WhatsApp](#langkah-316-floating-action-button-whatsapp)
+  - [Langkah 3.17: Halaman Beranda Publik (HomePage)](#langkah-317-halaman-beranda-publik-homepage)
+  - [Langkah 3.18: Halaman Ketentuan & Panduan Pre-Order (TermsPage)](#langkah-318-halaman-ketentuan--panduan-pre-order-termspage)
+  - [Langkah 3.19: Halaman Tentang Kami & Workshop Studio (AboutPage)](#langkah-319-halaman-tentang-kami--workshop-studio-aboutpage)
+  - [Langkah 3.20: Komponen Navigasi ScrollToTop (ScrollToTop)](#langkah-320-komponen-navigasi-scrolltotop-scrolltotop)
 - [Fase 4: Pembuatan Portal Admin — Mobile-First](#fase-4-pembuatan-portal-admin--mobile-first)
   - [Langkah 4.1: Proteksi Rute Admin (ProtectedRoute)](#langkah-41-proteksi-rute-admin-protectedroute)
   - [Langkah 4.2: Halaman Login Admin (AdminLoginPage)](#langkah-42-halaman-login-admin-adminloginpage)
   - [Langkah 4.3: Layout & Navigasi Admin (AdminLayout)](#langkah-43-layout--navigasi-admin-adminlayout)
   - [Langkah 4.4: Komponen Unggah Foto WebP (ImageUploader)](#langkah-44-komponen-unggah-foto-webp-imageuploader)
-  - [Langkah 4.5: Manajemen Produk Admin (AdminProductsPage)](#langkah-45-manajemen-produk-admin-adminproductspage)
-  - [Langkah 4.6: Manajemen Testimoni Admin (AdminTestimonialsPage)](#langkah-46-manajemen-testimoni-admin-admintestimonialspage)
-  - [Langkah 4.7: Manajemen FAQ Admin (AdminFaqsPage)](#langkah-47-manajemen-faq-admin-adminfaqspage)
-  - [Langkah 4.8: Pengaturan Toko & Usaha (AdminSettingsPage)](#langkah-48-pengaturan-toko--usaha-adminsettingspage)
+  - [Langkah 4.5: Manajemen Kategori Produk (AdminCategoriesPage & CategoryModal)](#langkah-45-manajemen-kategori-produk-admincategoriespage--categorymodal)
+  - [Langkah 4.6: Manajemen Produk Admin (AdminProductsPage & ProductModal)](#langkah-46-manajemen-produk-admin-adminproductspage--productmodal)
+  - [Langkah 4.7: Manajemen Testimoni Admin (AdminTestimonialsPage)](#langkah-47-manajemen-testimoni-admin-admintestimonialspage)
+  - [Langkah 4.8: Manajemen FAQ Admin (AdminFaqsPage)](#langkah-48-manajemen-faq-admin-adminfaqspage)
+  - [Langkah 4.9: Pengaturan Toko & Usaha (AdminSettingsPage)](#langkah-49-pengaturan-toko--usaha-adminsettingspage)
 - [Fase 5: Routing Aplikasi & Titik Masuk](#fase-5-routing-aplikasi--titik-masuk)
   - [Langkah 5.1: Konfigurasi App.jsx](#langkah-51-konfigurasi-appjsx)
   - [Langkah 5.2: Verifikasi Titik Masuk main.jsx](#langkah-52-verifikasi-titik-masuk-mainjsx)
@@ -1088,20 +1099,25 @@ export function useCart() {
 > Setiap komponen antarmuka publik harus dirancang dari resolusi **Mobile (< 768px)** terlebih dahulu menggunakan kelas Tailwind dasar tanpa prefix, baru kemudian ditambahkan prefix `md:` untuk **Tablet** dan `lg:` untuk **Desktop**. Pastikan **tidak ada badge dekoratif** di atas judul seksi.
 
 ### Ringkasan Urutan Pembuatan Komponen Landing Page:
-1. `src/components/landing/Navbar.jsx` & `MobileDrawer.jsx`: Navigasi sticky, logo, tombol tas keranjang dengan counter badge, tombol WhatsApp, dan burger toggle menu.
+1. `src/components/landing/Navbar.jsx` & `MobileDrawer.jsx`: Navigasi sticky proporsional (Opsi A), logo brand, 4 tautan utama (Beranda, Katalog, Galeri, Ketentuan & Lokasi), tombol konsultasi custom lembut di desktop, tombol tas keranjang dengan counter badge, dan burger menu mobile (bebas dari tombol WhatsApp duplikat di header karena sudah diwakili oleh Floating FAB melayang).
 2. `src/components/landing/HeroSection.jsx`: Headline 3-tingkatan, CTA Jelajahi Katalog dan Konsultasi Custom, showcase foto produk 4:3.
-3. `src/components/landing/ProductCard.jsx`: Kartu produk berasio 1:1, badge Ready Stock/PO, badge Terfavorit, harga dengan label "Mulai dari Rp...", tombol pesan langsung dan tambah ke keranjang.
-4. `src/components/landing/CatalogSection.jsx`: Header seksi bersih (hanya H2 & deskripsi), kolom pencarian instan dengan ikon `<Search />`, pills filter scrollable horizontal pada mobile, dan grid produk adaptif (`grid-cols-2` mobile, `grid-cols-3` tablet, `grid-cols-4` desktop).
-5. `src/components/landing/OrderModal.jsx`: Modal pemesanan 2-mode (Tab Ready Stock lunas 100% tanpa DP & Tab Kustomisasi PO DP 20%), pilihan lokasi Padang (antar alamat vs ambil workshop) vs Luar Padang.
+3. `src/components/landing/ProductCard.jsx`: Kartu produk berasio 1:1, badge Ready Stock/PO, badge Terfavorit, serta Model Hybrid Adaptif (harga pasti/"Mulai dari Rp..." dengan tombol pesan & keranjang, atau badge "Harga Kustom Konsultasi" dengan tombol tanya pengrajin via WhatsApp).
+4. `src/components/landing/CatalogSection.jsx`: Header seksi bersih (hanya H2 & deskripsi), kolom pencarian instan dengan ikon `<Search />`, pills filter scrollable horizontal pada mobile, dukungan mode katalog (`catalogMode`), dan grid produk adaptif (`grid-cols-2` mobile, `grid-cols-3` tablet, `grid-cols-4` desktop).
+5. `src/components/landing/OrderModal.jsx`: Modal pemesanan 2-mode (Tab Ready Stock lunas 100% tanpa DP & Tab Kustomisasi PO DP 20%), pilihan lokasi Padang (antar alamat vs ambil workshop) vs Luar Padang, kalkulator dinamis, serta aksi checkout WhatsApp langsung atau tambah ke keranjang.
 6. `src/components/landing/CustomRequestModal.jsx`: Modal konsultasi desain kustom bebas dengan tombol unggah foto referensi langsung dari galeri HP ke Supabase Storage bucket `custom-references`.
 7. `src/components/landing/CartDrawer.jsx`: Slide-over drawer samping dengan daftar item belanja, tombol `-` / `+`, kalkulator porsi ready stock vs DP 20% PO, dan tombol checkout WhatsApp gabungan.
 8. `src/components/landing/TermsSection.jsx`: 3 kartu edukasi transparan (DP 20% PO, Durasi Rajutan 1 bulan vs Aksesoris 1-2 minggu, dan Gratis Ongkir Padang).
 9. `src/components/landing/FaqSection.jsx`: Accordion interaktif pertanyaan yang sering diajukan yang memuat data dinamis dari Supabase `faqs`.
-10. `src/components/landing/Testimonials.jsx` & `TestimonialCard.jsx`: Interactive Slide Carousel ulasan dengan auto-play 4 detik, pause on hover/touch, dan swipe jempol.
-11. `src/components/landing/LocationMapSection.jsx`: Split panel informasi workshop Jl. Alai Parak Kopi No. 14, tombol salin alamat satu-klik, dan frame embed Google Maps interaktif.
+10. `src/components/landing/Testimonials.jsx` & `CustomerReviewModal.jsx`: Interactive Slide Carousel ulasan dengan auto-play 4 detik, pause on hover/touch, swipe jempol, dan tombol formulir input ulasan mandiri customer (dropdown produk/ketik manual, kompresi foto WebP, status nonaktif pending moderasi admin).
+11. `src/components/landing/LocationMapSection.jsx` & `HomeStudioSection.jsx`: Informasi workshop Jl. Alai Parak Kopi No. 14 dengan blok alamat interaktif klik langsung ke Google Maps, jam operasional, tombol rute Google Maps, dan tombol WhatsApp.
 12. `src/components/landing/Footer.jsx`: Profil usaha kriya, tautan navigasi, tautan media sosial resmi, dan hak cipta.
 13. `src/components/landing/FloatingWhatsapp.jsx`: Tombol melayang WhatsApp (`fixed bottom-5 right-5 z-40`) dengan animasi denyut mengambang lembut (`animate-float-pulse`), jeda saat kursor aktif, dan dukungan `motion-reduce`.
-14. `src/pages/public/HomePage.jsx`: Halaman orkestrasi yang menggabungkan seluruh seksi di atas menjadi satu halaman landing yang utuh dan responsif.
+14. `src/pages/public/HomePage.jsx`: Halaman beranda utama bergaya Soft Artisanal berbasis Storytelling 6 Bab Super Kompak: Bab 1 Hero Slider (`HeroSection`), Bab 2 Produk Terfavorit Berharga Nyata (`FeaturedProductsSection`), Bab 3 Ulasan & Kepuasan Pelanggan (`Testimonials`), Bab 4 Cara Pemesanan Tab 2-Mode (`HowToOrderSection`), Bab 5 Tanya Jawab Ringkas (`HomeFaqSection`), dan Bab 6 Info Workshop Studio Padang (`HomeStudioSection`). Seksi redundan (Showcase Kategori, Cerita Filosofi, dan Pratinjau Galeri) dieliminasi untuk menghindari duplikasi dengan halaman `/katalog`, `/tentang`, dan `/galeri`.
+15. `src/pages/public/CatalogPage.jsx`: Halaman katalog etalase belanja langsung (*Direct Product Grid*), filter pills kategori horizontal scrollable di HP, pencarian instan nama/deskripsi, filter status Ready/PO, bilah ringkasan hasil karya kriya, dropdown pengurutan berikon `ArrowUpDown` (default urutan awal: Terbaru, serta opsi Favorit, Harga Termurah, dan Harga Termahal), banner konsultasi custom bebas bawa foto Pinterest/IG, serta banner jembatan silang ke Galeri Portofolio.
+16. `src/pages/public/GalleryPage.jsx`: Halaman galeri portofolio inspirasi kriya dalam tata letak **Masonry Grid ala Pinterest** responsif (2 kolom HP, 3 Tablet, 4 Desktop), filter pills kategori horizontal dengan counter karya, bilah ringkasan hasil karya inspirasi, **Lightbox Modal interaktif dengan navigasi geser panah kiri/kanan (`Prev` / `Next`) dan keyboard arrow**, rincian karya, tombol pemesanan langsung ke WhatsApp (*"Pesan Model Ini"*), serta banner jembatan ke katalog.
+17. `src/pages/public/TermsPage.jsx`: Halaman khusus transparansi ketentuan transaksi kriya dengan tata letak bertingkat bersih: 3 kartu ketentuan inti (`TermsSection` tanpa judul ganda), seksi accordion FAQ dinamis fokus tunggal (`FaqSection` single-expand), serta banner aksi ganda penutup (Lihat Katalog & WhatsApp).
+18. `src/pages/public/AboutPage.jsx`: Halaman khusus profil studio kriya Shafina Craft di Alai Parak Kopi Padang Utara berbasis Alur 4 Bab Terfokus: Bab 1 Header Halaman Bersih & Intro Studio, Bab 2 Kisah Dedikasi Pengrajin, Milestones Timeline (2021 Hobi -> 2023 Studio Padang -> Sekarang Nusantara), dan 3 Pilar Nilai Kriya (100% Buatan Tangan Teliti, Personalisasi Makna, Kearifan Padang), Bab 3 Workshop Fisik & Peta Padang Interaktif (`LocationMapSection` dengan 3 aksi terpadu), serta Bab 4 Banner Aksi Ganda Jembatan Konversi (Buka Katalog Belanja & Konsultasi Desain Custom).
+19. `src/components/common/ScrollToTop.jsx`: Komponen pemulihan posisi layar otomatis yang mereset scroll window ke `(0, 0)` secara instan setiap pergantian rute URL atau melakukan scroll halus ke target hash.
 
 ---
 
@@ -1114,25 +1130,32 @@ Portal admin berada pada rute privat `/admin` dan tidak boleh memiliki tombol ta
 2. `src/pages/admin/AdminLoginPage.jsx`: Form login admin ganda (tombol "Masuk dengan Google" menggunakan `FaGoogle`, divider "atau masuk dengan email", serta input email & kata sandi) dengan tampilan pastel lembut dan penanganan error ramah.
 3. `src/components/admin/AdminLayout.jsx`: Layout dashboard dengan navigasi thumb-friendly tab atas pada mobile (< 768px), header tab pada tablet, dan fixed sidebar 260px pada desktop.
 4. `src/components/admin/ImageUploader.jsx`: Komponen pemilih foto langsung dari kamera/galeri HP dengan preview dan kompresi WebP otomatis.
-5. `src/pages/admin/AdminProductsPage.jsx`: Halaman CRUD produk kriya (tambah, edit harga dinamis, toggle status Ready/PO, badge Terfavorit, dan hapus).
+5. `src/pages/admin/AdminProductsPage.jsx` & `ProductModal.jsx`: Halaman CRUD produk kriya (tambah, edit harga dinamis, opsi sembunyikan harga `hide_price`, toggle status Ready/PO, badge Terfavorit, dan hapus).
 6. `src/pages/admin/AdminTestimonialsPage.jsx` & `TestimonialTable.jsx`: Halaman manajemen ulasan pelanggan (tambah, edit, toggle `is_active`, dan hapus).
 7. `src/pages/admin/AdminFaqsPage.jsx`, `FaqTable.jsx`, & `FaqModal.jsx`: Halaman manajemen tanya jawab FAQ (tambah, edit pertanyaan & jawaban, nomor urut tampil `display_order`, dan toggle `is_active`).
-8. `src/pages/admin/AdminSettingsPage.jsx`: Form pengaturan profil brand, nomor WhatsApp, alamat workshop, embed maps, rekening bank DP, dan durasi default PO per kategori.
+8. `src/pages/admin/AdminSettingsPage.jsx`: Pengaturan terpadu 4-Tab untuk mengelola seluruh aspek landing page dari Navbar hingga Footer (Hero headline, slideshow, seksi beranda, banner promo, medsos Facebook/IG/TikTok, workshop Padang dinamis, dan rekening transfer).
+9. `src/pages/admin/AdminCategoriesPage.jsx` & `src/components/admin/SubcategoryModal.jsx`: Manajemen terpadu Kategori Utama dan Subkategori Multi-Induk (Cross-Category) dengan filter pil adaptif 2-tier di katalog.
 
 ---
 
 ## Fase 5: Routing Aplikasi & Titik Masuk
 
 ### Langkah 5.1: Konfigurasi App.jsx
-Perbarui `src/App.jsx` untuk mengintegrasikan React Router DOM dan CartProvider:
+Perbarui `src/App.jsx` untuk mengintegrasikan React Router DOM, CartProvider, ScrollToTop, dan seluruh 5 rute publik:
 
 ```jsx
-import { Routes, Route, Navigate } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { CartProvider } from "./context/CartContext";
+import ScrollToTop from "./components/common/ScrollToTop";
 import HomePage from "./pages/public/HomePage";
+import CatalogPage from "./pages/public/CatalogPage";
+import GalleryPage from "./pages/public/GalleryPage";
+import TermsPage from "./pages/public/TermsPage";
+import AboutPage from "./pages/public/AboutPage";
 import AdminLoginPage from "./pages/admin/AdminLoginPage";
 import AdminLayout from "./components/admin/AdminLayout";
 import AdminProductsPage from "./pages/admin/AdminProductsPage";
+import AdminCategoriesPage from "./pages/admin/AdminCategoriesPage";
 import AdminTestimonialsPage from "./pages/admin/AdminTestimonialsPage";
 import AdminFaqsPage from "./pages/admin/AdminFaqsPage";
 import AdminSettingsPage from "./pages/admin/AdminSettingsPage";
@@ -1141,32 +1164,41 @@ import ProtectedRoute from "./components/admin/ProtectedRoute";
 export default function App() {
   return (
     <CartProvider>
-      <Routes>
-        {/* Rute Publik */}
-        <Route path="/" element={<HomePage />} />
+      <BrowserRouter>
+        <ScrollToTop />
+        <Routes>
+          {/* 5 Rute Publik Terdedikasi */}
+          <Route path="/" element={<HomePage />} />
+          <Route path="/katalog" element={<CatalogPage />} />
+          <Route path="/galeri" element={<GalleryPage />} />
+          <Route path="/ketentuan" element={<TermsPage />} />
+          <Route path="/tentang" element={<AboutPage />} />
+          <Route path="/lokasi" element={<Navigate to="/tentang" replace />} />
 
-        {/* Rute Login Admin */}
-        <Route path="/admin/login" element={<AdminLoginPage />} />
+          {/* Rute Login Admin Privat */}
+          <Route path="/admin/login" element={<AdminLoginPage />} />
 
-        {/* Rute Terproteksi Dashboard Admin */}
-        <Route
-          path="/admin"
-          element={
-            <ProtectedRoute>
-              <AdminLayout />
-            </ProtectedRoute>
-          }
-        >
-          <Route index element={<Navigate to="/admin/products" replace />} />
-          <Route path="products" element={<AdminProductsPage />} />
-          <Route path="testimonials" element={<AdminTestimonialsPage />} />
-          <Route path="faqs" element={<AdminFaqsPage />} />
-          <Route path="settings" element={<AdminSettingsPage />} />
-        </Route>
+          {/* Rute Terproteksi Dashboard Admin */}
+          <Route
+            path="/admin"
+            element={
+              <ProtectedRoute>
+                <AdminLayout />
+              </ProtectedRoute>
+            }
+          >
+            <Route index element={<Navigate to="/admin/products" replace />} />
+            <Route path="products" element={<AdminProductsPage />} />
+            <Route path="categories" element={<AdminCategoriesPage />} />
+            <Route path="testimonials" element={<AdminTestimonialsPage />} />
+            <Route path="faqs" element={<AdminFaqsPage />} />
+            <Route path="settings" element={<AdminSettingsPage />} />
+          </Route>
 
-        {/* Fallback ke Home */}
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
+          {/* Fallback ke Home */}
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </BrowserRouter>
     </CartProvider>
   );
 }

@@ -34,12 +34,13 @@ Sistem Shafina Craft dirancang dengan pendekatan **Fullstack Modern & Decoupled 
 |                                                                         |
 |  +---------------------------+        +------------------------------+  |
 |  |   Public Pages (Routes)   |        | Admin Dashboard (Protected)  |  |
-|  | - Hero & Branding         |        | - ProtectedRoute AuthGuard   |  |
-|  | - Katalog & Filter Kriya  |        | - CRUD Produk & Harga        |  |
+|  | - /: Beranda & Showcase   |        | - ProtectedRoute AuthGuard   |  |
+|  | - /katalog: Direct Catalog|        | - CRUD Produk & Harga        |  |
+|  | - /galeri: Portfolio Grid |        | - CRUD Kategori Dinamis      |  |
 |  | - Form Spek & Biaya/DP   |        | - CRUD Testimoni Pelanggan   |  |
-|  | - Edukasi Ongkir Padang   |        | - Upload Foto (HP Gallery)   |  |
-|  | - Testimoni Dinamis       |        | - Pengaturan Profil Bisnis   |  |
-|  | - Peta Workshop (G-Maps)  |        |                              |  |
+|  | - Edukasi Ongkir Padang   |        | - CRUD Tanya Jawab / FAQ     |  |
+|  | - Testimoni Dinamis       |        | - Upload Foto (HP Gallery)   |  |
+|  | - Peta Workshop (G-Maps)  |        | - Pengaturan Profil Bisnis   |  |
 |  +-------------+-------------+        +--------------+---------------+  |
 |                |                                     |                  |
 +----------------|-------------------------------------|------------------+
@@ -66,7 +67,7 @@ Sistem Shafina Craft dirancang dengan pendekatan **Fullstack Modern & Decoupled 
 | **UI Library Core** | React & React DOM | `^19.0.0` | Versi stabil React dengan dukungan Action state, hooks modern, dan integrasi penuh Vite. |
 | **Client Routing** | React Router (DOM) | `^7.2.0` | Standar industri routing deklaratif untuk SPA, mendukung nested layouts dan ProtectedRoute. |
 | **Bahasa Pemrograman** | JavaScript (ESNext / JSX) | Modern ECMAScript | Bahasa standar web yang fleksibel, cepat, ramah pemula, bebas kendala kompilasi tipe data statis, dan didukung penuh oleh ekosistem React 19 & Vite. |
-| **Styling Engine** | Tailwind CSS | `^4.0.9` | CSS-first modern engine v4 terbaru menggunakan plugin native `@tailwindcss/vite` tanpa file postcss.config.js. Mendukung tipografi adaptif 3 tingkatan (Mobile, Tablet, Desktop) berbasis token font Plus Jakarta Sans serta sistem gerak lembut artisanal (`--ease-soft-out`, `--animate-float-pulse`). |
+| **Styling Engine** | Tailwind CSS | `^4.0.9` | CSS-first modern engine v4 terbaru menggunakan plugin native `@tailwindcss/vite` tanpa file postcss.config.js. Mendukung sistem tipografi ganda Soft Artisanal: **`Fraunces`** (Headings & Display) dan **`Plus Jakarta Sans`** (Body & Controls) serta sistem gerak lembut artisanal (`--ease-soft-out`, `--animate-float-pulse`). |
 | **Pustaka Animasi UI** | Motion (`motion/react`) | `^14.14.0` | Pustaka animasi deklaratif modern untuk React 19 (spring physics, AnimatePresence exit animations, modal popups, slide-over drawer, accordion height folding, micro-interactions, dan responsive transitions). |
 | **Optimasi Gambar** | react-lazy-load-image-component | `^1.6.2` | Lazy loading foto katalog interaktif dengan efek transisi blur-up dan intersection observer. |
 | **Ikonografi UI Sistem** | Lucide React | `^0.475.0` | Khusus ikon antarmuka umum (pencarian, navigasi, filter keranjang, upload, delete, edit, status). |
@@ -198,15 +199,42 @@ Supabase menggunakan database relasional **PostgreSQL**. Berikut adalah spesifik
 ### 4.1. Skrip Migrasi SQL Tabel Database (PostgreSQL DDL)
 
 ```sql
+-- 0. Tabel Kategori Produk Kriya Dinamis
+CREATE TABLE public.categories (
+    id VARCHAR(50) PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    description TEXT NULL,
+    default_po_days INT NOT NULL DEFAULT 14,
+    default_po_text VARCHAR(100) NOT NULL DEFAULT '14 Hari',
+    cover_image_url TEXT NULL,
+    display_order INT NOT NULL DEFAULT 0,
+    is_active BOOLEAN NOT NULL DEFAULT true,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT timezone('utc'::text, now()),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT timezone('utc'::text, now())
+);
+
+-- 0.1. Tabel Subkategori Produk Kriya Dinamis (Multi-Induk / Cross-Category)
+CREATE TABLE public.subcategories (
+    id VARCHAR(50) PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    category_ids TEXT[] NOT NULL DEFAULT '{}',
+    display_order INT NOT NULL DEFAULT 0,
+    is_active BOOLEAN NOT NULL DEFAULT true,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT timezone('utc'::text, now()),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT timezone('utc'::text, now())
+);
+
 -- 1. Tabel Produk Kriya & Rajutan
 CREATE TABLE public.products (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     name VARCHAR(255) NOT NULL,
     slug VARCHAR(255) NOT NULL UNIQUE,
-    category VARCHAR(50) NOT NULL CHECK (category IN ('souvenir', 'aksesoris', 'rajutan')),
+    category VARCHAR(50) NOT NULL,
+    subcategory VARCHAR(50) NULL,
     type VARCHAR(50) NOT NULL CHECK (type IN ('ready', 'po')),
     price DECIMAL(12, 2) NOT NULL CHECK (price >= 0),
     is_price_flexible BOOLEAN NOT NULL DEFAULT false,
+    hide_price BOOLEAN NOT NULL DEFAULT false,
     po_duration_days INT NULL,
     custom_po_duration_text VARCHAR(100) NULL,
     min_dp_percent INT DEFAULT 20,
@@ -249,6 +277,7 @@ CREATE TABLE public.business_settings (
     google_maps_embed_url TEXT NULL,
     workshop_hours VARCHAR(150) NOT NULL DEFAULT 'Senin - Sabtu: 09.00 - 17.00 WIB',
     free_shipping_coverage VARCHAR(150) NOT NULL DEFAULT 'Sekitaran Kota Padang',
+    catalog_mode VARCHAR(20) NOT NULL DEFAULT 'hybrid',
     supported_couriers TEXT[] NOT NULL DEFAULT ARRAY['JNE', 'J&T', 'SiCepat'],
     default_dp_percent INT NOT NULL DEFAULT 20,
     default_po_duration_rajutan_days INT NOT NULL DEFAULT 30,
@@ -257,7 +286,10 @@ CREATE TABLE public.business_settings (
     bank_accounts JSONB NOT NULL DEFAULT '[]'::jsonb,
     instagram_url TEXT NULL,
     tiktok_url TEXT NULL,
+    facebook_url TEXT NULL,
     marketplace_url TEXT NULL,
+    is_announcement_active BOOLEAN NOT NULL DEFAULT true,
+    announcement_text VARCHAR(255) NULL,
     updated_at TIMESTAMPTZ NOT NULL DEFAULT timezone('utc'::text, now())
 );
 
@@ -286,6 +318,7 @@ CREATE TABLE public.faqs (
  * @property {"ready" | "po"} type - Status ketersediaan produk
  * @property {number} price - Harga produk
  * @property {boolean} isPriceFlexible - Apakah harga berstatus "Mulai dari..."
+ * @property {boolean} hidePrice - Sembunyikan harga publik (mode konsultasi pengrajin)
  * @property {number} [poDurationDays] - Durasi hari PO (khusus produk PO)
  * @property {string} [customPoDurationText] - Teks kustom durasi PO
  * @property {number} [minDpPercent=20] - Minimal DP (khusus produk PO)
@@ -314,6 +347,7 @@ CREATE TABLE public.faqs (
  * @property {string} [googleMapsEmbedUrl] - URL iframe embed peta Google Maps
  * @property {string} workshopHours - Jam operasional workshop
  * @property {string} freeShippingCoverage - Cakupan wilayah gratis ongkir
+ * @property {"hybrid" | "ecommerce" | "gallery"} catalogMode - Mode tampilan katalog etalase (Model Bisnis)
  * @property {string[]} supportedCouriers - Daftar ekspedisi pengiriman
  * @property {number} defaultDpPercent - Default persentase DP PO (20%)
  * @property {number} defaultPoDurationRajutanDays - Default PO Rajutan (30 hari)
@@ -403,37 +437,54 @@ UMKM/
 │   │   └── AdminLayout.jsx           # Layout sidebar & header admin
 │   ├── pages/
 │   │   ├── public/
-│   │   │   └── HomePage.jsx          # Landing Page Utama (Hero, Katalog, Form, Ketentuan, Testimoni)
+│   │   │   ├── HomePage.jsx          # Beranda Utama (Hero Slider, Showcase Kategori, Galeri Preview, Studio Highlights)
+│   │   │   ├── CatalogPage.jsx       # Katalog Belanja Langsung (Direct Product Grid, Filter Pills Horizontal, Result Count Bar, 4-Way Sorting & Cross-Link)
+│   │   │   ├── GalleryPage.jsx       # Galeri Portofolio Inspirasi (Masonry Grid ala Pinterest, Lightbox Navigasi Prev/Next & WhatsApp Order)
+│   │   │   ├── TermsPage.jsx         # Halaman Ketentuan Bertingkat Bersih (3 Kartu Inti PO/DP/Ongkir, Accordion FAQ Single-Expand & Banner Aksi Ganda)
+│   │   │   └── AboutPage.jsx         # Halaman Tentang Kami, Kisah Pengrajin, Workshop & Ulasan
 │   │   └── admin/
-│   │       ├── AdminLoginPage.jsx    # Halaman Login Admin
-│   │       ├── AdminDashboardPage.jsx# Statistik & Ringkasan Produk
-│   │       ├── AdminProductsPage.jsx # Daftar Produk (Tabel & Filter)
-│   │       ├── AdminNewProductPage.jsx   # Form Tambah Produk + Upload Foto
-│   │       ├── AdminEditProductPage.jsx  # Form Edit Produk & Update Harga
+│   │       ├── AdminLoginPage.jsx    # Halaman Login Admin (Email & Google OAuth)
+│   │       ├── AdminProductsPage.jsx # Manajemen Produk (Tabel & Filter)
+│   │       ├── AdminCategoriesPage.jsx # Manajemen Kategori Kriya (CRUD Slug, PO & Cover Sampul)
 │   │       ├── AdminTestimonialsPage.jsx # Manajemen CRUD Testimoni & Review
 │   │       ├── AdminFaqsPage.jsx     # Manajemen Tanya Jawab / FAQ Publik
 │   │       └── AdminSettingsPage.jsx # Pengaturan Profil Bisnis, Kontak & Rekening
 │   ├── components/
+│   │   ├── common/
+│   │   │   └── ScrollToTop.jsx       # Otomatis reset scroll window ke (0,0) saat pindah rute
 │   │   ├── ui/                       # Komponen dasar (Button, Input, Badge, Dialog)
 │   │   ├── landing/                  # Komponen Landing Page Publik (Header bersih tanpa badge dekoratif redundan)
 │   │   │   ├── Navbar.jsx            # Header Sticky (Desktop/Tablet, Cart Badge & Burger Mobile)
 │   │   │   ├── MobileDrawer.jsx      # Slide-over navigation drawer untuk navigasi cepat mobile
 │   │   │   ├── CartDrawer.jsx        # Slide-over shopping cart drawer multi-item
-│   │   │   ├── HeroSection.jsx
+│   │   │   ├── HeroSection.jsx       # Hero Section dengan auto photo slider cross-fade & headline Fraunces
+│   │   │   ├── FeaturedProductsSection.jsx # Bab 2 Beranda: Seksi produk unggulan terfavorit berharga nyata
+│   │   │   ├── Testimonials.jsx      # Bab 3 Beranda: Carousel slider ulasan (Auto-play 4s, swipe, tombol tulis ulasan)
+│   │   │   ├── CustomerReviewModal.jsx# Modal formulir ulasan mandiri customer (Rating, dropdown produk/ketik manual, foto WebP)
+│   │   │   ├── HowToOrderSection.jsx # Bab 4 Beranda: Seksi cara pemesanan tab 2-mode (Ready Stock vs Custom PO)
+│   │   │   ├── HomeFaqSection.jsx    # Bab 5 Beranda: Accordion Top 3 FAQ krusial bertautan ke /ketentuan
+│   │   │   ├── HomeStudioSection.jsx # Bab 6 Beranda: Kartu Workshop Padang, alamat klik ke Google Maps & bertautan ke /tentang
+│   │   │   ├── CraftsmanshipStorySection.jsx # Seksi cerita 3 pilar nilai kriya buatan tangan (diabadikan di /tentang)
+│   │   │   ├── CategoryShowcaseSection.jsx # Komponen kartu kategori (etalase kategori aktif di /katalog)
+│   │   │   ├── GalleryPreviewSection.jsx   # Komponen pratinjau foto (arsip foto lengkap di /galeri)
 │   │   │   ├── CatalogSection.jsx    # Katalog & filter produk dengan Search Bar instan
-│   │   │   ├── ProductCard.jsx
+│   │   │   ├── ProductCard.jsx       # Kartu produk hybrid (harga pasti vs konsultasi WA) & aksi ganda
 │   │   │   ├── OrderModal.jsx        # Form Order Hybrid (Tab Ready Stock Lunas vs Kustomisasi PO)
 │   │   │   ├── CustomRequestModal.jsx# Modal Konsultasi Custom Bebas (Upload Foto Referensi Pembeli)
-│   │   │   ├── ShippingPolicy.jsx    # Info Free Ongkir Padang & DP (Header bersih tanpa badge dekoratif)
+│   │   │   ├── TermsSection.jsx      # Info Free Ongkir Padang & DP Transparan
 │   │   │   ├── FaqSection.jsx        # Accordion tanya jawab populer kriya dinamis
 │   │   │   ├── Testimonials.jsx      # Carousel slider ulasan (Auto-play 4s, swipe, pause on hover)
 │   │   │   ├── TestimonialCard.jsx   # Kartu ulasan individual responsive snap
-│   │   │   ├── LocationMapSection.jsx# Peta interaktif Google Maps workshop (Header bersih tanpa badge dekoratif)
+│   │   │   ├── LocationMapSection.jsx# Peta interaktif Google Maps workshop Padang (Alamat, jam buka, 3 aksi cepat terpadu)
 │   │   │   └── Footer.jsx
 │   │   └── admin/                    # Komponen Khusus Dashboard Admin
-│   │       ├── AdminNav.jsx
-│   │       ├── ImageUploader.jsx     # Komponen upload foto ke Supabase Storage
-│   │       ├── ProductTable.jsx
+│   │       ├── AdminLayout.jsx       # Layout sidebar sticky desktop & bottom nav mobile
+│   │       ├── CategoryModal.jsx     # Modal Tambah/Edit Kategori Kriya
+│   │       ├── SubcategoryModal.jsx  # Modal Tambah/Edit Subkategori Multi-Induk
+│   │       ├── ProductModal.jsx      # Modal Tambah/Edit Produk Kriya
+│   │       ├── TestimonialModal.jsx  # Modal Tambah/Edit Testimoni
+│   │       ├── FaqModal.jsx          # Modal Tambah/Edit FAQ
+│   │       └── ImageUploader.jsx     # Komponen upload foto ke Supabase Storage
 │   │       ├── TestimonialTable.jsx  # Tabel manajemen ulasan & toggle status aktif
 │   │       ├── FaqTable.jsx          # Tabel manajemen FAQ & urutan tampilan
 │   │       └── FaqModal.jsx          # Form modal tambah & edit pertanyaan/jawaban FAQ
@@ -441,6 +492,8 @@ UMKM/
 │   │   ├── supabase/
 │   │   │   ├── client.js             # Inisialisasi Supabase Client (import.meta.env)
 │   │   │   ├── auth.js               # Layanan Login (Password & Google OAuth), Logout, & Whitelist
+│   │   │   ├── categories.js         # Query & Mutasi Tabel Categories
+│   │   │   ├── subcategories.js      # Query & Mutasi Tabel Subcategories (Multi-Parent)
 │   │   │   ├── products.js           # Query & Mutasi Tabel Products
 │   │   │   ├── testimonials.js       # Query & Mutasi Tabel Testimonials
 │   │   │   ├── faqs.js               # Query & Mutasi Tabel FAQs

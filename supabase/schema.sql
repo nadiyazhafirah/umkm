@@ -9,13 +9,28 @@
 -- LANGKAH 1: PEMBUATAN TABEL RELASIONAL (DDL)
 -- ------------------------------------------------------------------------
 
--- 1.1. Tabel Produk Kriya (products)
+-- 1.1. Tabel Kategori Kriya (categories)
+CREATE TABLE IF NOT EXISTS public.categories (
+    id VARCHAR(50) PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    description TEXT,
+    default_po_days INTEGER NOT NULL DEFAULT 14,
+    default_po_text VARCHAR(100) DEFAULT '1-2 Minggu (~14 Hari)',
+    cover_image_url TEXT,
+    display_order INTEGER NOT NULL DEFAULT 0,
+    is_active BOOLEAN NOT NULL DEFAULT true,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+
+-- 1.2. Tabel Produk Kriya (products)
 CREATE TABLE IF NOT EXISTS public.products (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     name VARCHAR(255) NOT NULL,
-    category VARCHAR(50) NOT NULL CHECK (category IN ('souvenir', 'accessories', 'crochet')),
+    category VARCHAR(50) NOT NULL,
     price NUMERIC(12, 2) NOT NULL DEFAULT 0,
     is_starting_price BOOLEAN NOT NULL DEFAULT false,
+    hide_price BOOLEAN NOT NULL DEFAULT false,
     status VARCHAR(20) NOT NULL DEFAULT 'ready' CHECK (status IN ('ready', 'po')),
     po_duration_days INTEGER NOT NULL DEFAULT 0,
     image_url TEXT,
@@ -67,6 +82,7 @@ CREATE TABLE IF NOT EXISTS public.business_settings (
     google_maps_embed_url TEXT DEFAULT 'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3989.351906491287!2d100.35888087658773!3d-0.8760946353187148!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x2fd4c742ddedda85%3A0x1bd6fb4fe597bf73!2sRajutan%20Shafina%20craft!5e0!3m2!1sid!2sid!4v1795406485891!5m2!1sid!2sid',
     workshop_hours VARCHAR(100) DEFAULT 'Senin - Sabtu: 09.00 - 17.00 WIB',
     free_shipping_coverage VARCHAR(100) DEFAULT 'Wilayah Kota Padang',
+    catalog_mode VARCHAR(20) NOT NULL DEFAULT 'hybrid',
     supported_couriers TEXT[] DEFAULT ARRAY['JNE', 'J&T', 'SiCepat'],
     default_dp_percent SMALLINT NOT NULL DEFAULT 20,
     default_po_duration_crochet_days INTEGER NOT NULL DEFAULT 30,
@@ -86,6 +102,10 @@ CREATE TABLE IF NOT EXISTS public.business_settings (
 
 -- 2.1. Seed Data Pengaturan Usaha Default
 INSERT INTO public.business_settings (id) VALUES ('default') ON CONFLICT (id) DO NOTHING;
+
+-- 2.1.1. Migrasi Idempoten untuk Kolom Baru (Jika tabel sudah ada sebelumnya)
+ALTER TABLE public.products ADD COLUMN IF NOT EXISTS hide_price BOOLEAN NOT NULL DEFAULT false;
+ALTER TABLE public.business_settings ADD COLUMN IF NOT EXISTS catalog_mode VARCHAR(20) NOT NULL DEFAULT 'hybrid';
 
 -- 2.2. Seed Data Tanya Jawab Populer (FAQ)
 INSERT INTO public.faqs (question, answer, display_order, is_active) VALUES

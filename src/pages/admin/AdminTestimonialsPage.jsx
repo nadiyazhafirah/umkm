@@ -28,6 +28,7 @@ export default function AdminTestimonialsPage() {
   const [refreshIndex, setRefreshIndex] = useState(0);
 
   const [searchQuery, setSearchQuery] = useState("");
+  const [statusFilter, setStatusFilter] = useState("all"); // "all" | "active" | "pending"
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [testimonialToEdit, setTestimonialToEdit] = useState(null);
 
@@ -67,8 +68,11 @@ export default function AdminTestimonialsPage() {
     setRefreshIndex((prev) => prev + 1);
   }
 
-  // Langkah 3: Filter testimoni secara real-time
+  // Langkah 3: Filter testimoni secara real-time berdasarkan teks dan tab status moderasi
   const filteredTestimonials = testimonials.filter((item) => {
+    if (statusFilter === "active" && !item.is_active) return false;
+    if (statusFilter === "pending" && item.is_active) return false;
+
     const q = searchQuery.toLowerCase();
     return (
       item.customer_name.toLowerCase().includes(q) ||
@@ -76,6 +80,9 @@ export default function AdminTestimonialsPage() {
       (item.product_name && item.product_name.toLowerCase().includes(q))
     );
   });
+
+  const pendingCount = testimonials.filter((t) => !t.is_active).length;
+  const activeCount = testimonials.filter((t) => t.is_active).length;
 
   // Langkah 4: Toggle status tampil publik (is_active)
   async function handleToggleActive(item) {
@@ -160,8 +167,8 @@ export default function AdminTestimonialsPage() {
         </div>
       </div>
 
-      {/* Baris Pencarian */}
-      <div className="bg-white rounded-2xl p-4 border border-[#EFE6E9] shadow-xs">
+      {/* Baris Pencarian & Tab Status Moderasi */}
+      <div className="bg-white rounded-2xl p-4 border border-[#EFE6E9] shadow-xs space-y-3">
         <div className="relative">
           <Search className="w-4 h-4 text-[#8C8084] absolute inset-y-0 left-3 my-auto pointer-events-none" />
           <input
@@ -171,6 +178,45 @@ export default function AdminTestimonialsPage() {
             placeholder="Cari nama pembeli, teks ulasan, atau nama produk kriya..."
             className="w-full h-10 pl-9 pr-3.5 rounded-xl bg-[#FAF6F7] border border-[#E0D4D8] text-xs text-[#2E2427] placeholder:text-[#A89CA0] focus:outline-hidden focus:border-[#B84A5E] focus:bg-white transition-colors"
           />
+        </div>
+
+        {/* Tab Status Moderasi */}
+        <div className="flex items-center gap-2 overflow-x-auto pb-1">
+          <button
+            type="button"
+            onClick={() => setStatusFilter("all")}
+            className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${statusFilter === "all"
+                ? "bg-[#2E2427] text-white shadow-2xs"
+                : "bg-[#FAF6F7] text-[#6E6266] hover:bg-[#F3E8EB] border border-[#EFE6E9]"
+              }`}
+          >
+            Semua ({testimonials.length})
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setStatusFilter("active")}
+            className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${statusFilter === "active"
+                ? "bg-[#137333] text-white shadow-2xs"
+                : "bg-[#FAF6F7] text-[#6E6266] hover:bg-[#F3E8EB] border border-[#EFE6E9]"
+              }`}
+          >
+            Tampil di Web ({activeCount})
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setStatusFilter("pending")}
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${statusFilter === "pending"
+                ? "bg-amber-600 text-white shadow-2xs"
+                : "bg-[#FAF6F7] text-[#6E6266] hover:bg-[#F3E8EB] border border-[#EFE6E9]"
+              }`}
+          >
+            <span>Menunggu Moderasi ({pendingCount})</span>
+            {pendingCount > 0 && (
+              <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse" />
+            )}
+          </button>
         </div>
       </div>
 
@@ -205,9 +251,8 @@ export default function AdminTestimonialsPage() {
           {filteredTestimonials.map((item) => (
             <div
               key={item.id}
-              className={`bg-white rounded-2xl p-5 border shadow-xs space-y-3 flex flex-col justify-between transition-colors ${
-                item.is_active ? "border-[#EFE6E9]" : "border-[#EFE6E9] opacity-60 bg-[#FAF9FA]"
-              }`}
+              className={`bg-white rounded-2xl p-5 border shadow-xs space-y-3 flex flex-col justify-between transition-colors ${item.is_active ? "border-[#EFE6E9]" : "border-[#EFE6E9] opacity-60 bg-[#FAF9FA]"
+                }`}
             >
               <div className="space-y-3">
                 {/* Header Kartu: Profil & Rating */}
@@ -239,11 +284,10 @@ export default function AdminTestimonialsPage() {
                     {[1, 2, 3, 4, 5].map((s) => (
                       <Star
                         key={s}
-                        className={`w-3.5 h-3.5 ${
-                          s <= item.rating
+                        className={`w-3.5 h-3.5 ${s <= item.rating
                             ? "fill-amber-400 text-amber-500"
                             : "text-[#D6C5CB]"
-                        }`}
+                          }`}
                       />
                     ))}
                   </div>
@@ -265,18 +309,18 @@ export default function AdminTestimonialsPage() {
               {/* Footer Kartu & Aksi */}
               <div className="pt-3 border-t border-[#EFE6E9] flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
-                  {/* Toggle Status Aktif */}
+                  {/* Toggle Status Aktif & Moderasi */}
                   <button
                     type="button"
                     onClick={() => handleToggleActive(item)}
-                    className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium border transition-colors ${
-                      item.is_active
-                        ? "bg-[#E8F5E9] text-[#2E7D32] border-[#C8E6C9]"
-                        : "bg-[#F5F5F5] text-[#757575] border-[#E0E0E0]"
-                    }`}
+                    className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold border transition-colors cursor-pointer ${item.is_active
+                        ? "bg-[#E8F5E9] text-[#2E7D32] border-[#C8E6C9] hover:bg-[#C8E6C9]"
+                        : "bg-amber-50 text-amber-700 border-amber-200 hover:bg-amber-100"
+                      }`}
+                    title={item.is_active ? "Klik untuk sembunyikan dari web" : "Klik untuk setujui & tampilkan di web"}
                   >
                     {item.is_active ? <Eye className="w-3 h-3" /> : <EyeOff className="w-3 h-3" />}
-                    <span>{item.is_active ? "Tampil di Web" : "Disembunyikan"}</span>
+                    <span>{item.is_active ? "Tampil di Web" : "Menunggu Moderasi"}</span>
                   </button>
 
                   {/* Toggle Featured */}
@@ -284,11 +328,10 @@ export default function AdminTestimonialsPage() {
                     type="button"
                     onClick={() => handleToggleFeatured(item)}
                     aria-label={item.is_featured ? "Hapus dari ulasan unggulan" : "Jadikan unggulan"}
-                    className={`p-1.5 rounded-lg border text-xs transition-colors ${
-                      item.is_featured
+                    className={`p-1.5 rounded-lg border text-xs transition-colors ${item.is_featured
                         ? "bg-amber-50 text-amber-600 border-amber-200"
                         : "bg-white text-[#8C8084] border-[#EFE6E9] hover:bg-[#FAF6F7]"
-                    }`}
+                      }`}
                     title={item.is_featured ? "Ulasan Unggulan (Carousel)" : "Tandai sebagai ulasan unggulan"}
                   >
                     <Star className={`w-3.5 h-3.5 ${item.is_featured ? "fill-amber-400" : ""}`} />

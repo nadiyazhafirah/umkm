@@ -171,11 +171,11 @@ Berkas `index.html` di direktori akar memuat preconnect Google Fonts, font Plus 
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Shafina Craft — Kriya &amp; Rajutan Handmade Padang</title>
-    <!-- Google Fonts: Plus Jakarta Sans -->
+    <!-- Google Fonts: Fraunces (Headings Artisanal) & Plus Jakarta Sans (Body & Controls) -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500..800;1,9..144,500..700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
       rel="stylesheet"
     />
   </head>
@@ -221,8 +221,9 @@ Buat berkas `src/index.css` dengan arahan `@import "tailwindcss";` dan token pal
   --color-status-po: #FFF8E1;
   --color-status-po-text: #F57F17;
 
-  /* Font Family */
+  /* Font Family (Dual-Font System) */
   --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-serif: "Fraunces", Georgia, serif;
 
   /* Motion & Easing Tokens */
   --ease-soft-out: cubic-bezier(0.16, 1, 0.3, 1);
@@ -408,7 +409,7 @@ Lakukan konfigurasi backend pada dashboard [Supabase](https://supabase.com/):
 2. **Eksekusi Skrip SQL DDL, RLS & Storage Buckets:**
    - Buka menu `SQL Editor` di sidebar Supabase.
    - Buka query baru, salin seluruh isi dari berkas [supabase/schema.sql](file:///d:/Muhamad%20Zikri%20-%20Full%20Stack%20Developer/umkm/supabase/schema.sql), lalu klik **Run**.
-   - Skrip ini secara otomatis membuat seluruh tabel relasional (`products`, `testimonials`, `faqs`, `business_settings`), mengisi data awal, mengaktifkan RLS, serta membuat 3 public storage buckets (`products`, `testimonials`, `custom-references`) beserta kebijakan aksesnya sekaligus.
+   - Skrip ini secara otomatis membuat seluruh tabel relasional (`categories`, `subcategories`, `products`, `testimonials`, `faqs`, `business_settings`), mengisi data awal, mengaktifkan RLS, serta membuat 3 public storage buckets (`products`, `testimonials`, `custom-references`) beserta kebijakan aksesnya sekaligus.
 
 3. **Verifikasi Storage Buckets:**
    - Buka menu `Storage` di sidebar Supabase.
@@ -460,7 +461,10 @@ Lakukan konfigurasi backend pada dashboard [Supabase](https://supabase.com/):
 6. **Peniadaan Badge Dekoratif Judul Seksi (Clean Section Headers):**
    - Dilarang menyematkan badge pil dekoratif di atas judul seksi (seperti *"Koleksi Pilihan"*, *"Informasi Penting"*, *"Kepuasan Pelanggan"*, *"Lokasi Fisik"*). Header seksi wajib bersih hanya terdiri dari Judul (`<h2>`) dan Deskripsi (`<p>`). Badge hanya diizinkan untuk data semantik produk (status ketersediaan, estimasi durasi PO, gratis ongkir Padang).
 7. **Format Carousel Testimoni Pelanggan:**
-   - Seksi ulasan pelanggan menerapkan format Interactive Slide Carousel (Opsi 1): Auto-play bergeser halus setiap 4 detik, otomatis menjeda saat kursor/sentuhan aktif (*pause-on-hover / pause-on-touch*), mendukung sapuan jempol (*touch swipe*) pada layar smartphone, serta tombol navigasi panah dan titik indikator (*dots*).
+   - Seksi ulasan pelanggan menerapkan format Interactive Slide Carousel (Opsi 1): Auto-play bergeser halus setiap 4 detik, otomatis menjeda saat kursor/sentuhan aktif (*pause-on-hover / pause-on-touch*), mendukung sapuan jempol (*touch swipe*) pada layar smartphone, tombol formulir ulasan mandiri customer (`CustomerReviewModal` dengan dropdown produk/ketik manual dan moderasi admin), serta tombol navigasi panah dan titik indikator (*dots*).
+8. **Arsitektur Multi-Page Terdedikasi & Komponen ScrollToTop:**
+   - Menyediakan 5 rute publik mandiri: `/` (HomePage berbasis alur 6 Bab padat konversi), `/katalog` (CatalogPage dengan direct grid, bilah ringkasan hasil & selector sort 4-opsi berurutan awal Terbaru), `/galeri` (GalleryPage dengan Masonry Grid ala Pinterest & Lightbox navigasi geser Prev/Next), `/ketentuan` (TermsPage dengan 3 kartu ketentuan inti bertingkat bersih & Accordion FAQ single-expand), dan `/tentang` (AboutPage dengan alur 4 Bab terfokus: kisah dedikasi, milestones timeline, 3 pilar nilai kriya, workshop fisik Padang 3-aksi cepat, dan banner jembatan konversi).
+   - Menggunakan komponen `src/components/common/ScrollToTop.jsx` di dalam `<BrowserRouter>` untuk memastikan setiap perpindahan halaman secara otomatis mereset posisi gulir ke paling atas `(0, 0)` secara instan, sekaligus mendukung smooth scroll jika URL menyertakan target hash anchor.
 
 ---
 

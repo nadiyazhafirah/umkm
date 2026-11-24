@@ -1,15 +1,24 @@
-import { useState } from "react";
-import { X, Loader2, Save } from "lucide-react";
+import { useState, useEffect } from "react";
+import { X, Loader2, Save, Info } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import ImageUploader from "./ImageUploader";
 import { addProduct, updateProduct } from "../../lib/supabase/products";
+import { getSubcategories } from "../../lib/supabase/subcategories";
 import { PRODUCT_CATEGORIES } from "../../constants/categories";
 
 /**
  * Modal Tambah & Edit Produk Kriya Studio
  * Menggunakan pola pemisahan dialog container dan content form ber-key untuk inisialisasi state murni tanpa efek samping.
+ * Mendukung pemilihan Subkategori cerdas dan deteksi relasi multi-induk otomatis.
  */
-export default function ProductModal({ isOpen, onClose, onSuccess, productToEdit = null }) {
+export default function ProductModal({
+  isOpen,
+  onClose,
+  onSuccess,
+  productToEdit = null,
+  availableCategories = null,
+  availableSubcategories = null,
+}) {
   return (
     <AnimatePresence>
       {isOpen && (
@@ -26,6 +35,8 @@ export default function ProductModal({ isOpen, onClose, onSuccess, productToEdit
             onClose={onClose}
             onSuccess={onSuccess}
             productToEdit={productToEdit}
+            availableCategories={availableCategories}
+            availableSubcategories={availableSubcategories}
           />
         </motion.div>
       )}
@@ -33,14 +44,24 @@ export default function ProductModal({ isOpen, onClose, onSuccess, productToEdit
   );
 }
 
-function ProductModalContent({ onClose, onSuccess, productToEdit }) {
+function ProductModalContent({
+  onClose,
+  onSuccess,
+  productToEdit,
+  availableCategories,
+  availableSubcategories,
+}) {
   const isEditing = Boolean(productToEdit);
 
   // Langkah 1: Inisialisasi state langsung dari props tanpa useEffect cascading
   const [name, setName] = useState(productToEdit?.name || "");
   const [category, setCategory] = useState(productToEdit?.category || "crochet");
+  const [subcategory, setSubcategory] = useState(productToEdit?.subcategory || "");
+  const [subcategoriesList, setSubcategoriesList] = useState(availableSubcategories || []);
+
   const [price, setPrice] = useState(productToEdit?.price != null ? String(productToEdit.price) : "");
   const [isStartingPrice, setIsStartingPrice] = useState(Boolean(productToEdit?.is_starting_price));
+  const [hidePrice, setHidePrice] = useState(Boolean(productToEdit?.hide_price));
   const [status, setStatus] = useState(productToEdit?.status || "ready");
   const [poDurationDays, setPoDurationDays] = useState(
     productToEdit?.po_duration_days || (productToEdit?.category === "crochet" ? 30 : 14)
@@ -52,6 +73,21 @@ function ProductModalContent({ onClose, onSuccess, productToEdit }) {
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
+
+  // Langkah 1.1: Ambil data subkategori jika belum disediakan dari parent
+  useEffect(() => {
+    let ignore = false;
+    if (!availableSubcategories || availableSubcategories.length === 0) {
+      getSubcategories({ activeOnly: true }).then((data) => {
+        if (!ignore && Array.isArray(data)) {
+          setSubcategoriesList(data);
+        }
+      });
+    }
+    return () => {
+      ignore = true;
+    };
+  }, [availableSubcategories]);
 
   // Langkah 2: Handler saat kategori diganti
   function handleCategoryChange(newCategory) {
@@ -71,7 +107,7 @@ function ProductModalContent({ onClose, onSuccess, productToEdit }) {
     }
 
     const numericPrice = Number(price);
-    if (isNaN(numericPrice) || numericPrice < 0) {
+    if (!hidePrice && (isNaN(numericPrice) || numericPrice < 0)) {
       setErrorMessage("Mohon masukkan nominal harga produk yang valid.");
       return;
     }
@@ -83,8 +119,10 @@ function ProductModalContent({ onClose, onSuccess, productToEdit }) {
       const payload = {
         name: name.trim(),
         category,
-        price: numericPrice,
+        subcategory: subcategory.trim() || null,
+        price: hidePrice ? (isNaN(numericPrice) || numericPrice < 0 ? 0 : numericPrice) : numericPrice,
         is_starting_price: isStartingPrice,
+        hide_price: hidePrice,
         status,
         po_duration_days: status === "po" ? Number(poDurationDays) || 0 : 0,
         image_url: imageUrl.trim() || null,
@@ -109,7 +147,26 @@ function ProductModalContent({ onClose, onSuccess, productToEdit }) {
     }
   }
 
-  const validCategories = PRODUCT_CATEGORIES.filter((c) => c.id !== "all");
+  const validCategories =
+    availableCategories && availableCategories.length > 0
+      ? availableCategories.filter((c) => c.id !== "all")
+      : PRODUCT_CATEGORIES.filter((c) => c.id !== "all");
+
+  // Filter subkategori yang relevan dengan kategori terpilih
+  const relevantSubcategories = subcategoriesList.filter(
+    (s) =>
+      !Array.isArray(s.categoryIds) ||
+      s.categoryIds.length === 0 ||
+      s.categoryIds.includes(category)
+  );
+
+  // Deteksi relasi multi-induk pada subkategori terpilih
+  const selectedSubObj = subcategoriesList.find((s) => s.id === subcategory);
+  const extraCategoryIds = (selectedSubObj?.categoryIds || []).filter((cid) => cid !== category);
+  const extraCategoryNames = extraCategoryIds.map((cid) => {
+    const match = validCategories.find((c) => c.id === cid);
+    return match?.label || match?.name || cid;
+  });
 
   return (
     <motion.div
@@ -232,6 +289,40 @@ function ProductModalContent({ onClose, onSuccess, productToEdit }) {
           </div>
         </div>
 
+        {/* Subkategori & Deteksi Multi-Induk Otomatis */}
+        <div className="space-y-1.5">
+          <div className="flex items-center justify-between">
+            <label htmlFor="product-subcategory" className="block font-medium text-[#2E2427]">
+              Subkategori Kriya
+            </label>
+            <span className="text-[11px] text-[#8C8084]">Opsional</span>
+          </div>
+          <select
+            id="product-subcategory"
+            value={subcategory}
+            onChange={(e) => setSubcategory(e.target.value)}
+            className="w-full h-10 px-3 rounded-xl bg-white border border-[#E0D4D8] text-sm text-[#2E2427] focus:outline-hidden focus:border-[#B84A5E] focus:ring-2 focus:ring-[#B84A5E]/15 transition-colors"
+          >
+            <option value="">-- Tanpa Subkategori --</option>
+            {relevantSubcategories.map((sub) => (
+              <option key={sub.id} value={sub.id}>
+                {sub.name}
+              </option>
+            ))}
+          </select>
+
+          {/* Notifikasi Cerdas Kategori Silang (Cross-Category) */}
+          {extraCategoryNames.length > 0 && (
+            <div className="p-2.5 rounded-xl bg-[#FBF0F2] border border-[#F3D9DE] text-[11px] text-[#B84A5E] flex items-start gap-2 mt-2 leading-relaxed">
+              <Info className="w-3.5 h-3.5 shrink-0 mt-0.5" />
+              <span>
+                <strong>Kategori Silang Otomatis:</strong> Subkategori ini juga terhubung ke kategori{" "}
+                <strong>{extraCategoryNames.join(", ")}</strong>. Produk ini otomatis akan muncul saat pembeli memilih kategori tersebut di katalog!
+              </span>
+            </div>
+          )}
+        </div>
+
         {/* Baris Harga & Checkbox "Mulai Dari" */}
         <div className="space-y-2">
           <label htmlFor="product-price" className="block font-medium text-[#2E2427]">
@@ -254,15 +345,27 @@ function ProductModalContent({ onClose, onSuccess, productToEdit }) {
             />
           </div>
 
-          <label className="inline-flex items-center gap-2 cursor-pointer pt-1 text-xs text-[#6E6266]">
-            <input
-              type="checkbox"
-              checked={isStartingPrice}
-              onChange={(e) => setIsStartingPrice(e.target.checked)}
-              className="w-4 h-4 rounded text-[#B84A5E] focus:ring-[#B84A5E]"
-            />
-            <span>Tampilkan sebagai harga <strong>"Mulai dari Rp..."</strong></span>
-          </label>
+          <div className="flex flex-col gap-1.5 pt-1">
+            <label className="inline-flex items-center gap-2 cursor-pointer text-xs text-[#6E6266]">
+              <input
+                type="checkbox"
+                checked={isStartingPrice}
+                onChange={(e) => setIsStartingPrice(e.target.checked)}
+                className="w-4 h-4 rounded text-[#B84A5E] focus:ring-[#B84A5E]"
+              />
+              <span>Tampilkan sebagai harga <strong>"Mulai dari Rp..."</strong></span>
+            </label>
+
+            <label className="inline-flex items-center gap-2 cursor-pointer text-xs text-[#6E6266]">
+              <input
+                type="checkbox"
+                checked={hidePrice}
+                onChange={(e) => setHidePrice(e.target.checked)}
+                className="w-4 h-4 rounded text-[#B84A5E] focus:ring-[#B84A5E]"
+              />
+              <span>Sembunyikan nominal harga di web (arahkan pembeli ke <strong>Konsultasi WhatsApp</strong>)</span>
+            </label>
+          </div>
         </div>
 
         {/* Durasi PO Khusus jika Status PO */}

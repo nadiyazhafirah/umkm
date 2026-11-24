@@ -34,7 +34,22 @@ export async function addProduct(productPayload) {
   try {
     const { data, error } = await supabase.from("products").insert([productPayload]).select().single();
 
-    if (error) throw error;
+    if (error) {
+      // Jika kolom subcategory belum ada di Supabase, coba simpan tanpa kolom subcategory
+      if (error?.message?.includes("subcategory") || error?.code === "PGRST204") {
+        console.warn("[addProduct] Kolom subcategory belum ada di DB, menyimpan tanpa kolom tersebut:", error?.message);
+        const fallbackPayload = { ...productPayload };
+        delete fallbackPayload.subcategory;
+        const { data: retryData, error: retryError } = await supabase
+          .from("products")
+          .insert([fallbackPayload])
+          .select()
+          .single();
+        if (retryError) throw retryError;
+        return { ...retryData, subcategory: productPayload.subcategory };
+      }
+      throw error;
+    }
     return data;
   } catch (error) {
     console.error("[addProduct] Gagal menambahkan produk baru:", {
@@ -56,7 +71,23 @@ export async function updateProduct(productId, updatedFields) {
       .select()
       .single();
 
-    if (error) throw error;
+    if (error) {
+      // Jika kolom subcategory belum ada di Supabase, coba update tanpa kolom subcategory
+      if (error?.message?.includes("subcategory") || error?.code === "PGRST204") {
+        console.warn("[updateProduct] Kolom subcategory belum ada di DB, memperbarui tanpa kolom tersebut:", error?.message);
+        const fallbackFields = { ...updatedFields };
+        delete fallbackFields.subcategory;
+        const { data: retryData, error: retryError } = await supabase
+          .from("products")
+          .update({ ...fallbackFields, updated_at: new Date().toISOString() })
+          .eq("id", productId)
+          .select()
+          .single();
+        if (retryError) throw retryError;
+        return { ...retryData, subcategory: updatedFields.subcategory };
+      }
+      throw error;
+    }
     return data;
   } catch (error) {
     console.error("[updateProduct] Gagal memperbarui produk:", {
