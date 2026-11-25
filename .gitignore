@@ -31,3 +31,5 @@ dist-ssr
 .taste-skill/
 unslop/
 skills-lock.json
+.claude
+.impeccable
