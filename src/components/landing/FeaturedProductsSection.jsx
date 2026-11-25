@@ -14,7 +14,7 @@ export default function FeaturedProductsSection({
 }) {
   // Langkah 1.1: Ambil produk terfavorit (is_featured === true), jika kurang ambil 4-6 produk teratas
   const featuredList = products.filter((p) => p.is_featured);
-  const displayProducts = (featuredList.length >= 3 ? featuredList : products).slice(0, 6);
+  const displayProducts = (featuredList.length >= 3 ? featuredList : products).slice(0, 4);
 
   return (
     <section className="py-12 sm:py-16 lg:py-20 px-4 sm:px-6 bg-white border-y border-[#EFE6E9]/60">
