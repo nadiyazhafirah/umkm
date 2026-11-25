@@ -15,18 +15,18 @@ export default function LocationMapSection({ settings }) {
 
   const fullAddress =
     settings?.full_address ||
-    "Jl. Alai Parak Kopi No. 14, Alai Parak Kopi, Kec. Padang Utara, Kota Padang, Sumatera Barat";
-  const workshopHours = settings?.workshop_hours || "Senin - Sabtu: 09.00 - 17.00 WIB";
+    "Jl. Asra Gg. Bakti I No.12, Dadok Tunggul Hitam, Kec. Koto Tangah, Kota Padang, Sumatera Barat 25176";
+  const workshopHours = settings?.workshop_hours || "Senin - Minggu: 09.00 - 18.00 WIB";
   const mapsUrl = settings?.google_maps_url || "https://maps.app.goo.gl/PZNRqv3ecp9t2XKB7";
   const mapsEmbedUrl = sanitizeEmbedUrl(
     settings?.google_maps_embed_url ||
-      "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3989.351906491287!2d100.35888087658773!3d-0.8760946353187148!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x2fd4c742ddedda85%3A0x1bd6fb4fe597bf73!2sRajutan%20Shafina%20craft!5e0!3m2!1sid!2sid!4v1795406485891!5m2!1sid!2sid"
+    "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3989.351906491287!2d100.35888087658773!3d-0.8760946353187148!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x2fd4c742ddedda85%3A0x1bd6fb4fe597bf73!2sRajutan%20Shafina%20craft!5e0!3m2!1sid!2sid!4v1795406485891!5m2!1sid!2sid"
   );
 
-  const rawPhone = settings?.whatsapp_number || "6281234567890";
+  const rawPhone = settings?.whatsapp_number || "6282388468668";
   const cleanPhone = rawPhone.replace(/\D/g, "");
   const waVisitUrl = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(
-    "Halo Shafina Craft, saya ingin berkunjung ke workshop di Alai Parak Kopi Padang."
+    "Halo Shafina Craft, saya ingin berkunjung ke workshop di Dadok Tunggul Hitam, Padang."
   )}`;
 
   // Langkah 2: Salin alamat fisik ke clipboard satu-klik

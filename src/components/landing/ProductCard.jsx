@@ -55,7 +55,7 @@ export default function ProductCard({
           <LazyLoadImage
             src={product.image_url}
             alt={product.name}
-            effect="blur"
+            // effect="blur"
             wrapperClassName="w-full h-full"
             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
           />

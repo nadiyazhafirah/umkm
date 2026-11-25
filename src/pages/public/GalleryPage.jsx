@@ -176,19 +176,17 @@ export default function GalleryPage() {
                 setSelectedCategoryFilter("all");
                 setActiveLightboxIndex(null);
               }}
-              className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-colors flex items-center gap-1.5 ${
-                selectedCategoryFilter === "all"
+              className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-colors flex items-center gap-1.5 ${selectedCategoryFilter === "all"
                   ? "bg-[#2E2427] text-white shadow-xs"
                   : "bg-white text-[#6E6266] hover:bg-[#FAF6F7] border border-[#EFE6E9]"
-              }`}
+                }`}
             >
               <span>Semua Karya</span>
               <span
-                className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold ${
-                  selectedCategoryFilter === "all"
+                className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold ${selectedCategoryFilter === "all"
                     ? "bg-white/20 text-white"
                     : "bg-[#FAF6F7] text-[#8C8084]"
-                }`}
+                  }`}
               >
                 {galleryItems.length}
               </span>
@@ -206,19 +204,17 @@ export default function GalleryPage() {
                     setSelectedCategoryFilter(cat.id);
                     setActiveLightboxIndex(null);
                   }}
-                  className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-colors flex items-center gap-1.5 ${
-                    isSelected
+                  className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-colors flex items-center gap-1.5 ${isSelected
                       ? "bg-[#B84A5E] text-white shadow-xs"
                       : "bg-white text-[#6E6266] hover:bg-[#FAF6F7] border border-[#EFE6E9]"
-                  }`}
+                    }`}
                 >
                   <span>{cat.name}</span>
                   <span
-                    className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold ${
-                      isSelected
+                    className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold ${isSelected
                         ? "bg-white/20 text-white"
                         : "bg-[#FAF6F7] text-[#8C8084]"
-                    }`}
+                      }`}
                   >
                     {count}
                   </span>
@@ -272,7 +268,7 @@ export default function GalleryPage() {
                   <LazyLoadImage
                     src={item.image_url}
                     alt={item.name}
-                    effect="blur"
+                    // effect="blur"
                     wrapperClassName="w-full block"
                     className="w-full h-auto object-cover group-hover:scale-105 transition-transform duration-500"
                   />

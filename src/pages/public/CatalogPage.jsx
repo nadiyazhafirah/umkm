@@ -85,7 +85,7 @@ export default function CatalogPage() {
     };
   }, []);
 
-  const whatsappNumber = settings?.whatsapp_number || "6281234567890";
+  const whatsappNumber = settings?.whatsapp_number;
   const catalogMode = settings?.catalog_mode || "hybrid";
 
   // Langkah 2: Temukan objek kategori yang sedang aktif jika bukan 'all'
@@ -238,19 +238,17 @@ export default function CatalogPage() {
               <button
                 type="button"
                 onClick={() => handleSelectCategory("all")}
-                className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-colors flex items-center gap-1.5 ${
-                  selectedCategory === "all"
+                className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-colors flex items-center gap-1.5 ${selectedCategory === "all"
                     ? "bg-[#2E2427] text-white shadow-xs"
                     : "bg-white text-[#6E6266] hover:bg-[#FAF6F7] border border-[#EFE6E9]"
-                }`}
+                  }`}
               >
                 <span>Semua Produk</span>
                 <span
-                  className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold ${
-                    selectedCategory === "all"
+                  className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold ${selectedCategory === "all"
                       ? "bg-white/20 text-white"
                       : "bg-[#FAF6F7] text-[#8C8084]"
-                  }`}
+                    }`}
                 >
                   {products.length}
                 </span>
@@ -266,19 +264,17 @@ export default function CatalogPage() {
                     key={cat.id}
                     type="button"
                     onClick={() => handleSelectCategory(cat.id)}
-                    className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-colors flex items-center gap-1.5 ${
-                      isSelected
+                    className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-colors flex items-center gap-1.5 ${isSelected
                         ? "bg-[#B84A5E] text-white shadow-xs"
                         : "bg-white text-[#6E6266] hover:bg-[#FAF6F7] border border-[#EFE6E9]"
-                    }`}
+                      }`}
                   >
                     <span>{cat.name}</span>
                     <span
-                      className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold ${
-                        isSelected
+                      className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold ${isSelected
                           ? "bg-white/20 text-white"
                           : "bg-[#FAF6F7] text-[#8C8084]"
-                      }`}
+                        }`}
                     >
                       {count}
                     </span>
@@ -296,11 +292,10 @@ export default function CatalogPage() {
                 <button
                   type="button"
                   onClick={() => handleSelectSubcategory("all")}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors flex items-center gap-1.5 ${
-                    selectedSubcategory === "all"
+                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors flex items-center gap-1.5 ${selectedSubcategory === "all"
                       ? "bg-[#2E2427] text-white shadow-2xs"
                       : "bg-white text-[#6E6266] hover:bg-[#FAF6F7] border border-[#EFE6E9]"
-                  }`}
+                    }`}
                 >
                   <span>Semua {currentCategory ? currentCategory.name : "Subkategori"}</span>
                 </button>
@@ -314,17 +309,15 @@ export default function CatalogPage() {
                       key={sub.id}
                       type="button"
                       onClick={() => handleSelectSubcategory(sub.id)}
-                      className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors flex items-center gap-1.5 ${
-                        isSelected
+                      className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors flex items-center gap-1.5 ${isSelected
                           ? "bg-[#B84A5E] text-white shadow-2xs"
                           : "bg-white text-[#6E6266] hover:bg-[#FAF6F7] border border-[#EFE6E9]"
-                      }`}
+                        }`}
                     >
                       <span>{sub.name}</span>
                       <span
-                        className={`px-1.5 py-0.2 rounded-full text-[10px] font-bold ${
-                          isSelected ? "bg-white/20 text-white" : "bg-[#FAF6F7] text-[#8C8084]"
-                        }`}
+                        className={`px-1.5 py-0.2 rounded-full text-[10px] font-bold ${isSelected ? "bg-white/20 text-white" : "bg-[#FAF6F7] text-[#8C8084]"
+                          }`}
                       >
                         {count}
                       </span>
@@ -370,11 +363,10 @@ export default function CatalogPage() {
                     key={filter.id}
                     type="button"
                     onClick={() => setSelectedStatus(filter.id)}
-                    className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-colors ${
-                      selectedStatus === filter.id
+                    className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-colors ${selectedStatus === filter.id
                         ? "bg-[#2E2427] text-white shadow-xs"
                         : "bg-[#FAF6F7] text-[#6E6266] hover:bg-[#F3E8EB]"
-                    }`}
+                      }`}
                   >
                     {filter.label}
                   </button>

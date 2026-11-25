@@ -132,7 +132,7 @@ export default function AboutPage() {
 
               <div className="space-y-4 text-xs sm:text-sm text-[#4A3E42] leading-relaxed">
                 <p>
-                  Berawal dari sebuah workshop rumahan yang tenang di <strong>Jl. Alai Parak Kopi No. 14, Kota Padang</strong>, Shafina Craft lahir dari kecintaan yang mendalam pada seni kriya rajutan tangan (*crochet*) dan aksesoris buatan tangan. Di tengah maraknya produksi mesin massal, kami memilih untuk tetap melangkah dengan ritme ketelitian tangan manual.
+                  Berawal dari sebuah workshop rumahan yang tenang di, Shafina Craft lahir dari kecintaan yang mendalam pada seni kriya rajutan tangan (*crochet*) dan aksesoris buatan tangan. Di tengah maraknya produksi mesin massal, kami memilih untuk tetap melangkah dengan ritme ketelitian tangan manual.
                 </p>
                 <p>
                   Bagi kami, merajut bukan sekadar menyatukan helai benang, melainkan menyematkan doa, kesabaran, dan sentuhan hangat manusia. Setiap tas, dompet, gantungan kunci, hingga souvenir kriya yang kami buat memiliki karakter unik yang tidak akan pernah identik dengan buatan mesin industri.
