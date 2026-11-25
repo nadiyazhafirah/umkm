@@ -1,176 +1,172 @@
-import { motion } from "motion/react";
-import { Clock, CreditCard, Truck, CheckCircle2 } from "lucide-react";
+import { Link } from "react-router-dom";
+import { formatRupiah } from "../../lib/utils/whatsapp";
+
+// Contoh angka untuk ilustrasi perhitungan DP (dihitung, bukan klaim harga produk)
+const EXAMPLE_TOTAL = 200000;
+
+// Langkah 1: Susun tabel durasi PO dari subkategori aktif; bila kosong, pakai durasi standar kategori
+function buildDurationRows(categories = [], subcategories = []) {
+  const subcategoryRows = subcategories
+    .filter((item) => Number(item.poDurationDays) > 0)
+    .map((item) => ({ id: `sub-${item.id}`, name: item.name, days: Number(item.poDurationDays) }));
+  if (subcategoryRows.length > 0) return subcategoryRows;
+
+  return categories
+    .filter((item) => Number(item.defaultPoDays) > 0)
+    .map((item) => ({ id: `cat-${item.id}`, name: item.name, days: Number(item.defaultPoDays) }));
+}
+
+function SectionHeading({ id, children }) {
+  return (
+    <h2 id={id} className="font-serif-heading text-xl md:text-[22px] lg:text-2xl font-semibold text-[#2E2427] text-balance">
+      {children}
+    </h2>
+  );
+}
 
 /**
- * Komponen Seksi Edukasi Ketentuan Pemesanan Shafina Craft
- * Menjelaskan 3 pilar: Estimasi Durasi PO, Skema Pembayaran & DP 20%, dan Ongkos Kirim Padang/Luar Padang.
- * Mendukung prop `showHeading` untuk eliminasi redundansi judul saat ditampilkan di halaman /ketentuan.
+ * Isi Halaman Ketentuan Pemesanan (TermsSection)
+ * Disusun sebagai bacaan berurutan: alur pesanan, pembayaran (dengan contoh hitungan),
+ * lama pengerjaan (dibaca dari subkategori), pengiriman (alamat dari Pengaturan Usaha), dan pesanan acara.
  */
-export default function TermsSection({ showHeading = true, className = "" }) {
-  // 3 Kartu Edukasi Transparan (Mobile-First: 1 Kolom -> Tablet/Desktop: 3 Kolom)
-  const cardsContent = (
-    <div className="grid grid-cols-1 md:grid-cols-3 gap-5 lg:gap-6">
-      {/* Kartu 1: Estimasi Waktu PO Berbasis Kategori */}
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, margin: "-50px" }}
-        transition={{ duration: 0.4, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
-        whileHover={{ y: -4, transition: { duration: 0.2 } }}
-        className="bg-white rounded-2xl p-6 sm:p-7 border border-[#EFE6E9] shadow-xs hover:shadow-md transition-all flex flex-col justify-between"
-      >
-        <div>
-          <div className="w-11 h-11 rounded-xl bg-[#FBF0F2] border border-[#F3D9DE] text-[#B84A5E] flex items-center justify-center mb-4">
-            <Clock className="w-5 h-5" />
-          </div>
+export default function TermsSection({ settings = null, categories = [], subcategories = [], isLoading = false }) {
+  const durationRows = buildDurationRows(categories, subcategories);
+  const workshopAddress = settings?.full_address?.trim() || "";
+  const exampleDp = Math.round(EXAMPLE_TOTAL * 0.2);
+  const exampleRemaining = EXAMPLE_TOTAL - exampleDp;
 
-          <h3 className="font-serif-heading text-base sm:text-lg font-bold text-[#2E2427] mb-2">
-            Estimasi Durasi Pengerjaan
-          </h3>
-
-          <p className="text-xs sm:text-sm text-[#6E6266] leading-relaxed mb-4">
-            Setiap produk kriya dibuat manual dengan ketelitian tinggi, sehingga waktu pembuatan disesuaikan
-            dengan jenis kriya:
-          </p>
-
-          <ul className="space-y-2.5 text-xs sm:text-sm text-[#2E2427]">
-            <li className="flex items-start gap-2">
-              <CheckCircle2 className="w-4 h-4 text-[#B84A5E] shrink-0 mt-0.5" />
-              <span>
-                <strong>Rajutan Handmade:</strong> Estimasi standar <strong>~30 hari (1 bulan)</strong>.
-              </span>
-            </li>
-            <li className="flex items-start gap-2">
-              <CheckCircle2 className="w-4 h-4 text-[#B84A5E] shrink-0 mt-0.5" />
-              <span>
-                <strong>Aksesoris &amp; Souvenir:</strong> Estimasi pengerjaan <strong>~1-2 minggu</strong>.
-              </span>
-            </li>
-          </ul>
-        </div>
-
-        <div className="mt-5 pt-4 border-t border-[#EFE6E9]/80 text-[11px] text-[#6E6266]">
-          Durasi dapat disesuaikan dengan antrean pengerjaan terkini.
-        </div>
-      </motion.div>
-
-      {/* Kartu 2: Skema Pembayaran & DP Transparan */}
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, margin: "-50px" }}
-        transition={{ duration: 0.4, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
-        whileHover={{ y: -4, transition: { duration: 0.2 } }}
-        className="bg-white rounded-2xl p-6 sm:p-7 border border-[#EFE6E9] shadow-xs hover:shadow-md transition-all flex flex-col justify-between"
-      >
-        <div>
-          <div className="w-11 h-11 rounded-xl bg-[#FBF0F2] border border-[#F3D9DE] text-[#B84A5E] flex items-center justify-center mb-4">
-            <CreditCard className="w-5 h-5" />
-          </div>
-
-          <h3 className="font-serif-heading text-base sm:text-lg font-bold text-[#2E2427] mb-2">
-            Skema Pembayaran Transparan
-          </h3>
-
-          <p className="text-xs sm:text-sm text-[#6E6266] leading-relaxed mb-4">
-            Aturan pembayaran aman yang membedakan produk siap kirim dengan pesanan khusus (PO):
-          </p>
-
-          <ul className="space-y-2.5 text-xs sm:text-sm text-[#2E2427]">
-            <li className="flex items-start gap-2">
-              <CheckCircle2 className="w-4 h-4 text-[#B84A5E] shrink-0 mt-0.5" />
-              <span>
-                <strong>Ready Stock:</strong> Langsung <strong>lunas 100%</strong> di awal tanpa DP sebelum pesanan dikirim.
-              </span>
-            </li>
-            <li className="flex items-start gap-2">
-              <CheckCircle2 className="w-4 h-4 text-[#B84A5E] shrink-0 mt-0.5" />
-              <span>
-                <strong>Pre-Order (PO):</strong> Wajib <strong>DP minimal 20%</strong> sebagai tanda jadi, sisa 80%
-                dilunasi saat pesanan selesai sebelum dikirim.
-              </span>
-            </li>
-          </ul>
-        </div>
-
-        <div className="mt-5 pt-4 border-t border-[#EFE6E9]/80 text-[11px] text-[#6E6266]">
-          Transfer bank resmi toko dikonfirmasi langsung oleh admin.
-        </div>
-      </motion.div>
-
-      {/* Kartu 3: Pengiriman Ramah Wilayah Padang & Luar Kota */}
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, margin: "-50px" }}
-        transition={{ duration: 0.4, delay: 0.3, ease: [0.16, 1, 0.3, 1] }}
-        whileHover={{ y: -4, transition: { duration: 0.2 } }}
-        className="bg-white rounded-2xl p-6 sm:p-7 border border-[#EFE6E9] shadow-xs hover:shadow-md transition-all flex flex-col justify-between"
-      >
-        <div>
-          <div className="w-11 h-11 rounded-xl bg-[#FBF0F2] border border-[#F3D9DE] text-[#B84A5E] flex items-center justify-center mb-4">
-            <Truck className="w-5 h-5" />
-          </div>
-
-          <h3 className="font-serif-heading text-base sm:text-lg font-bold text-[#2E2427] mb-2">
-            Pengiriman Ramah Wilayah
-          </h3>
-
-          <p className="text-xs sm:text-sm text-[#6E6266] leading-relaxed mb-4">
-            Ketentuan serah terima dan ekspedisi fleksibel sesuai lokasi tujuan pembeli:
-          </p>
-
-          <ul className="space-y-2.5 text-xs sm:text-sm text-[#2E2427]">
-            <li className="flex items-start gap-2">
-              <CheckCircle2 className="w-4 h-4 text-[#B84A5E] shrink-0 mt-0.5" />
-              <span>
-                <strong>Wilayah Kota Padang:</strong> <strong>Gratis Ongkir</strong> diantar ke alamat atau opsi
-                ambil sendiri di workshop Alai Parak Kopi.
-              </span>
-            </li>
-            <li className="flex items-start gap-2">
-              <CheckCircle2 className="w-4 h-4 text-[#B84A5E] shrink-0 mt-0.5" />
-              <span>
-                <strong>Luar Kota Padang:</strong> Ongkir ditanggung pembeli via ekspedisi (JNE, J&amp;T, SiCepat)
-                dengan konfirmasi admin via WhatsApp.
-              </span>
-            </li>
-          </ul>
-        </div>
-
-        <div className="mt-5 pt-4 border-t border-[#EFE6E9]/80 text-[11px] text-[#6E6266]">
-          Paket kriya dikemas rapi dan aman hingga sampai tujuan.
-        </div>
-      </motion.div>
-    </div>
-  );
-
-  if (!showHeading) {
-    return <div className={className}>{cardsContent}</div>;
-  }
+  const paragraphClass = "text-sm md:text-[15px] lg:text-base text-[#5E5256] leading-relaxed max-w-xl text-pretty";
+  const listClass = "mt-3 space-y-2 text-sm md:text-[15px] lg:text-base text-[#2E2427] leading-relaxed max-w-xl";
 
   return (
-    <section id="terms" className={`py-12 sm:py-16 lg:py-20 bg-white border-y border-[#EFE6E9] ${className}`}>
-      <div className="max-w-6xl mx-auto px-4 sm:px-6">
-        {/* Header Seksi Bersih (Tanpa Badge Dekoratif Judul Sesuai Aturan AGENTS.md) */}
-        <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-50px" }}
-          transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-          className="max-w-2xl mb-8 sm:mb-12"
-        >
-          <h2 className="font-serif-heading text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-[#2E2427] leading-snug mb-2 sm:mb-3">
-            Ketentuan &amp; Panduan Pemesanan
-          </h2>
-          <p className="text-sm sm:text-base text-[#6E6266] leading-relaxed">
-            Transparansi estimasi pengerjaan kriya handmade, skema komitmen pembayaran, dan kemudahan pengiriman bagi
-            seluruh pelanggan setia Shafina Craft.
-          </p>
-        </motion.div>
+    <div className="space-y-12 md:space-y-14">
+      {/* Bagian 1: Alur pesanan dari awal sampai barang diterima */}
+      <section aria-labelledby="terms-flow">
+        <SectionHeading id="terms-flow">Alur pesanan</SectionHeading>
+        <ol className="mt-4 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+          {[
+            ["Pilih produk", "Dari katalog, atau kirim foto model sendiri untuk pesanan custom."],
+            ["Konfirmasi di WhatsApp", "Admin memastikan stok, harga akhir, dan ongkir bila di luar Padang."],
+            ["Bayar", "Ready Stock dibayar lunas. Pre-Order cukup DP minimal 20% dulu."],
+            ["Diterima", "Ready dikirim setelah lunas. Pre-Order dikirim setelah selesai dan sisa 80% dibayar."],
+          ].map(([title, description], index) => (
+            <li key={title} className="flex gap-3">
+              <span
+                aria-hidden="true"
+                className="shrink-0 w-9 h-9 rounded-full border-2 border-[#B84A5E] text-[#9A3849] font-serif-heading font-bold flex items-center justify-center"
+              >
+                {index + 1}
+              </span>
+              <div className="pt-1">
+                <h3 className="font-semibold text-[#2E2427] text-sm md:text-base">{title}</h3>
+                <p className="mt-1 text-sm md:text-[15px] text-[#5E5256] leading-relaxed text-pretty">{description}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </section>
 
-        {cardsContent}
-      </div>
-    </section>
+      {/* Bagian 2: Pembayaran, contoh hitungan, dan keranjang campuran */}
+      <section aria-labelledby="terms-payment" className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-12">
+        <div>
+          <SectionHeading id="terms-payment">Pembayaran</SectionHeading>
+          <ul className={listClass}>
+            <li>
+              <strong className="font-semibold">Ready Stock:</strong> lunas 100% di awal, tanpa DP, sebelum dikirim.
+            </li>
+            <li>
+              <strong className="font-semibold">Pre-Order:</strong> DP minimal 20% sebagai tanda jadi. Sisa 80% dibayar
+              setelah karya selesai, sebelum dikirim.
+            </li>
+            <li>
+              <strong className="font-semibold">Keranjang campuran:</strong> transfer awal = harga Ready Stock (lunas) +
+              DP 20% dari harga Pre-Order. Sisa 80% Pre-Order dibayar saat selesai.
+            </li>
+          </ul>
+          <p className={`${paragraphClass} mt-3`}>Transfer hanya ke rekening resmi yang dikirim admin di WhatsApp.</p>
+        </div>
+
+        <figure className="rounded-2xl bg-[#FBF0F2] p-5 md:p-6 self-start">
+          <figcaption className="font-semibold text-[#2E2427] text-sm md:text-base">
+            Contoh hitungan Pre-Order {formatRupiah(EXAMPLE_TOTAL)}
+          </figcaption>
+          <dl className="mt-3 space-y-2 text-sm md:text-[15px] tabular-nums">
+            <div className="flex justify-between gap-4">
+              <dt className="text-[#5E5256]">DP 20% (saat pesan)</dt>
+              <dd className="font-bold text-[#9A3849]">{formatRupiah(exampleDp)}</dd>
+            </div>
+            <div className="flex justify-between gap-4">
+              <dt className="text-[#5E5256]">Sisa 80% (saat selesai)</dt>
+              <dd className="font-semibold text-[#2E2427]">{formatRupiah(exampleRemaining)}</dd>
+            </div>
+          </dl>
+          <p className="mt-3 text-xs md:text-sm text-[#5E5256]">Angka ilustrasi. Nominal asli mengikuti harga pesanan Anda.</p>
+        </figure>
+      </section>
+
+      {/* Bagian 3: Lama pengerjaan dari data subkategori */}
+      <section aria-labelledby="terms-duration">
+        <SectionHeading id="terms-duration">Lama pengerjaan Pre-Order</SectionHeading>
+        <p className={`${paragraphClass} mt-2`}>
+          Setiap karya dibuat tangan, jadi lamanya tergantung jenisnya. Estimasi juga tampil di setiap kartu produk.
+        </p>
+        {isLoading ? (
+          <div className="mt-4 space-y-2 max-w-md" aria-hidden="true">
+            {[1, 2, 3].map((n) => (
+              <div key={n} className="h-10 rounded-lg bg-[#F5EDF0] animate-pulse" />
+            ))}
+          </div>
+        ) : durationRows.length > 0 ? (
+          <table className="mt-4 w-full max-w-md text-sm md:text-[15px]">
+            <caption className="sr-only">Estimasi lama pengerjaan per jenis karya</caption>
+            <thead>
+              <tr className="border-b border-[#E3D5DA] text-left text-[#5E5256]">
+                <th scope="col" className="py-2 font-semibold">Jenis karya</th>
+                <th scope="col" className="py-2 font-semibold text-right">Estimasi</th>
+              </tr>
+            </thead>
+            <tbody>
+              {durationRows.map((row) => (
+                <tr key={row.id} className="border-b border-[#EFE6E9]">
+                  <th scope="row" className="py-2.5 font-medium text-[#2E2427] text-left">{row.name}</th>
+                  <td className="py-2.5 text-right tabular-nums text-[#2E2427]">~{row.days} hari</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        ) : null}
+        <p className={`${paragraphClass} mt-3`}>Estimasi bisa bergeser bila antrean sedang ramai; admin akan mengabari.</p>
+      </section>
+
+      {/* Bagian 4: Pengiriman */}
+      <section aria-labelledby="terms-shipping">
+        <SectionHeading id="terms-shipping">Pengiriman</SectionHeading>
+        <ul className={listClass}>
+          <li>
+            <strong className="font-semibold">Kota Padang:</strong> gratis ongkir, diantar ke alamat Anda atau ambil
+            sendiri di workshop{workshopAddress ? ` (${workshopAddress})` : ""}.
+          </li>
+          <li>
+            <strong className="font-semibold">Luar Kota Padang:</strong> dikirim via ekspedisi (JNE, J&amp;T, SiCepat, dan
+            lainnya). Ongkir ditanggung pembeli dan dikonfirmasi admin di WhatsApp.
+          </li>
+        </ul>
+      </section>
+
+      {/* Bagian 5: Pesanan acara & jumlah banyak */}
+      <section aria-labelledby="terms-event">
+        <SectionHeading id="terms-event">Souvenir acara &amp; pesanan banyak</SectionHeading>
+        <p className={`${paragraphClass} mt-2`}>
+          Pesanan dalam jumlah banyak dihitung sebagai Pre-Order dengan DP minimal 20% dari total. Lama pengerjaan
+          dikonfirmasi admin sesuai jumlah dan antrean, jadi kabari tanggal acara sejak awal.
+        </p>
+        <Link
+          to="/#souvenir-acara"
+          className="mt-3 inline-flex items-center min-h-11 text-sm md:text-base font-semibold text-[#B84A5E] hover:text-[#9A3849] underline underline-offset-4"
+        >
+          Isi formulir pesanan acara
+        </Link>
+      </section>
+    </div>
   );
 }

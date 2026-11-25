@@ -4,6 +4,9 @@
   --color-primary-100: #FCEBEF;
   --color-primary-500: #E89BA7;
   --color-primary-600: #D47A88;
+  /* Dusty Pink pekat untuk teks & tombol aksi (kontras >= 4.5:1 di atas putih/krem) */
+  --color-primary-700: #B84A5E;
+  --color-primary-800: #9A3849;
 
   --color-secondary-100: #F3E8F5;
   --color-secondary-500: #C8A2C8;
@@ -28,14 +31,13 @@
   --animate-badge-pop: badge-pop 0.3s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
+/* Denyut melayang FAB WhatsApp: hanya transform agar tetap berbasis GPU (60 FPS) */
 @keyframes float-pulse {
   0%, 100% {
     transform: translateY(0) scale(1);
-    box-shadow: 0 10px 25px -5px rgba(37, 211, 102, 0.4), 0 8px 10px -6px rgba(37, 211, 102, 0.2);
   }
   50% {
     transform: translateY(-4px) scale(1.04);
-    box-shadow: 0 20px 30px -5px rgba(37, 211, 102, 0.5), 0 12px 14px -6px rgba(37, 211, 102, 0.3);
   }
 }
 
@@ -56,6 +58,48 @@ body {
   background-color: var(--color-canvas);
   color: var(--color-text-main);
   font-family: var(--font-sans);
+  caret-color: var(--color-primary-700);
+}
+
+/* Permukaan bawaan peramban ikut bernuansa Soft Pastel */
+::selection {
+  background-color: var(--color-primary-700);
+  color: #FFFFFF;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-primary-700);
+  outline-offset: 3px;
+}
+
+a {
+  text-underline-offset: 0.2em;
+}
+
+/* Tipografi rapi: judul seimbang antar baris, paragraf tanpa kata yatim di baris terakhir */
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+p,
+li,
+dd,
+blockquote {
+  text-wrap: pretty;
+}
+
+/* Hormati preferensi kurangi gerak: matikan animasi CSS berulang */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 /* Utilitas Tipografi Dual-Font Soft Artisanal */

@@ -65,9 +65,15 @@ CREATE TABLE IF NOT EXISTS public.products (
     storage_path TEXT,
     description TEXT,
     is_featured BOOLEAN NOT NULL DEFAULT false,
+    is_portfolio BOOLEAN NOT NULL DEFAULT false,
+    portfolio_caption VARCHAR(120),
     created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
     updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
 );
+
+-- 1.3.1. Migrasi untuk database yang sudah berjalan: penanda portofolio galeri
+ALTER TABLE public.products ADD COLUMN IF NOT EXISTS is_portfolio BOOLEAN NOT NULL DEFAULT false;
+ALTER TABLE public.products ADD COLUMN IF NOT EXISTS portfolio_caption VARCHAR(120);
 
 -- 1.4. Tabel Testimoni & Ulasan Pelanggan (testimonials)
 CREATE TABLE IF NOT EXISTS public.testimonials (

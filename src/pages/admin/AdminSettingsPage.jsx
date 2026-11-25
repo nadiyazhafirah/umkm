@@ -17,7 +17,30 @@ import {
   Share2,
 } from "lucide-react";
 import ImageUploader from "../../components/admin/ImageUploader";
-import { getBusinessSettings, updateBusinessSettings } from "../../lib/supabase/settings";
+import { getBusinessSettingsForAdmin, updateBusinessSettings } from "../../lib/supabase/settings";
+import { normalizeWhatsappNumber, formatWhatsappDisplay, buildWhatsappUrl } from "../../lib/utils/whatsapp";
+
+// Nama ramah untuk kolom yang mungkin belum ada di database (dilaporkan bila penyimpanan melewatinya)
+const FIELD_LABELS = {
+  facebook_url: "Tautan Facebook",
+  announcement_text: "Teks banner pengumuman",
+  is_announcement_active: "Status banner pengumuman",
+  copyright_text: "Teks hak cipta",
+  footer_description: "Deskripsi footer",
+  hero_headline: "Judul utama Beranda",
+  hero_subtitle: "Subjudul Beranda",
+  hero_cta_primary: "Tombol utama Beranda",
+  hero_cta_secondary: "Tombol kedua Beranda",
+  catalog_mode: "Mode katalog",
+};
+
+// Format jam simpan terakhir dalam bahasa Indonesia, misal "25 Nov 2026, 14.05"
+function formatSavedAt(isoString) {
+  if (!isoString) return "";
+  const date = new Date(isoString);
+  if (Number.isNaN(date.getTime())) return "";
+  return new Intl.DateTimeFormat("id-ID", { dateStyle: "medium", timeStyle: "short" }).format(date);
+}
 
 /**
  * Halaman Pengaturan Usaha & Tampilan Landing Page Shafina Craft
@@ -33,6 +56,11 @@ export default function AdminSettingsPage() {
   const [isSaving, setIsSaving] = useState(false);
   const [successMessage, setSuccessMessage] = useState("");
   const [errorMessage, setErrorMessage] = useState("");
+  // Status muat & simpan yang jujur: admin selalu tahu apakah data sudah sampai ke server
+  const [loadError, setLoadError] = useState("");
+  const [reloadKey, setReloadKey] = useState(0);
+  const [lastSavedAt, setLastSavedAt] = useState("");
+  const [droppedFieldsWarning, setDroppedFieldsWarning] = useState("");
 
   // =========================================================================
   // TAB 1: TAMPILAN BERANDA & SEKSI
@@ -116,15 +144,17 @@ export default function AdminSettingsPage() {
   const [bankAccounts, setBankAccounts] = useState([]);
   const [copiedAccountIndex, setCopiedAccountIndex] = useState(null);
 
-  // Langkah 1: Ambil data konfigurasi dari database Supabase / LocalStorage
+  // Langkah 1: Ambil data konfigurasi dari database Supabase (satu-satunya sumber data)
   useEffect(() => {
     let ignore = false;
 
     async function loadSettings() {
       try {
-        const data = await getBusinessSettings();
+        setLoadError("");
+        const data = await getBusinessSettingsForAdmin();
 
         if (!ignore && data) {
+          if (data.updated_at) setLastSavedAt(data.updated_at);
           // Tab 1: Hero & Seksi
           if (data.hero_headline) setHeroHeadline(data.hero_headline);
           if (data.hero_subtitle) setHeroSubtitle(data.hero_subtitle);
@@ -184,8 +214,13 @@ export default function AdminSettingsPage() {
         if (!ignore) setIsLoading(false);
       } catch (error) {
         if (!ignore) {
-          console.error("[AdminSettingsPage] Kendala saat memuat pengaturan:", error);
-          setErrorMessage("Gagal memuat pengaturan toko.");
+          console.error("[AdminSettingsPage.loadSettings] Kendala saat memuat pengaturan:", {
+            errorMessage: error?.message,
+            errorCause: error?.cause?.message,
+            errorStack: error?.stack,
+          });
+          // Form TIDAK ditampilkan bila data gagal dimuat, agar nilai bawaan tidak menimpa data server
+          setLoadError(error?.message || "Maaf, pengaturan toko belum berhasil dimuat.");
           setIsLoading(false);
         }
       }
@@ -196,7 +231,11 @@ export default function AdminSettingsPage() {
     return () => {
       ignore = true;
     };
-  }, []);
+  }, [reloadKey]);
+
+  // Langkah 1.1: Validasi nomor WhatsApp secara langsung (dipakai untuk pratinjau & blokir simpan)
+  const normalizedWhatsapp = normalizeWhatsappNumber(whatsappNumber);
+  const whatsappTestUrl = buildWhatsappUrl(normalizedWhatsapp, "Tes dari halaman Pengaturan Shafina Craft.");
 
   // Manajemen Rekening Bank
   function handleAddBankAccount() {
@@ -262,10 +301,22 @@ export default function AdminSettingsPage() {
   async function handleSubmit(e) {
     if (e) e.preventDefault();
 
+    setSuccessMessage("");
+    setErrorMessage("");
+    setDroppedFieldsWarning("");
+
+    // Langkah 2.1: Nomor WhatsApp wajib valid. Nomor kosong/salah akan menyembunyikan atau
+    // merusak SEMUA tombol WhatsApp di situs publik, jadi penyimpanan diblokir.
+    if (!normalizedWhatsapp) {
+      setActiveTab("workshop_contact");
+      setErrorMessage(
+        "Nomor WhatsApp belum valid. Tulis nomor seperti 0812-3456-7890 atau 6281234567890. Tanpa nomor yang benar, pembeli tidak bisa menghubungi toko."
+      );
+      return;
+    }
+
     try {
       setIsSaving(true);
-      setSuccessMessage("");
-      setErrorMessage("");
 
       const payload = {
         // Tab 1: Hero & Seksi
@@ -301,8 +352,8 @@ export default function AdminSettingsPage() {
         // Tab 3: Workshop & Kontak
         full_address: fullAddress.trim(),
         city: city.trim(),
-        whatsapp_number: whatsappNumber.trim().replace(/\D/g, ""),
-        alt_whatsapp_number: altWhatsappNumber.trim().replace(/\D/g, ""),
+        whatsapp_number: normalizedWhatsapp,
+        alt_whatsapp_number: normalizeWhatsappNumber(altWhatsappNumber),
         google_maps_url: googleMapsUrl.trim(),
         google_maps_embed_url: googleMapsEmbedUrl.trim(),
         workshop_hours: workshopHours.trim(),
@@ -317,12 +368,26 @@ export default function AdminSettingsPage() {
         bank_accounts: bankAccounts,
       };
 
-      await updateBusinessSettings(payload);
-      setSuccessMessage("Seluruh pengaturan berhasil disimpan ke sistem!");
-      setTimeout(() => setSuccessMessage(""), 4000);
+      // Langkah 2.2: Simpan ke server. Fungsi ini melempar error bila gagal (tidak pernah pura-pura berhasil).
+      const { savedSettings, droppedFields } = await updateBusinessSettings(payload);
+      setWhatsappNumber(normalizedWhatsapp);
+      setLastSavedAt(savedSettings?.updated_at || new Date().toISOString());
+      setSuccessMessage("Tersimpan ke server. Perubahan sudah tampil di situs publik.");
+
+      // Langkah 2.3: Laporkan kolom yang dilewati karena database belum dimigrasi
+      if (droppedFields.length > 0) {
+        const names = droppedFields.map((field) => FIELD_LABELS[field] || field).join(", ");
+        setDroppedFieldsWarning(
+          `Sebagian isian belum bisa disimpan karena database belum diperbarui: ${names}. Hubungi pengembang untuk menjalankan pembaruan database.`
+        );
+      }
     } catch (error) {
-      console.error("[AdminSettingsPage] Gagal menyimpan pengaturan:", error);
-      setErrorMessage(error?.message || "Gagal menyimpan pengaturan.");
+      console.error("[AdminSettingsPage.handleSubmit] Gagal menyimpan pengaturan:", {
+        errorMessage: error?.message,
+        errorCause: error?.cause?.message,
+        errorStack: error?.stack,
+      });
+      setErrorMessage(error?.message || "Pengaturan belum tersimpan ke server. Silakan coba lagi.");
     } finally {
       setIsSaving(false);
     }
@@ -332,7 +397,27 @@ export default function AdminSettingsPage() {
     return (
       <div className="bg-white rounded-2xl border border-[#EFE6E9] p-12 flex flex-col items-center justify-center text-center">
         <Loader2 className="w-7 h-7 text-[#B84A5E] animate-spin mb-3" />
-        <p className="text-xs text-[#8C8084]">Memuat pengaturan usaha &amp; landing page...</p>
+        <p className="text-sm text-[#5E5256]">Memuat pengaturan toko...</p>
+      </div>
+    );
+  }
+
+  // Data gagal dimuat: jangan tampilkan form berisi nilai bawaan yang bisa menimpa data server
+  if (loadError) {
+    return (
+      <div role="alert" className="bg-white rounded-2xl border border-[#F5D5D8] p-8 text-center max-w-md mx-auto">
+        <AlertCircle className="w-7 h-7 text-[#9A3849] mx-auto mb-3" aria-hidden="true" />
+        <p className="text-sm md:text-[15px] font-semibold text-[#2E2427]">{loadError}</p>
+        <button
+          type="button"
+          onClick={() => {
+            setIsLoading(true);
+            setReloadKey((prev) => prev + 1);
+          }}
+          className="mt-4 inline-flex items-center justify-center gap-2 min-h-11 px-5 rounded-xl bg-[#B84A5E] hover:bg-[#9A3849] text-white text-sm font-semibold cursor-pointer"
+        >
+          Coba Lagi
+        </button>
       </div>
     );
   }
@@ -381,9 +466,16 @@ export default function AdminSettingsPage() {
       )}
 
       {errorMessage && (
-        <div className="p-4 rounded-xl bg-[#FDF4F5] border border-[#F5D5D8] text-[#8F2939] text-xs flex items-center gap-2.5 shadow-2xs">
-          <AlertCircle className="w-4 h-4 shrink-0" />
+        <div role="alert" className="p-4 rounded-xl bg-[#FDF4F5] border border-[#F5D5D8] text-[#8F2939] text-sm flex items-start gap-2.5">
+          <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
           <span>{errorMessage}</span>
+        </div>
+      )}
+
+      {droppedFieldsWarning && (
+        <div role="status" className="p-4 rounded-xl bg-[#FFF8E6] border border-[#F2DFAE] text-[#6B4E00] text-sm flex items-start gap-2.5">
+          <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+          <span>{droppedFieldsWarning}</span>
         </div>
       )}
 
@@ -921,14 +1013,50 @@ export default function AdminSettingsPage() {
                   </div>
 
                   <div className="space-y-1.5">
-                    <label className="font-semibold text-[#2E2427]">Nomor WhatsApp Utama</label>
+                    <label htmlFor="settings-whatsapp" className="font-semibold text-[#2E2427]">
+                      Nomor WhatsApp Utama
+                    </label>
                     <input
-                      type="text"
+                      id="settings-whatsapp"
+                      type="tel"
+                      inputMode="tel"
+                      autoComplete="tel"
                       value={whatsappNumber}
                       onChange={(e) => setWhatsappNumber(e.target.value)}
-                      placeholder="6281234567890"
-                      className="w-full h-10 px-3.5 rounded-xl bg-[#FAF6F7] border border-[#E0D4D8] text-[#2E2427]"
+                      onBlur={() => {
+                        // Rapikan otomatis ke format 62... saat kolom ditinggalkan (bila nomornya valid)
+                        if (normalizedWhatsapp) setWhatsappNumber(normalizedWhatsapp);
+                      }}
+                      placeholder="Contoh: 0812-3456-7890"
+                      aria-invalid={whatsappNumber.trim() !== "" && !normalizedWhatsapp}
+                      aria-describedby="settings-whatsapp-hint"
+                      className={`w-full h-11 px-3.5 rounded-xl bg-[#FAF6F7] border text-base md:text-sm text-[#2E2427] ${
+                        whatsappNumber.trim() !== "" && !normalizedWhatsapp ? "border-[#B84A5E]" : "border-[#E0D4D8]"
+                      }`}
                     />
+                    <div id="settings-whatsapp-hint" aria-live="polite" className="text-xs md:text-sm leading-relaxed">
+                      {normalizedWhatsapp ? (
+                        <p className="text-[#256B29]">
+                          Pembeli akan chat ke: <strong className="tabular-nums">{formatWhatsappDisplay(normalizedWhatsapp)}</strong>{" "}
+                          <a
+                            href={whatsappTestUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center min-h-11 font-semibold text-[#9A3849] underline underline-offset-4"
+                          >
+                            Tes chat WhatsApp
+                          </a>
+                        </p>
+                      ) : whatsappNumber.trim() ? (
+                        <p className="text-[#9A3849]">
+                          Nomor belum valid. Gunakan nomor HP Indonesia, misal 0812-3456-7890.
+                        </p>
+                      ) : (
+                        <p className="text-[#9A3849]">
+                          Wajib diisi. Tanpa nomor ini, semua tombol WhatsApp di situs disembunyikan.
+                        </p>
+                      )}
+                    </div>
                   </div>
 
                   <div className="space-y-1.5">
@@ -1142,26 +1270,40 @@ export default function AdminSettingsPage() {
         {/* =========================================================================
             BAR AKSI SIMPAN MELAYANG DI BAWAH (STICKY BOTTOM BAR)
             ========================================================================= */}
-        <div className="sticky bottom-4 z-20 bg-white/95 backdrop-blur-md p-4 rounded-2xl border border-[#EFE6E9] shadow-lg flex items-center justify-between gap-4">
-          <div className="text-xs text-[#6E6266] hidden sm:block">
-            Tekan <strong>Simpan Perubahan</strong> untuk menerapkan ke halaman publik Shafina Craft.
+        {/* Di ponsel, bar diangkat di atas navigasi bawah admin agar tombol Simpan tidak tertutup */}
+        <div className="sticky bottom-[84px] md:bottom-4 z-40 bg-white/95 backdrop-blur-md p-4 rounded-2xl border border-[#EFE6E9] shadow-lg flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          {/* Status simpan langsung di bar (terlihat tanpa perlu menggulir ke atas) */}
+          <div className="text-sm" aria-live="polite">
+            {isSaving ? (
+              <span className="text-[#5E5256]">Menyimpan ke server...</span>
+            ) : errorMessage ? (
+              <span className="text-[#8F2939] font-medium">Belum tersimpan. Lihat pesan di atas.</span>
+            ) : successMessage ? (
+              <span className="text-[#166534] font-medium">
+                Tersimpan ke server{lastSavedAt ? `, ${formatSavedAt(lastSavedAt)}` : ""}.
+              </span>
+            ) : lastSavedAt ? (
+              <span className="text-[#5E5256]">Terakhir disimpan: {formatSavedAt(lastSavedAt)}</span>
+            ) : (
+              <span className="text-[#5E5256]">Belum pernah disimpan ke server.</span>
+            )}
           </div>
 
           <div className="flex items-center gap-3 w-full sm:w-auto justify-end">
             <button
               type="submit"
               disabled={isSaving}
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl bg-[#B84A5E] hover:bg-[#A03C4F] text-white text-xs sm:text-sm font-semibold shadow-xs transition-colors disabled:opacity-50"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 min-h-11 px-6 rounded-xl bg-[#B84A5E] hover:bg-[#9A3849] text-white text-sm font-semibold transition-colors disabled:opacity-50 cursor-pointer"
             >
               {isSaving ? (
                 <>
-                  <Loader2 className="w-4 h-4 animate-spin" />
+                  <Loader2 className="w-4 h-4 animate-spin motion-reduce:animate-none" />
                   <span>Menyimpan...</span>
                 </>
               ) : (
                 <>
                   <Save className="w-4 h-4" />
-                  <span>Simpan Semua Pengaturan</span>
+                  <span>Simpan Perubahan</span>
                 </>
               )}
             </button>

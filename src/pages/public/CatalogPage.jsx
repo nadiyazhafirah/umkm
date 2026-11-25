@@ -1,14 +1,6 @@
 import { useState, useEffect, useMemo } from "react";
 import { useSearchParams, Link } from "react-router-dom";
-import {
-  Search,
-  Clock,
-  Sparkles,
-  Loader2,
-  Package,
-  ArrowRight,
-  ArrowUpDown,
-} from "lucide-react";
+import { Search, Package, ArrowRight, RefreshCw, Sparkles } from "lucide-react";
 import Navbar from "../../components/landing/Navbar";
 import ProductCard from "../../components/landing/ProductCard";
 import OrderModal from "../../components/landing/OrderModal";
@@ -21,17 +13,43 @@ import { getBusinessSettings } from "../../lib/supabase/settings";
 import { getProducts } from "../../lib/supabase/products";
 import { getCategories } from "../../lib/supabase/categories";
 import { getSubcategories } from "../../lib/supabase/subcategories";
-import { generatePriceInquiryWhatsappUrl } from "../../lib/utils/whatsapp";
+import {
+  generatePriceInquiryWhatsappUrl,
+  normalizeWhatsappNumber,
+  openWhatsappUrl,
+  WHATSAPP_UNAVAILABLE_MESSAGE,
+} from "../../lib/utils/whatsapp";
+import { enrichProductsWithMeta } from "../../lib/utils/productMeta";
+
+const STATUS_FILTERS = [
+  { id: "all", label: "Semua" },
+  { id: "ready", label: "Ready Stock" },
+  { id: "po", label: "Pre-Order" },
+];
+
+const SORT_OPTIONS = [
+  { id: "newest", label: "Terbaru" },
+  { id: "featured", label: "Paling favorit" },
+  { id: "price_asc", label: "Harga termurah" },
+  { id: "price_desc", label: "Harga termahal" },
+];
+
+// Langkah 0: Cek apakah produk termasuk kategori tertentu, termasuk lewat subkategori multi-induk
+function productMatchesCategory(product, categoryId, subcategories) {
+  if (categoryId === "all") return true;
+  if (product.category === categoryId) return true;
+  if (!product.subcategory) return false;
+  const sub = subcategories.find((item) => item.id === product.subcategory);
+  return Boolean(sub && Array.isArray(sub.categoryIds) && sub.categoryIds.includes(categoryId));
+}
 
 /**
- * Halaman Katalog Langsung Interaktif Shafina Craft
- * Menampilkan seluruh etalase produk kriya secara langsung (Direct Product Grid)
- * dengan Filter Pills Horizontal kategori yang ramah jempol di HP, pencarian instan,
- * filter status stok, serta banner jembatan silang ke Galeri Portofolio.
+ * Halaman Katalog Belanja (/katalog)
+ * Etalase produk langsung dengan filter kategori, subkategori, status, pencarian, dan urutan.
+ * Mobile-first: grid 2 kolom di ponsel agar pembeli bisa membandingkan karya sekaligus.
  */
 export default function CatalogPage() {
   const [searchParams, setSearchParams] = useSearchParams();
-  // Kategori aktif & Subkategori aktif langsung diambil dari search params URL
   const selectedCategory = searchParams.get("kategori") || "all";
   const selectedSubcategory = searchParams.get("subkategori") || "all";
 
@@ -40,8 +58,9 @@ export default function CatalogPage() {
   const [subcategories, setSubcategories] = useState([]);
   const [products, setProducts] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [hasError, setHasError] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
 
-  // Filter, Sorting & Modal State
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedStatus, setSelectedStatus] = useState("all");
   const [sortBy, setSortBy] = useState("newest");
@@ -50,7 +69,7 @@ export default function CatalogPage() {
 
   const { isCartOpen, setIsCartOpen, addToCart } = useCart();
 
-  // Langkah 1: Ambil data pengaturan toko, kategori, subkategori, dan produk dari Supabase
+  // Langkah 1: Ambil pengaturan toko, kategori, subkategori, dan produk dari Supabase
   useEffect(() => {
     let ignore = false;
 
@@ -64,153 +83,122 @@ export default function CatalogPage() {
         ]);
 
         if (!ignore) {
-          if (settingsData) setSettings(settingsData);
-          if (Array.isArray(categoriesData)) setCategories(categoriesData);
-          if (Array.isArray(productsData)) setProducts(productsData);
-          if (Array.isArray(subcategoriesData)) setSubcategories(subcategoriesData);
-          setIsLoading(false);
+          setSettings(settingsData || {});
+          setCategories(Array.isArray(categoriesData) ? categoriesData : []);
+          setProducts(Array.isArray(productsData) ? productsData : []);
+          setSubcategories(Array.isArray(subcategoriesData) ? subcategoriesData : []);
+          setHasError(false);
         }
       } catch (error) {
-        if (!ignore) {
-          console.error("[CatalogPage] Kendala saat memuat data katalog:", error);
-          setIsLoading(false);
-        }
+        console.error("[CatalogPage] Kendala saat memuat data katalog:", {
+          errorMessage: error?.message,
+          errorCause: error?.cause?.message,
+          errorStack: error?.stack,
+        });
+        if (!ignore) setHasError(true);
+      } finally {
+        if (!ignore) setIsLoading(false);
       }
     }
 
     loadCatalogData();
-
     return () => {
       ignore = true;
     };
-  }, []);
+  }, [reloadKey]);
 
-  const whatsappNumber = settings?.whatsapp_number;
+  const whatsappNumber = normalizeWhatsappNumber(settings?.whatsapp_number);
   const catalogMode = settings?.catalog_mode || "hybrid";
 
-  // Langkah 2: Temukan objek kategori yang sedang aktif jika bukan 'all'
-  const currentCategory = useMemo(() => {
-    if (selectedCategory === "all") return null;
-    return categories.find((c) => c.id === selectedCategory) || null;
-  }, [categories, selectedCategory]);
+  // Langkah 2: Kategori aktif & subkategori yang relevan
+  const currentCategory = useMemo(
+    () => (selectedCategory === "all" ? null : categories.find((item) => item.id === selectedCategory) || null),
+    [categories, selectedCategory]
+  );
 
-  // Langkah 2.1: Saring subkategori yang relevan dengan kategori utama terpilih
   const availableSubcategories = useMemo(() => {
-    if (selectedCategory === "all") {
-      return subcategories;
-    }
-    return subcategories.filter(
-      (s) => Array.isArray(s.categoryIds) && s.categoryIds.includes(selectedCategory)
-    );
+    if (selectedCategory === "all") return subcategories;
+    return subcategories.filter((item) => Array.isArray(item.categoryIds) && item.categoryIds.includes(selectedCategory));
   }, [subcategories, selectedCategory]);
 
-  // Langkah 3: Filter dan urutkan produk berdasarkan kategori aktif (termasuk multi-parent cross-category),
-  // subkategori, pencarian, status stok, dan opsi sort
+  // Langkah 2.1: Jumlah per kategori memakai aturan pencocokan yang sama dengan filter (konsisten)
+  const categoryCounts = useMemo(() => {
+    const counts = {};
+    categories.forEach((category) => {
+      counts[category.id] = products.filter((product) => productMatchesCategory(product, category.id, subcategories)).length;
+    });
+    return counts;
+  }, [categories, products, subcategories]);
+
+  // Langkah 3: Filter + urutkan produk, lalu perkaya dengan durasi PO & nama kategori
   const displayedProducts = useMemo(() => {
-    // Langkah 3.1: Saring produk sesuai kriteria filter
+    const keyword = searchQuery.trim().toLowerCase();
     const filtered = products.filter((item) => {
-      // Deteksi relasi kategori utama dan kategori silang via subkategori
-      const matchesCategory = (() => {
-        if (selectedCategory === "all") return true;
-        if (item.category === selectedCategory) return true;
-        if (item.subcategory) {
-          const sub = subcategories.find((s) => s.id === item.subcategory);
-          if (sub && Array.isArray(sub.categoryIds) && sub.categoryIds.includes(selectedCategory)) {
-            return true;
-          }
-        }
-        return false;
-      })();
-
-      const matchesSubcategory =
-        selectedSubcategory === "all" || item.subcategory === selectedSubcategory;
-
+      const matchesCategory = productMatchesCategory(item, selectedCategory, subcategories);
+      const matchesSubcategory = selectedSubcategory === "all" || item.subcategory === selectedSubcategory;
       const matchesSearch =
-        item.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        (item.description &&
-          item.description.toLowerCase().includes(searchQuery.toLowerCase()));
-      const matchesStatus =
-        selectedStatus === "all" || item.status === selectedStatus;
-
+        !keyword ||
+        item.name.toLowerCase().includes(keyword) ||
+        (item.description && item.description.toLowerCase().includes(keyword));
+      const matchesStatus = selectedStatus === "all" || item.status === selectedStatus;
       return matchesCategory && matchesSubcategory && matchesSearch && matchesStatus;
     });
 
-    // Langkah 3.2: Urutkan produk sesuai pilihan pengguna dan perkaya dengan durasi PO dari subkategori
-    const enriched = filtered.map((item) => {
-      let resolvedPoDays = item.po_duration_days;
-      if (item.subcategory) {
-        const sub = subcategories.find((s) => s.id === item.subcategory);
-        if (sub && Number(sub.poDurationDays) > 0) {
-          resolvedPoDays = sub.poDurationDays;
-        }
-      }
-      if (!resolvedPoDays) {
-        const cat = categories.find((c) => c.id === item.category);
-        resolvedPoDays = cat?.defaultPoDays || (item.category === "crochet" ? 30 : 14);
-      }
-      return {
-        ...item,
-        po_duration_days: resolvedPoDays,
-      };
-    });
+    const enriched = enrichProductsWithMeta(filtered, { categories, subcategories, settings });
 
     return [...enriched].sort((a, b) => {
       if (sortBy === "featured") {
-        if (a.is_featured && !b.is_featured) return -1;
-        if (!a.is_featured && b.is_featured) return 1;
+        if (a.is_featured !== b.is_featured) return a.is_featured ? -1 : 1;
         return new Date(b.created_at || 0) - new Date(a.created_at || 0);
       }
-
-      if (sortBy === "price_asc") {
-        if (a.hide_price && !b.hide_price) return 1;
-        if (!a.hide_price && b.hide_price) return -1;
-        return (Number(a.price) || 0) - (Number(b.price) || 0);
+      if (sortBy === "price_asc" || sortBy === "price_desc") {
+        if (Boolean(a.hide_price) !== Boolean(b.hide_price)) return a.hide_price ? 1 : -1;
+        const diff = (Number(a.price) || 0) - (Number(b.price) || 0);
+        return sortBy === "price_asc" ? diff : -diff;
       }
-
-      if (sortBy === "price_desc") {
-        if (a.hide_price && !b.hide_price) return 1;
-        if (!a.hide_price && b.hide_price) return -1;
-        return (Number(b.price) || 0) - (Number(a.price) || 0);
-      }
-
       return new Date(b.created_at || 0) - new Date(a.created_at || 0);
     });
-  }, [products, selectedCategory, selectedSubcategory, subcategories, searchQuery, selectedStatus, sortBy]);
+  }, [products, categories, settings, selectedCategory, selectedSubcategory, subcategories, searchQuery, selectedStatus, sortBy]);
 
-  // Handler Pemilihan Kategori Utama (Reset subkategori ke 'all')
-  function handleSelectCategory(catId) {
-    if (catId === "all") {
-      setSearchParams({});
-    } else {
-      setSearchParams({ kategori: catId });
-    }
+  function handleSelectCategory(categoryId) {
+    setSearchParams(categoryId === "all" ? {} : { kategori: categoryId });
   }
 
-  // Handler Pemilihan Subkategori
-  function handleSelectSubcategory(subId) {
+  function handleSelectSubcategory(subcategoryId) {
     const params = {};
     if (selectedCategory !== "all") params.kategori = selectedCategory;
-    if (subId !== "all") params.subkategori = subId;
+    if (subcategoryId !== "all") params.subkategori = subcategoryId;
     setSearchParams(params);
   }
 
-  // Handler Pemesanan & Keranjang
-  function handleOrderProduct(product) {
-    setSelectedProductForOrder(product);
+  function handleResetFilters() {
+    setSelectedStatus("all");
+    setSearchQuery("");
+    setSortBy("newest");
+    setSearchParams({});
   }
 
-  function handleAddToCartFromCard(product) {
-    addToCart(product, 1);
+  function handleReload() {
+    setIsLoading(true);
+    setReloadKey((prev) => prev + 1);
   }
 
   function handleInquiryProduct(product) {
     const url = generatePriceInquiryWhatsappUrl(whatsappNumber, product);
-    window.open(url, "_blank", "noopener,noreferrer");
+    if (!openWhatsappUrl(url, "CatalogPage.handleInquiryProduct")) {
+      window.alert(WHATSAPP_UNAVAILABLE_MESSAGE);
+    }
   }
 
+  const pillClass = (isActive) =>
+    `inline-flex items-center gap-1.5 min-h-11 px-4 rounded-full text-sm font-semibold whitespace-nowrap transition-colors cursor-pointer ${
+      isActive ? "bg-[#2E2427] text-white" : "bg-white text-[#4F4347] border border-[#E3D5DA] hover:bg-[#FBF0F2]"
+    }`;
+  const countClass = (isActive) =>
+    `px-1.5 rounded-full text-[11px] md:text-xs font-bold tabular-nums ${isActive ? "bg-white/20 text-white" : "bg-[#F5EDF0] text-[#5E5256]"}`;
+
   return (
-    <div className="min-h-screen bg-[#FFF9F5] text-[#2E2427] selection:bg-[#B84A5E] selection:text-white flex flex-col">
-      {/* 1. Header Navigasi Sticky */}
+    <div className="min-h-screen bg-[#FFF9F5] text-[#2E2427] flex flex-col">
       <Navbar
         onOpenCart={() => setIsCartOpen(true)}
         onOpenCustomModal={() => setIsCustomModalOpen(true)}
@@ -218,337 +206,282 @@ export default function CatalogPage() {
         settings={settings}
       />
 
-      {/* Konten Utama Katalog */}
-      <main className="flex-1 pt-20 sm:pt-24 pb-16">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-8 sm:space-y-10">
-          {/* Header Halaman Utama Katalog (Header Bersih Tanpa Badge Dekoratif Sesuai Aturan AGENTS.md Rule 11) */}
-          <div className="text-center max-w-2xl mx-auto space-y-2.5">
-            <h1 className="font-serif-heading text-2xl sm:text-3xl lg:text-4xl font-bold text-[#2E2427] tracking-tight">
-              Katalog Koleksi Kriya &amp; Rajutan
+      <main className="flex-1 pt-28 md:pt-32 pb-16">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6">
+          {/* Header halaman */}
+          <header className="max-w-2xl">
+            <h1 className="font-serif-heading text-3xl md:text-4xl lg:text-5xl font-bold text-[#2E2427] leading-tight text-balance">
+              Katalog
             </h1>
-            <p className="text-xs sm:text-sm lg:text-base text-[#6E6266] leading-relaxed">
-              Jelajahi seluruh karya rajutan tangan, aksesoris, dan souvenir khas Shafina Craft Padang. Siap kirim langsung atau pesan kustom dengan DP transparan minimal 20%.
+            <p className="mt-2 text-[15px] md:text-base lg:text-lg text-[#5E5256] leading-relaxed text-pretty">
+              Semua karya Shafina Craft. Ready Stock dibayar lunas, Pre-Order cukup DP 20%.
             </p>
-          </div>
+          </header>
 
-          {/* Baris Kontrol Filter Kategori (Pills Horizontal Scrollable di HP) */}
-          <div className="space-y-4">
-            <div className="flex items-center gap-2 overflow-x-auto pb-2 px-1 sm:justify-center">
-              {/* Pill: Semua Produk */}
+          {/* Filter */}
+          <div className="mt-6 space-y-3">
+            {/* Kategori (geser horizontal di ponsel) */}
+            <nav aria-label="Kategori" className="-mx-4 px-4 sm:mx-0 sm:px-0 flex gap-2 overflow-x-auto pb-1">
               <button
                 type="button"
+                aria-pressed={selectedCategory === "all"}
                 onClick={() => handleSelectCategory("all")}
-                className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-colors flex items-center gap-1.5 ${selectedCategory === "all"
-                    ? "bg-[#2E2427] text-white shadow-xs"
-                    : "bg-white text-[#6E6266] hover:bg-[#FAF6F7] border border-[#EFE6E9]"
-                  }`}
+                className={pillClass(selectedCategory === "all")}
               >
-                <span>Semua Produk</span>
-                <span
-                  className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold ${selectedCategory === "all"
-                      ? "bg-white/20 text-white"
-                      : "bg-[#FAF6F7] text-[#8C8084]"
-                    }`}
-                >
-                  {products.length}
-                </span>
+                <span>Semua</span>
+                {!isLoading && <span className={countClass(selectedCategory === "all")}>{products.length}</span>}
               </button>
-
-              {/* Pills: Kategori Dinamis */}
-              {categories.map((cat) => {
-                const count = products.filter((p) => p.category === cat.id).length;
-                const isSelected = selectedCategory === cat.id;
-
+              {categories.map((category) => {
+                const isActive = selectedCategory === category.id;
                 return (
                   <button
-                    key={cat.id}
+                    key={category.id}
                     type="button"
-                    onClick={() => handleSelectCategory(cat.id)}
-                    className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-colors flex items-center gap-1.5 ${isSelected
-                        ? "bg-[#B84A5E] text-white shadow-xs"
-                        : "bg-white text-[#6E6266] hover:bg-[#FAF6F7] border border-[#EFE6E9]"
-                      }`}
+                    aria-pressed={isActive}
+                    onClick={() => handleSelectCategory(category.id)}
+                    className={pillClass(isActive)}
                   >
-                    <span>{cat.name}</span>
-                    <span
-                      className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold ${isSelected
-                          ? "bg-white/20 text-white"
-                          : "bg-[#FAF6F7] text-[#8C8084]"
-                        }`}
-                    >
-                      {count}
-                    </span>
+                    <span>{category.name}</span>
+                    <span className={countClass(isActive)}>{categoryCounts[category.id] ?? 0}</span>
                   </button>
                 );
               })}
-            </div>
+            </nav>
 
-            {/* Baris 2: Pil Subkategori Adaptif (2-Tier Horizontal Pills) */}
+            {/* Subkategori */}
             {availableSubcategories.length > 0 && (
-              <div className="flex items-center gap-1.5 overflow-x-auto pb-1 px-1 sm:justify-center">
-                <span className="text-[11px] text-[#8C8084] font-medium shrink-0 mr-1 hidden sm:inline">
-                  Subkategori:
-                </span>
+              <nav aria-label="Subkategori" className="-mx-4 px-4 sm:mx-0 sm:px-0 flex gap-2 overflow-x-auto pb-1">
                 <button
                   type="button"
+                  aria-pressed={selectedSubcategory === "all"}
                   onClick={() => handleSelectSubcategory("all")}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors flex items-center gap-1.5 ${selectedSubcategory === "all"
-                      ? "bg-[#2E2427] text-white shadow-2xs"
-                      : "bg-white text-[#6E6266] hover:bg-[#FAF6F7] border border-[#EFE6E9]"
-                    }`}
+                  className={pillClass(selectedSubcategory === "all")}
                 >
-                  <span>Semua {currentCategory ? currentCategory.name : "Subkategori"}</span>
+                  Semua {currentCategory ? currentCategory.name : "jenis"}
                 </button>
-
                 {availableSubcategories.map((sub) => {
-                  const isSelected = selectedSubcategory === sub.id;
-                  const count = products.filter((p) => p.subcategory === sub.id).length;
-
+                  const isActive = selectedSubcategory === sub.id;
+                  const count = products.filter(
+                    (product) =>
+                      product.subcategory === sub.id && productMatchesCategory(product, selectedCategory, subcategories)
+                  ).length;
                   return (
                     <button
                       key={sub.id}
                       type="button"
+                      aria-pressed={isActive}
                       onClick={() => handleSelectSubcategory(sub.id)}
-                      className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors flex items-center gap-1.5 ${isSelected
-                          ? "bg-[#B84A5E] text-white shadow-2xs"
-                          : "bg-white text-[#6E6266] hover:bg-[#FAF6F7] border border-[#EFE6E9]"
-                        }`}
+                      className={pillClass(isActive)}
                     >
                       <span>{sub.name}</span>
-                      <span
-                        className={`px-1.5 py-0.2 rounded-full text-[10px] font-bold ${isSelected ? "bg-white/20 text-white" : "bg-[#FAF6F7] text-[#8C8084]"
-                          }`}
-                      >
-                        {count}
-                      </span>
+                      <span className={countClass(isActive)}>{count}</span>
                     </button>
                   );
                 })}
-              </div>
+              </nav>
             )}
 
-            {/* Baris Filter & Pencarian Cepat */}
-            <div className="bg-white rounded-2xl p-4 border border-[#EFE6E9] shadow-xs flex flex-col sm:flex-row items-center justify-between gap-4">
-              {/* Kolom Pencarian */}
-              <div className="relative w-full sm:max-w-xs">
-                <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#8C8084]" />
+            {/* Cari + status + urutan */}
+            <div className="flex flex-col md:flex-row md:items-center gap-3">
+              <div className="relative md:flex-1 md:max-w-sm">
+                <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#5E5256]" aria-hidden="true" />
+                <label htmlFor="catalog-search" className="sr-only">
+                  Cari produk
+                </label>
                 <input
-                  type="text"
+                  id="catalog-search"
+                  type="search"
                   value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Cari nama atau deskripsi karya..."
-                  className="w-full h-10 pl-9 pr-3.5 rounded-xl bg-[#FAF6F7] border border-[#E0D4D8] text-xs text-[#2E2427] placeholder:text-[#A89CA0] focus:outline-hidden focus:border-[#B84A5E] focus:bg-white transition-colors"
+                  onChange={(event) => setSearchQuery(event.target.value)}
+                  placeholder="Cari nama karya"
+                  className="w-full min-h-11 pl-10 pr-3.5 rounded-xl bg-white border border-[#E3D5DA] text-base md:text-[15px] text-[#2E2427] placeholder:text-[#6E6266] focus:outline-none focus:border-[#B84A5E]"
                 />
               </div>
 
-              {/* Info Estimasi Kategori Terpilih */}
-              {currentCategory && (
-                <div className="hidden lg:flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#FBF0F2] text-[#B84A5E] text-xs font-semibold border border-[#F3D9DE]">
-                  <Clock className="w-3.5 h-3.5" />
-                  <span>Estimasi PO {currentCategory.name}: {currentCategory.defaultPoText}</span>
+              <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+                <div role="group" aria-label="Status stok" className="flex sm:flex-none p-1 rounded-xl bg-white border border-[#E3D5DA]">
+                  {STATUS_FILTERS.map((filter) => {
+                    const isActive = selectedStatus === filter.id;
+                    return (
+                      <button
+                        key={filter.id}
+                        type="button"
+                        aria-pressed={isActive}
+                        onClick={() => setSelectedStatus(filter.id)}
+                        className={`flex-1 md:flex-none min-h-9 px-3 rounded-lg text-sm font-semibold whitespace-nowrap transition-colors cursor-pointer ${
+                          isActive ? "bg-[#2E2427] text-white" : "text-[#4F4347] hover:bg-[#FBF0F2]"
+                        }`}
+                      >
+                        {filter.label}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <label htmlFor="catalog-sort" className="sr-only">
+                  Urutkan
+                </label>
+                <select
+                  id="catalog-sort"
+                  value={sortBy}
+                  onChange={(event) => setSortBy(event.target.value)}
+                  className="w-full sm:w-auto min-h-11 pl-3 pr-8 rounded-xl bg-white border border-[#E3D5DA] text-sm font-semibold text-[#2E2427] focus:outline-none focus:border-[#B84A5E] cursor-pointer"
+                >
+                  {SORT_OPTIONS.map((option) => (
+                    <option key={option.id} value={option.id}>
+                      {option.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+          </div>
+
+          {/* Daftar produk */}
+          <section aria-labelledby="catalog-results" className="mt-6">
+            <h2 id="catalog-results" className="text-sm md:text-[15px] text-[#5E5256]" aria-live="polite">
+              {isLoading ? (
+                "Memuat karya..."
+              ) : hasError ? (
+                "Katalog belum berhasil dimuat"
+              ) : (
+                <>
+                  Menampilkan <strong className="text-[#2E2427] tabular-nums">{displayedProducts.length}</strong> dari{" "}
+                  <strong className="text-[#2E2427] tabular-nums">{products.length}</strong> karya
+                  {searchQuery.trim() && <span> untuk &ldquo;{searchQuery.trim()}&rdquo;</span>}
+                </>
+              )}
+            </h2>
+
+            <div className="mt-4">
+              {isLoading ? (
+                <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-5" aria-hidden="true">
+                  {[1, 2, 3, 4, 5, 6].map((n) => (
+                    <div key={n} className="rounded-2xl bg-white border border-[#EFE6E9] p-3 animate-pulse">
+                      <div className="aspect-square rounded-xl bg-[#F5EDF0] mb-3" />
+                      <div className="h-4 rounded bg-[#F5EDF0] w-3/4 mb-2" />
+                      <div className="h-3 rounded bg-[#F5EDF0] w-1/2" />
+                    </div>
+                  ))}
+                </div>
+              ) : hasError ? (
+                <div role="alert" className="rounded-3xl bg-white border border-[#F3D9DE] p-8 text-center">
+                  <p className="text-sm md:text-[15px] font-semibold text-[#2E2427]">Maaf, katalog belum berhasil dimuat.</p>
+                  <p className="mt-1 text-sm text-[#5E5256]">Periksa koneksi internet Anda, lalu coba lagi.</p>
+                  <button
+                    type="button"
+                    onClick={handleReload}
+                    className="mt-4 inline-flex items-center gap-2 min-h-11 px-5 rounded-xl bg-[#B84A5E] hover:bg-[#9A3849] text-white text-sm font-semibold cursor-pointer"
+                  >
+                    <RefreshCw className="w-4 h-4" />
+                    <span>Coba Lagi</span>
+                  </button>
+                </div>
+              ) : displayedProducts.length === 0 ? (
+                <div className="rounded-3xl bg-white border border-[#EFE6E9] p-8 md:p-12 text-center">
+                  <Package className="w-8 h-8 text-[#B84A5E] mx-auto" aria-hidden="true" />
+                  <p className="mt-3 font-serif-heading text-lg md:text-xl font-semibold text-[#2E2427]">Belum ada yang cocok</p>
+                  <p className="mt-1 text-sm text-[#5E5256] max-w-md mx-auto">
+                    {searchQuery.trim()
+                      ? "Coba kata kunci lain, atau tampilkan semua karya."
+                      : "Belum ada karya untuk filter ini. Anda tetap bisa memesan model impian secara custom."}
+                  </p>
+                  <div className="mt-5 flex flex-col sm:flex-row justify-center gap-3">
+                    <button
+                      type="button"
+                      onClick={handleResetFilters}
+                      className="min-h-11 px-5 rounded-xl text-sm font-semibold text-[#2E2427] bg-white border border-[#E3D5DA] hover:bg-[#FBF0F2] cursor-pointer"
+                    >
+                      Tampilkan semua karya
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setIsCustomModalOpen(true)}
+                      className="inline-flex items-center justify-center gap-2 min-h-11 px-5 rounded-xl bg-[#B84A5E] hover:bg-[#9A3849] text-white text-sm font-semibold cursor-pointer"
+                    >
+                      <Sparkles className="w-4 h-4" />
+                      <span>Pesan Custom</span>
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-5">
+                  {displayedProducts.map((product) => (
+                    <ProductCard
+                      key={product.id}
+                      product={product}
+                      catalogMode={catalogMode}
+                      onOrder={setSelectedProductForOrder}
+                      onAddToCart={(item) => addToCart(item, 1)}
+                      onInquiry={handleInquiryProduct}
+                    />
+                  ))}
                 </div>
               )}
-
-              {/* Filter Ketersediaan Stok */}
-              <div className="flex items-center gap-2 overflow-x-auto w-full sm:w-auto pb-1 sm:pb-0">
-                <span className="text-xs text-[#8C8084] font-medium hidden sm:inline mr-1">
-                  Status:
-                </span>
-                {[
-                  { id: "all", label: "Semua Status" },
-                  { id: "ready", label: "Ready Stock" },
-                  { id: "po", label: "Pre-Order (PO)" },
-                ].map((filter) => (
-                  <button
-                    key={filter.id}
-                    type="button"
-                    onClick={() => setSelectedStatus(filter.id)}
-                    className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-colors ${selectedStatus === filter.id
-                        ? "bg-[#2E2427] text-white shadow-xs"
-                        : "bg-[#FAF6F7] text-[#6E6266] hover:bg-[#F3E8EB]"
-                      }`}
-                  >
-                    {filter.label}
-                  </button>
-                ))}
-              </div>
             </div>
-          </div>
+          </section>
 
-          {/* Bilah Ringkasan Hasil & Pengurutan Produk */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
-            <div className="text-xs sm:text-sm text-[#6E6266]">
-              <span>Menampilkan </span>
-              <strong className="text-[#2E2427] font-semibold">{displayedProducts.length}</strong>
-              <span> dari </span>
-              <strong className="text-[#2E2427] font-semibold">{products.length}</strong>
-              <span> karya kriya</span>
-              {searchQuery && (
-                <span className="text-[#B84A5E] font-medium"> untuk "{searchQuery}"</span>
-              )}
-            </div>
-
-            <div className="flex items-center gap-2 self-end sm:self-auto">
-              <label htmlFor="sort-selector" className="text-xs text-[#8C8084] font-medium hidden sm:inline flex items-center gap-1">
-                <ArrowUpDown className="w-3.5 h-3.5" />
-                <span>Urutkan:</span>
-              </label>
-              <div className="relative">
-                <select
-                  id="sort-selector"
-                  value={sortBy}
-                  onChange={(e) => setSortBy(e.target.value)}
-                  className="h-9 pl-3 pr-8 rounded-xl bg-white border border-[#E0D4D8] text-xs font-semibold text-[#2E2427] focus:outline-hidden focus:border-[#B84A5E] shadow-2xs cursor-pointer appearance-none"
-                >
-                  <option value="newest">Terbaru (Default)</option>
-                  <option value="featured">Paling Favorit</option>
-                  <option value="price_asc">Harga: Termurah</option>
-                  <option value="price_desc">Harga: Termahal</option>
-                </select>
-                <ArrowUpDown className="w-3.5 h-3.5 absolute right-2.5 top-1/2 -translate-y-1/2 text-[#8C8084] pointer-events-none" />
-              </div>
-            </div>
-          </div>
-
-          {/* Grid Produk Hasil Filter Langsung */}
-          {isLoading ? (
-            <div className="bg-white rounded-3xl border border-[#EFE6E9] p-16 flex flex-col items-center justify-center text-center">
-              <Loader2 className="w-8 h-8 text-[#B84A5E] animate-spin mb-3" />
-              <p className="text-xs sm:text-sm text-[#8C8084]">
-                Memuat etalase produk kriya...
-              </p>
-            </div>
-          ) : displayedProducts.length === 0 ? (
-            <div className="bg-white rounded-3xl border border-[#EFE6E9] p-12 sm:p-16 flex flex-col items-center justify-center text-center space-y-4">
-              <div className="w-14 h-14 rounded-2xl bg-[#FBF0F2] flex items-center justify-center text-[#B84A5E]">
-                <Package className="w-7 h-7" />
-              </div>
-              <div className="space-y-1">
-                <h3 className="text-base sm:text-lg font-bold text-[#2E2427]">
-                  Tidak ada produk yang cocok
-                </h3>
-                <p className="text-xs sm:text-sm text-[#8C8084] max-w-md">
-                  {searchQuery
-                    ? "Tidak ada produk yang cocok dengan kata kunci pencarian Anda. Coba kata kunci lain atau bersihkan filter."
-                    : "Saat ini belum ada produk yang tercatat pada filter ini. Anda tetap dapat memesan model impian secara kustom!"}
-                </p>
-              </div>
-
-              <div className="flex items-center gap-3 pt-2">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSelectedStatus("all");
-                    setSearchQuery("");
-                    setSortBy("newest");
-                    setSearchParams({});
-                  }}
-                  className="px-4 py-2.5 rounded-xl text-xs font-semibold text-[#6E6266] bg-[#FAF6F7] hover:bg-[#F3E8EB] transition-colors"
-                >
-                  Reset Semua Filter
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setIsCustomModalOpen(true)}
-                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#B84A5E] hover:bg-[#A03C4F] text-white text-xs font-semibold shadow-xs transition-colors"
-                >
-                  <Sparkles className="w-4 h-4" />
-                  <span>Pesan Custom via WhatsApp</span>
-                </button>
-              </div>
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-              {displayedProducts.map((product) => (
-                <ProductCard
-                  key={product.id}
-                  product={product}
-                  catalogMode={catalogMode}
-                  onOrder={handleOrderProduct}
-                  onAddToCart={handleAddToCartFromCard}
-                  onInquiry={handleInquiryProduct}
-                />
-              ))}
-            </div>
-          )}
-
-          {/* Banner Konsultasi Desain Kustom Bebas */}
-          <div className="bg-[#FAF6F7] rounded-3xl border border-[#F3D9DE] p-6 sm:p-8 flex flex-col sm:flex-row items-center justify-between gap-6">
-            <div className="space-y-1.5 text-center sm:text-left">
-              <div className="inline-flex items-center gap-1.5 text-[#B84A5E] text-xs font-semibold">
+          {/* Penutup: satu ajakan tenang (custom, acara, galeri) */}
+          <section aria-labelledby="catalog-help" className="mt-12 pt-8 border-t border-[#E3D5DA]">
+            <h2 id="catalog-help" className="font-serif-heading text-xl md:text-[22px] lg:text-2xl font-semibold text-[#2E2427] text-balance">
+              Tidak menemukan model yang dicari?
+            </h2>
+            <p className="mt-2 text-sm md:text-[15px] lg:text-base text-[#5E5256] leading-relaxed max-w-prose text-pretty">
+              Kirim foto model dari Pinterest atau Instagram, dan kami buatkan khusus. Untuk souvenir acara dalam jumlah
+              banyak, gunakan formulir pesanan acara.
+            </p>
+            <div className="mt-4 flex flex-col sm:flex-row sm:flex-wrap gap-3">
+              <button
+                type="button"
+                onClick={() => setIsCustomModalOpen(true)}
+                className="inline-flex items-center justify-center gap-2 min-h-12 px-5 rounded-xl bg-[#B84A5E] hover:bg-[#9A3849] text-white text-sm lg:text-base font-semibold cursor-pointer"
+              >
                 <Sparkles className="w-4 h-4" />
-                <span>Punya Model Impian Sendiri?</span>
-              </div>
-              <h3 className="font-serif-heading text-base sm:text-lg font-bold text-[#2E2427]">
-                Bawa Foto Model Sendiri dari Pinterest atau Instagram
-              </h3>
-              <p className="text-xs sm:text-sm text-[#6E6266]">
-                Konsultasikan langsung dengan pengrajin kami. Foto diunggah langsung ke WhatsApp.
-              </p>
+                <span>Konsultasi Desain Custom</span>
+              </button>
+              <Link
+                to="/#souvenir-acara"
+                className="inline-flex items-center justify-center min-h-12 px-5 rounded-xl bg-white hover:bg-[#FBF0F2] text-[#2E2427] text-sm lg:text-base font-semibold border border-[#E3D5DA]"
+              >
+                Pesanan souvenir acara
+              </Link>
+              <Link
+                to="/galeri"
+                className="inline-flex items-center justify-center gap-1.5 min-h-12 px-2 text-sm lg:text-base font-semibold text-[#B84A5E] hover:text-[#9A3849]"
+              >
+                <span>Lihat galeri karya</span>
+                <ArrowRight className="w-4 h-4" />
+              </Link>
             </div>
-
-            <button
-              type="button"
-              onClick={() => setIsCustomModalOpen(true)}
-              className="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-[#B84A5E] hover:bg-[#A03C4F] text-white text-xs sm:text-sm font-semibold shadow-xs shrink-0 transition-colors"
-            >
-              <Sparkles className="w-4 h-4" />
-              <span>Konsultasi Desain Bebas</span>
-            </button>
-          </div>
-
-          {/* Banner Jembatan Silang ke Galeri Portofolio */}
-          <div className="bg-white rounded-3xl border border-[#EFE6E9] p-6 sm:p-8 shadow-xs flex flex-col sm:flex-row items-center justify-between gap-6">
-            <div className="space-y-1.5 text-center sm:text-left">
-              <span className="text-xs font-bold text-[#B84A5E] uppercase tracking-wider">
-                Inspirasi Karya Studio
-              </span>
-              <h3 className="font-serif-heading text-base sm:text-lg font-bold text-[#2E2427]">
-                Ingin Melihat Hasil Pesanan Khusus Pelanggan Lain?
-              </h3>
-              <p className="text-xs sm:text-sm text-[#6E6266]">
-                Kunjungi galeri portofolio visual kami untuk melihat kreasi rajutan tangan, souvenir, dan pesanan kustom sebelumnya.
-              </p>
-            </div>
-
-            <Link
-              to="/galeri"
-              className="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-[#FAF6F7] hover:bg-[#F3E8EB] text-[#B84A5E] hover:text-[#A03C4F] text-xs sm:text-sm font-semibold border border-[#EFE6E9] shadow-xs shrink-0 transition-colors"
-            >
-              <span>Buka Galeri Portofolio</span>
-              <ArrowRight className="w-4 h-4" />
-            </Link>
-          </div>
+          </section>
         </div>
       </main>
 
-      {/* 2. Footer Studio */}
       <Footer settings={settings} />
 
-      {/* 3. Drawer Keranjang Belanja Slide-Over */}
       <CartDrawer
         isOpen={isCartOpen}
         onClose={() => setIsCartOpen(false)}
         onOpenCustomModal={() => setIsCustomModalOpen(true)}
         whatsappNumber={whatsappNumber}
+        settings={settings}
       />
 
-      {/* 4. Modal Konsultasi Desain Kustom Bebas */}
       <CustomRequestModal
         isOpen={isCustomModalOpen}
         onClose={() => setIsCustomModalOpen(false)}
         whatsappNumber={whatsappNumber}
+        settings={settings}
       />
 
-      {/* 5. Modal Rincian Pemesanan Produk Tunggal */}
       <OrderModal
         isOpen={Boolean(selectedProductForOrder)}
         onClose={() => setSelectedProductForOrder(null)}
         product={selectedProductForOrder}
         whatsappNumber={whatsappNumber}
+        settings={settings}
       />
 
-      {/* 6. Tombol Melayang WhatsApp FAB */}
       <FloatingWhatsapp whatsappNumber={whatsappNumber} />
     </div>
   );

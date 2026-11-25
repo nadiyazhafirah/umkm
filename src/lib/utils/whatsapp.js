@@ -5,7 +5,7 @@
  * 1. Ready Stock: Lunas 100% di awal sebelum pengiriman (TIDAK ADA DP).
  * 2. Pre-Order (PO): Wajib DP minimal 20% di awal, sisa 80% dilunasi setelah produk selesai sebelum dikirim.
  * 3. Mixed Cart (Campuran): Transfer Awal = Ready Lunas + DP 20% PO, sisa 80% PO saat selesai.
- * 4. Pengiriman Padang: Gratis Ongkir (Antar ke alamat atau Ambil di workshop Alai Parak Kopi No. 14).
+ * 4. Pengiriman Padang: Gratis Ongkir (Antar ke alamat atau Ambil di workshop; alamat dari Pengaturan Usaha).
  * 5. Pengiriman Luar Padang: Ongkos kirim ekspedisi dikonfirmasi admin.
  * 6. Zero Emoji: Bebas 100% dari karakter emoji Unicode.
  */
@@ -18,6 +18,63 @@ export function formatRupiah(amount) {
     currency: "IDR",
     maximumFractionDigits: 0,
   }).format(numericAmount);
+}
+
+// Langkah 1.1: Pesan aman untuk pembeli saat nomor WhatsApp toko belum tersedia
+export const WHATSAPP_UNAVAILABLE_MESSAGE =
+  "Maaf, kontak WhatsApp toko sedang dimuat atau belum tersedia. Silakan muat ulang halaman beberapa saat lagi.";
+
+// Langkah 1.2: Menormalkan nomor WhatsApp Indonesia ke format internasional "62..." yang dipakai wa.me.
+// Contoh: "0812-3456-7890", "+62 812 3456 7890", "812 3456 7890" -> "6281234567890".
+// Mengembalikan string kosong jika nomor tidak valid, sehingga tidak ada pesan yang terkirim ke nomor yang salah.
+export function normalizeWhatsappNumber(rawPhone) {
+  let digits = String(rawPhone || "").replace(/\D/g, "");
+  if (digits.startsWith("0")) digits = `62${digits.slice(1)}`;
+  else if (digits.startsWith("8")) digits = `62${digits}`;
+
+  // Nomor seluler Indonesia: 62 + 8 + 7-11 digit (total 10-14 digit)
+  return /^628\d{7,11}$/.test(digits) ? digits : "";
+}
+
+// Langkah 1.2.1: Format tampilan nomor yang mudah dibaca, misal "+62 812-3456-7890"
+export function formatWhatsappDisplay(normalizedPhone) {
+  if (!normalizedPhone) return "";
+  const local = normalizedPhone.slice(2);
+  return `+62 ${local.slice(0, 3)}-${local.slice(3, 7)}-${local.slice(7)}`;
+}
+
+// Langkah 1.3: Menyusun tautan wa.me. Mengembalikan string kosong bila nomor toko belum tersedia.
+export function buildWhatsappUrl(phone, message) {
+  const cleanPhone = normalizeWhatsappNumber(phone);
+  if (!cleanPhone) return "";
+  return `https://wa.me/${cleanPhone}?text=${encodeURIComponent(message || "")}`;
+}
+
+// Langkah 1.4: Membuka tautan WhatsApp di tab baru.
+// Mengembalikan false (dan mencatat detail untuk developer) jika tautan kosong, agar pemanggil bisa menampilkan pesan ramah.
+export function openWhatsappUrl(url, sourceTag = "openWhatsappUrl") {
+  if (!url) {
+    console.error(`[${sourceTag}] Nomor WhatsApp toko kosong atau tidak valid, tautan tidak dibuka.`, {
+      reason: "EMPTY_WHATSAPP_NUMBER",
+      hint: "Isi nomor WhatsApp di Pengaturan Usaha (tab Workshop & Kontak).",
+    });
+    return false;
+  }
+  window.open(url, "_blank", "noopener,noreferrer");
+  return true;
+}
+
+// Langkah 1.5: Baris pengiriman untuk pesan WhatsApp. Alamat workshop dibaca dari Pengaturan Usaha
+// (tidak ada alamat yang ditulis tetap di kode).
+function buildShippingLines(shippingRegion, padangDeliveryMethod, workshopAddress) {
+  if (shippingRegion !== "padang") {
+    return "- Wilayah: Luar Kota Padang (Ongkir ekspedisi ditanggung pembeli, mohon konfirmasi ongkir)\n";
+  }
+  if (padangDeliveryMethod === "pickup") {
+    const addressNote = workshopAddress ? ` - ${workshopAddress}` : "";
+    return `- Wilayah: Kota Padang (Ambil Sendiri di Workshop${addressNote})\n`;
+  }
+  return "- Wilayah: Kota Padang (Diantar ke Alamat - Gratis Ongkir)\n";
 }
 
 // Langkah 2: Generator Pesan WhatsApp untuk Pemesanan Tunggal (Single Order / Mode 1, 2, 3)
@@ -34,6 +91,7 @@ export function generateSingleOrderWhatsappUrl(phone, orderData) {
     shippingRegion = "padang", // 'padang' | 'outside_padang'
     padangDeliveryMethod = "delivery", // 'delivery' | 'pickup'
     estimatedDuration = "",
+    workshopAddress = "",
   } = orderData;
 
   const totalAmount = unitPrice * orderQuantity;
@@ -66,20 +124,11 @@ export function generateSingleOrderWhatsappUrl(phone, orderData) {
   }
 
   message += "\nPengiriman:\n";
-  if (shippingRegion === "padang") {
-    if (padangDeliveryMethod === "pickup") {
-      message += "- Wilayah: Kota Padang (Ambil Sendiri di Workshop Alai Parak Kopi No. 14)\n";
-    } else {
-      message += "- Wilayah: Kota Padang (Diantar ke Alamat - Gratis Ongkir)\n";
-    }
-  } else {
-    message += "- Wilayah: Luar Kota Padang (Ongkir ekspedisi ditanggung pembeli, mohon konfirmasi ongkir)\n";
-  }
+  message += buildShippingLines(shippingRegion, padangDeliveryMethod, workshopAddress);
 
   message += "\nMohon informasi ketersediaan dan nomor rekening untuk transfer. Terima kasih!";
 
-  const cleanPhone = (phone || "6281234567890").replace(/\D/g, "");
-  return `https://wa.me/${cleanPhone}?text=${encodeURIComponent(message)}`;
+  return buildWhatsappUrl(phone, message);
 }
 
 // Langkah 3: Generator Pesan WhatsApp untuk Keranjang Belanja Multi-Item (Mixed Cart)
@@ -89,6 +138,7 @@ export function generateCartWhatsappUrl(phone, cartData) {
     summary = {},
     shippingRegion = "padang",
     padangDeliveryMethod = "delivery",
+    workshopAddress = "",
   } = cartData;
 
   let message = "Halo Admin Shafina Craft, saya ingin memesan beberapa produk kriya dalam keranjang belanja saya:\n\n";
@@ -117,27 +167,18 @@ export function generateCartWhatsappUrl(phone, cartData) {
   }
 
   message += "\nPengiriman:\n";
-  if (shippingRegion === "padang") {
-    if (padangDeliveryMethod === "pickup") {
-      message += "- Wilayah: Kota Padang (Ambil Sendiri di Workshop Alai Parak Kopi No. 14)\n";
-    } else {
-      message += "- Wilayah: Kota Padang (Diantar ke Alamat - Gratis Ongkir)\n";
-    }
-  } else {
-    message += "- Wilayah: Luar Kota Padang (Ongkir ekspedisi ditanggung pembeli, mohon konfirmasi ongkir)\n";
-  }
+  message += buildShippingLines(shippingRegion, padangDeliveryMethod, workshopAddress);
 
   message += "\nMohon konfirmasi pesanan dan instruksi pembayaran rekening toko. Terima kasih!";
 
-  const cleanPhone = (phone || "6281234567890").replace(/\D/g, "");
-  return `https://wa.me/${cleanPhone}?text=${encodeURIComponent(message)}`;
+  return buildWhatsappUrl(phone, message);
 }
 
 // Langkah 4: Generator Pesan WhatsApp untuk Konsultasi Harga Produk Kriya (Model Hybrid Adaptif / Galeri Portofolio)
 export function generatePriceInquiryWhatsappUrl(phone, product) {
-  const cleanPhone = (phone || "6281234567890").replace(/\D/g, "");
   const productName = product?.name || "Karya Kriya Rajutan";
-  const categoryLabel = product?.category === "crochet" ? "Rajutan" : product?.category === "accessories" ? "Aksesoris" : product?.category === "souvenir" ? "Souvenir" : "";
+  // Langkah 4.1: Pakai nama kategori asli dari database bila sudah diperkaya (category_name)
+  const categoryLabel = product?.category_name || "";
 
   let message = "Halo Admin Shafina Craft, saya tertarik dengan produk kriya berikut di katalog website:\n\n";
   message += `- Nama Produk: ${productName}\n`;
@@ -150,5 +191,29 @@ export function generatePriceInquiryWhatsappUrl(phone, product) {
   message += "\nBolehkah saya berkonsultasi mengenai estimasi harga, pilihan warna benang, atau penyesuaian kustom untuk karya ini?\n\n";
   message += "Terima kasih!";
 
-  return `https://wa.me/${cleanPhone}?text=${encodeURIComponent(message)}`;
+  return buildWhatsappUrl(phone, message);
+}
+
+// Langkah 5: Generator Pesan WhatsApp untuk Pesanan Souvenir Acara dalam Jumlah Banyak
+export function generateBulkOrderWhatsappUrl(phone, bulkData) {
+  const {
+    customerName = "",
+    eventType = "",
+    eventDate = "",
+    orderQuantity = 0,
+    budgetPerPiece = "",
+    notes = "",
+  } = bulkData || {};
+
+  let message = "Halo Admin Shafina Craft, saya ingin menanyakan pesanan souvenir acara dalam jumlah banyak:\n\n";
+  message += "Detail Pesanan Acara:\n";
+  if (customerName) message += `- Nama Pemesan: ${customerName}\n`;
+  if (eventType) message += `- Jenis Acara: ${eventType}\n`;
+  if (eventDate) message += `- Tanggal Acara: ${eventDate}\n`;
+  message += `- Perkiraan Jumlah: ${orderQuantity} pcs\n`;
+  if (budgetPerPiece) message += `- Perkiraan Anggaran per pcs: ${budgetPerPiece}\n`;
+  if (notes) message += `- Catatan Model / Warna: ${notes}\n`;
+  message += "\nMohon informasi apakah jumlah ini dapat selesai sebelum tanggal acara, beserta estimasi harga dan DP 20%. Terima kasih!";
+
+  return buildWhatsappUrl(phone, message);
 }

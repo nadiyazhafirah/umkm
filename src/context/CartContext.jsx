@@ -6,12 +6,20 @@ export const CartContext = createContext(null);
 
 const STORAGE_KEY = "shafina_cart";
 
+// Langkah 1.1: Kunci unik baris keranjang. Produk yang sama dengan status (Ready/PO) atau opsi kustom berbeda
+// menjadi baris terpisah, sehingga mengubah jumlah satu baris tidak ikut mengubah baris lain.
+function buildCartKey(item) {
+  return [item.id, item.status || "ready", item.colorVariant || "", item.nameInitial || "", item.customNotes || ""].join("::");
+}
+
 // Langkah 2: Komponen Provider Keranjang Belanja dengan persistensi otomatis ke localStorage
 export function CartProvider({ children }) {
   const [cartItems, setCartItems] = useState(() => {
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
-      return saved ? JSON.parse(saved) : [];
+      const parsed = saved ? JSON.parse(saved) : [];
+      // Data lama di localStorage belum punya cartKey: lengkapi saat dimuat
+      return Array.isArray(parsed) ? parsed.map((item) => ({ ...item, cartKey: item.cartKey || buildCartKey(item) })) : [];
     } catch (error) {
       console.error("[CartProvider] Gagal memuat keranjang dari localStorage:", error);
       return [];
@@ -33,57 +41,49 @@ export function CartProvider({ children }) {
   const addToCart = (product, quantity = 1, options = {}) => {
     if (!product || !product.id) return;
 
+    const newItem = {
+      id: product.id,
+      name: product.name,
+      price: Number(product.price) || 0,
+      category: product.category,
+      status: product.status || "ready",
+      imageUrl: product.image_url || "",
+      poDurationDays: product.po_duration_days || 0,
+      quantity: Math.max(1, quantity),
+      customNotes: options.customNotes || "",
+      colorVariant: options.colorVariant || "",
+      nameInitial: options.nameInitial || "",
+    };
+    newItem.cartKey = buildCartKey(newItem);
+
     setCartItems((prevItems) => {
-      // Periksa apakah item dengan ID dan opsi varian/catatan yang sama sudah ada di keranjang
-      const existingIndex = prevItems.findIndex(
-        (item) =>
-          item.id === product.id &&
-          item.customNotes === (options.customNotes || "") &&
-          item.colorVariant === (options.colorVariant || "") &&
-          item.nameInitial === (options.nameInitial || "")
-      );
-
-      if (existingIndex > -1) {
-        const updated = [...prevItems];
-        updated[existingIndex].quantity += quantity;
-        return updated;
+      // Gabungkan hanya dengan baris yang benar-benar sama (tanpa mengubah objek lama secara langsung)
+      const exists = prevItems.some((item) => item.cartKey === newItem.cartKey);
+      if (exists) {
+        return prevItems.map((item) =>
+          item.cartKey === newItem.cartKey ? { ...item, quantity: item.quantity + newItem.quantity } : item
+        );
       }
-
-      return [
-        ...prevItems,
-        {
-          id: product.id,
-          name: product.name,
-          price: Number(product.price) || 0,
-          category: product.category,
-          status: product.status || "ready",
-          imageUrl: product.image_url || "",
-          poDurationDays: product.po_duration_days || 0,
-          quantity: Math.max(1, quantity),
-          customNotes: options.customNotes || "",
-          colorVariant: options.colorVariant || "",
-          nameInitial: options.nameInitial || "",
-        },
-      ];
+      return [...prevItems, newItem];
     });
 
     setIsCartOpen(true);
   };
 
-  // Langkah 2.3: Fungsi memperbarui kuantitas produk
-  const updateQuantity = (itemId, newQuantity) => {
+  // Langkah 2.3: Fungsi memperbarui kuantitas satu baris keranjang (berdasarkan cartKey, bukan id produk)
+  const updateQuantity = (cartKey, newQuantity) => {
     if (newQuantity <= 0) {
-      removeFromCart(itemId);
+      removeFromCart(cartKey);
       return;
     }
     setCartItems((prev) =>
-      prev.map((item) => (item.id === itemId ? { ...item, quantity: newQuantity } : item))
+      prev.map((item) => (item.cartKey === cartKey ? { ...item, quantity: newQuantity } : item))
     );
   };
 
-  // Langkah 2.4: Fungsi menghapus satu produk dari keranjang
-  const removeFromCart = (itemId) => {
-    setCartItems((prev) => prev.filter((item) => item.id !== itemId));
+  // Langkah 2.4: Fungsi menghapus satu baris dari keranjang
+  const removeFromCart = (cartKey) => {
+    setCartItems((prev) => prev.filter((item) => item.cartKey !== cartKey));
   };
 
   // Langkah 2.5: Fungsi mengosongkan seluruh keranjang belanja

@@ -2,7 +2,17 @@ import { useState, useEffect } from "react";
 import { useNavigate, useLocation, Link } from "react-router-dom";
 import { FaGoogle } from "react-icons/fa6";
 import { Mail, KeyRound, LogIn, ArrowLeft, AlertCircle, Eye, EyeOff, Loader2 } from "lucide-react";
-import { signInWithGoogle, signInWithPassword, getCurrentSession, isEmailAllowed } from "../../lib/supabase/auth";
+import {
+  signInWithGoogle,
+  signInWithPassword,
+  signOutAdmin,
+  getCurrentSession,
+  isEmailAllowed,
+} from "../../lib/supabase/auth";
+
+// Pesan aman yang sama untuk login Google maupun email bila akun bukan pengelola resmi (AGENTS.md aturan 13)
+const UNAUTHORIZED_ACCOUNT_MESSAGE =
+  "Akun ini belum terdaftar sebagai pengelola resmi Shafina Craft. Hubungi pemilik studio untuk penambahan akses.";
 
 // Langkah 1: Komponen halaman login pengelola toko dengan karakter Studio Craft Artisanal
 export default function AdminLoginPage() {
@@ -18,10 +28,7 @@ export default function AdminLoginPage() {
   const [customErrorMessage, setCustomErrorMessage] = useState("");
 
   // Langkah 3: Evaluasi pesan error awal dari redirection ProtectedRoute jika ada
-  const locationError =
-    location.state?.reason === "unauthorized_email"
-      ? "Akun Google Anda terhubung, tetapi belum terdaftar dalam daftar pengelola resmi Shafina Craft. Hubungi pemilik studio untuk penambahan akses."
-      : "";
+  const locationError = location.state?.reason === "unauthorized_email" ? UNAUTHORIZED_ACCOUNT_MESSAGE : "";
 
   const activeErrorMessage = customErrorMessage || locationError;
 
@@ -72,13 +79,20 @@ export default function AdminLoginPage() {
 
       const data = await signInWithPassword(email.trim(), password);
 
-      // Langkah 5.1: Validasi whitelist email setelah login email & kata sandi
+      // Langkah 5.1: Validasi daftar pengelola setelah login email & kata sandi.
+      // Akun di luar daftar WAJIB langsung di-sign out agar tidak tersisa sesi aktif (AGENTS.md aturan 13).
       const userEmail = data?.user?.email;
       if (!isEmailAllowed(userEmail)) {
-        setCustomErrorMessage(
-          "Akun Anda terverifikasi, tetapi email belum terdaftar di whitelist pengelola toko."
-        );
-        setIsSubmittingPassword(false);
+        try {
+          await signOutAdmin();
+        } catch (signOutError) {
+          console.error("[AdminLoginPage.handlePasswordLogin] Gagal mengakhiri sesi akun di luar daftar:", {
+            errorMessage: signOutError?.message,
+            errorCause: signOutError?.cause?.message,
+          });
+        }
+        setPassword("");
+        setCustomErrorMessage(UNAUTHORIZED_ACCOUNT_MESSAGE);
         return;
       }
 

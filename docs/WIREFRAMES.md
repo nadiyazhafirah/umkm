@@ -32,23 +32,25 @@ Seluruh skematik dirancang mengikuti **Mandat Mobile-First (Viewport < 768px seb
 | [LOGO Shafina Craft]                      [Tas (2)] [Menu =]|  <- Navbar Sticky (h-14, px-4, Bersih & Proporsional - Opsi A)
 +-------------------------------------------------------------+
 |                                                             |
-| HERO SECTION (py-8 px-4)                                    |
-| [Display Headline: Kriya & Rajutan Handmade Cantik Padang]  |
-| [Body Subtitle: Ready stock siap kirim & custom pre-order]  |
+| HERO SECTION (pt-32 px-4) - Urutan Mobile-First:            |
+| [Display Headline Fraunces: Setiap Simpul Dirajut ...]      |
 |                                                             |
-| Value Prop Points:                                          |
-| (v) Gratis Ongkir Sekitaran Padang                          |
-| (v) Minimal DP 20% Khusus Pre-Order                         |
-| (v) Bisa Kustom Nama & Warna                                |
-|                                                             |
-| [ Tombol: Jelajahi Katalog ]   [ Tombol: Konsultasi Custom ]|  <- Stacked Full-Width Buttons
-|                                                             |
-| Showcase Card (rounded-3xl, aspect-[4/3]):                  |
+| Foto Karya Asli (rounded-3xl, aspect-4/3) <- layar pertama  |
 | +---------------------------------------------------------+ |
-| | [Foto Produk Unggulan: Tas Rajut Selempang]             | |
-| | Judul: Tas Rajut Pastel          Badge: [ PO ~1 Bulan ] | |
+| | [Slide admin / foto produk asli]                        | |
+| | Judul karya                              [<] [>] (44px) | |
 | +---------------------------------------------------------+ |
 |                                                             |
+| [Body Subtitle ringkas 2-3 baris]                           |
+| [ Tombol: Jelajahi Koleksi ]        <- Stacked Full-Width   |
+| [ Tombol: Konsultasi Desain Custom ]                        |
+|                                                             |
+| Daftar Keunggulan Ringkas (ikon + teks, bukan heading):     |
+| [Truck] Gratis ongkir Kota Padang                           |
+| [Palette] Custom warna & inisial                            |
+| [ShieldCheck] PO cukup DP 20%                               |
+|                                                             |
+| /\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/ | <- StitchDivider (motif baris rajutan)
 +-------------------------------------------------------------+
 |                                                             |
 | KOLEKSI PILIHAN TERFAVORIT (py-10 px-4, Header Bersih)      |
@@ -85,52 +87,68 @@ Seluruh skematik dirancang mengikuti **Mandat Mobile-First (Viewport < 768px seb
 |                                                             |
 +-------------------------------------------------------------+
 |                                                             |
-| CARA PEMESANAN & ALUR KUSTOM (py-10 px-4, Header Bersih)    |
-| [H2 Fraunces: Cara Pemesanan & Alur Kustomisasi]            |
-| Tab: [ (o) Beli Ready Stock ]  [ ( ) Pesan Custom PO ]      |
+| CARA MEMESAN (py-12 px-4, Header Bersih Rata Kiri)          |
+| [H2 Fraunces: Cara Memesan]                                 |
+| Tab ARIA: [ Ready Stock      ]  [ Custom PO              ]  |
+|           [ Lunas, kirim     ]  [ DP 20%, dibuat khusus  ]  |
 |                                                             |
-| (Jika Tab Beli Ready Stock Aktif):                          |
-| 1. [01] Pilih Karya di Etalase                              |
-| 2. [02] Pembayaran Lunas 100% (Tanpa DP)                    |
-| 3. [03] Langsung Dikemas & Dikirim (Gratis Ongkir Padang)   |
+| (Jika Tab Ready Stock Aktif):                               |
+| (1) Pilih karya berstatus Ready Stock                       |
+| (2) Bayar lunas 100%, tanpa DP                              |
+| (3) Dikemas & dikirim (Padang gratis / luar Padang ekspedisi|
+|     ongkir ditanggung pembeli)                              |
 |                                                             |
-| (Jika Tab Pesan Custom PO Aktif):                           |
-| 1. [01] Tentukan Desain / Bawa Foto Model Sendiri           |
-| 2. [02] Personalisasi Warna & Inisial Nama                  |
-| 3. [03] Konfirmasi Harga & Bayar DP 20% di WhatsApp         |
-| 4. [04] Dirajut Khusus Teliti (~14-30 hari) & Pelunasan     |
+| (Jika Tab Custom PO Aktif):                                 |
+| (1) Tentukan model / bawa foto sendiri                      |
+| (2) Atur warna dan nama                                     |
+| (3) Konfirmasi harga, bayar DP 20%                          |
+| (4) Dirajut (durasi dari subkategori, mis. 3-30 hari) & 80% |
 | [ Tombol: Konsultasi Desain Custom -> ]                     |
 |                                                             |
 +-------------------------------------------------------------+
 |                                                             |
-| TANYA JAWAB RINGKAS / MINI FAQ (py-10 px-4, Header Bersih)  |
-| [H2: Pertanyaan yang Sering Diajukan]                       |
-| [Sub: Jawaban cepat seputar komitmen DP 20% & ongkir Padang]|
+| SOUVENIR ACARA & PESANAN BANYAK (py-12 px-4, bg Soft Lilac) |
+| [H2 Fraunces: Souvenir Acara & Pesanan Banyak]              |
+| [Sub: Isi jumlah & tanggal acara, admin cek antrean]        |
+| [CalendarHeart] Tanggal acara menentukan antrean            |
+| [Wallet] Dihitung Pre-Order, DP minimal 20%                 |
+| [Users] Warna & inisial mengikuti tema acara                |
 |                                                             |
-| Top 3 Accordion FAQ (rounded-2xl, p-4, bg-white, border):   |
-| 1. [HelpCircle] Minimal DP untuk pesanan custom?            |
-|    -> DP minimal 20% komitmen bahan baku, ready lunas 100%. |
-| 2. [HelpCircle] Standar waktu pengerjaan rajutan?           |
-|    -> Rajutan ~30 hari, aksesoris/souvenir ~7-14 hari.      |
-| 3. [HelpCircle] Ketentuan ongkir wilayah Padang?            |
-|    -> Sekitaran Kota Padang GRATIS ONGKIR / self pick-up.   |
-|                                                             |
-| [ Tombol: Pelajari Seluruh Ketentuan & Tanya Jawab -> ]     | <- Tautan ke /ketentuan
+| Form (bg-white rounded-3xl p-5):                            |
+| [Nama pemesan                                         ]     |
+| [Jenis acara v]                                             |
+| [Tanggal acara dd/mm/yyyy] "21 hari lagi."                  |
+| [Perkiraan jumlah (pcs)]                                    |
+| [Anggaran per pcs (opsional)]                               |
+| [Model / warna (opsional)                             ]     |
+| [ (WA) Tanyakan ke Admin via WhatsApp ]                     |
 |                                                             |
 +-------------------------------------------------------------+
 |                                                             |
-| WORKSHOP STUDIO KOTA PADANG (py-10 px-4, Header Bersih)     |
-| [H2: Kunjungi Studio Kami di Kota Padang]                   |
-| [Sub: Melihat sampel benang rajut atau ambil pesanan gratis]|
+| TANYA JAWAB RINGKAS / MINI FAQ (py-12 px-4, Header Rata Kiri|
+| [H2: Pertanyaan yang Sering Diajukan]                       |
+| [Tautan: Baca semua ketentuan ->]   <- ke /ketentuan        |
 |                                                             |
-| Kartu Studio Padang (rounded-3xl, p-6, bg-cream, border):   |
+| Top 3 FAQ dinamis dari tabel `faqs` (garis pemisah, h3):    |
+| Pertanyaan 1                                          [v]   |
+|   Jawaban (max-w-prose)                                     |
+| Pertanyaan 2                                          [v]   |
+| Pertanyaan 3                                          [v]   |
+| (Bila FAQ kosong/gagal: catatan singkat + tautan ketentuan) |
+|                                                             |
++-------------------------------------------------------------+
+|                                                             |
+| WORKSHOP STUDIO KOTA PADANG (py-12 px-4, Header Rata Kiri)  |
+| [H2: Kunjungi Workshop Kami di Padang]                      |
+| [Hand] Sentuh sampel benang                                 |
+| [Store] Ambil sendiri, gratis ongkir                        |
+|                                                             |
+| Kartu Detail (rounded-3xl, p-5, bg-cream, satu lapis):      |
 | +---------------------------------------------------------+ |
-| | [Store] Workshop Fisik Shafina Craft                    | |
-| | [MapPin] Jl. Alai Parak Kopi No. 14 [Buka di Gmaps ->]  | |
-| | [Clock] Jam Buka: Senin - Sabtu: 09.00 - 17.00 WIB      | |
-| | Keuntungan Kunjungan: Ambil Sendiri & Sentuh Bahan      | |
-| |                                                         | |
-| | [WA: Kunjungan] [Buka Google Maps] [Kisah Studio ->]    | |
+| | [MapPin] Alamat dari Pengaturan Usaha (bila diisi)      | |
+| | [Clock] Jam buka dari Pengaturan Usaha (bila diisi)     | |
+| | [ (WA) Atur Jadwal Kunjungan ]  [ Buka Google Maps ]    | |
+| | Kenali kisah studio kami ->                             | |
 | +---------------------------------------------------------+ |
 |                                                             |
 +-------------------------------------------------------------+
@@ -163,7 +181,7 @@ Saat tombol burger menu `[Menu =]` (menggunakan ikon `<Menu className="w-6 h-6" 
 |                                                             |
 | ----------------------------------------------------------- |
 | INFORMASI KONTAK & WORKSHOP:                                |
-| Alamat: Jl. Alai Parak Kopi No. 14, Kota Padang 25139       |
+| Alamat: Jl. Asra Gg. Bakti I No.12, Dadok Tunggul Hitam, Padang 25176       |
 | Jam Operasional: Senin - Sabtu: 09.00 - 17.00 WIB           |
 |                                                             |
 | [ Tombol Penuh: Konsultasi via WhatsApp (FaWhatsapp) ]      |
@@ -203,7 +221,7 @@ Saat ikon tas belanja `[Tas (2)]` diketuk pada navbar:
 | WILAYAH PENGIRIMAN:                                         |
 | (*) Kota Padang:                                            |
 |     [o] Diantar ke Alamat (Gratis Ongkir Sekitaran Padang)  |
-|     [ ] Ambil Langsung ke Workshop Jl. Alai Parak Kopi      |
+|     [ ] Ambil Langsung ke Workshop Jl. Asra Gg. Bakti I No.12, Dadok Tunggul Hitam      |
 | ( ) Luar Kota Padang (Ekspedisi)                            |
 | ----------------------------------------------------------- |
 | RINCIAN PEMBAYARAN CAMPURAN:                                |
@@ -402,7 +420,7 @@ Pada perangkat tablet (iPad, Galaxy Tab, atau tablet layar lipat), tata letak be
 | WORKSHOP & PETA LOKASI TABLET (Layout Proporsional 2 Kolom, Rasio 40:60):             |
 | SISI KIRI (Info Panel, Lebar 40%):               SISI KANAN (Frame Peta, Lebar 60%):  |
 | [H3: Workshop Shafina Craft Padang]              +----------------------------------+ |
-| [MapPin] Jl. Alai Parak Kopi No. 14, Padang      |                                  | |
+| [MapPin] Jl. Asra Gg. Bakti I No.12, Dadok Tunggul Hitam, Padang      |                                  | |
 | [ Tombol: Salin Alamat Workshop ]                | Google Maps Interactive Frame    | |
 | [Clock] Senin - Sabtu: 09.00 - 17.00 WIB         | Aspect 16:9, rounded-3xl         | |
 | [Info] Patokan: Dekat Simpang Alai               | (Tinggi ~340px)                  | |
@@ -539,7 +557,7 @@ Pada tablet, modal tampil melayang di tengah layar (*centered dialog*) berlatar 
 | WORKSHOP & GOOGLE MAPS (Grid 2 Kolom Asimetris, Rasio 38:62):                                   |
 | SISI KIRI (Info Panel, col-span-5):              SISI KANAN (Frame Peta, col-span-7):           |
 | [H3: Workshop Shafina Craft Padang]              +--------------------------------------------+ |
-| [MapPin] Jl. Alai Parak Kopi No. 14 Padang       |                                            | |
+| [MapPin] Jl. Asra Gg. Bakti I No.12, Dadok Tunggul Hitam       |                                            | |
 | [ Tombol: Salin Alamat Workshop ]                |  Google Maps Interactive Frame Embed       | |
 | [Clock] Senin - Sabtu: 09.00 - 17.00 WIB         |  (Tinggi 380px, rounded-3xl, shadow)       | |
 | [Info] Patokan: Dekat Simpang Alai               |                                            | |
@@ -687,7 +705,7 @@ Pada tablet, modal tampil melayang di tengah layar (*centered dialog*) berlatar 
 |                                                             |
 | WORKSHOP FISIK & PETA PADANG (LocationMapSection, py-12):   |
 | +---------------------------------------------------------+ |
-| | [MapPin] Jl. Alai Parak Kopi No. 14, Kota Padang 25139  | |
+| | [MapPin] Jl. Asra Gg. Bakti I No.12, Dadok Tunggul Hitam, Padang 25176  | |
 | | [Clock] Jam Buka: Senin - Sabtu: 09.00 - 17.00 WIB      | |
 | | [Navigation] Opsi Gratis Ambil Sendiri (Self Pick-up)   | |
 | |                                                         | |
@@ -962,7 +980,7 @@ Pada tablet, dashboard menyajikan ringkasan metrik dalam 4 kartu horizontal dan 
 | Medsos Resmi        : [ Instagram URL ] [ TikTok URL ] [ Facebook URL ]               |
 +---------------------------------------------------------------------------------------+
 | TAB 3: WORKSHOP & KONTAK PADANG (100% DINAMIS)                                        |
-| Alamat Lengkap      : [ Jl. Alai Parak Kopi No. 14, Alai Parak Kopi, Padang Utara   ] |
+| Alamat Lengkap      : [ Jl. Asra Gg. Bakti I No.12, Dadok Tunggul Hitam, Kec. Koto Tangah, Kota Padang, Sumatera Barat 25176   ] |
 | Google Maps         : [ Direct Maps URL ]  [ Iframe Embed URL                       ] |
 +---------------------------------------------------------------------------------------+
 | TAB 4: ATURAN PRE-ORDER & REKENING BANK                                               |

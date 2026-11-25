@@ -81,6 +81,9 @@ function ProductModalContent({
   const [storagePath, setStoragePath] = useState(productToEdit?.storage_path || "");
   const [description, setDescription] = useState(productToEdit?.description || "");
   const [isFeatured, setIsFeatured] = useState(Boolean(productToEdit?.is_featured));
+  // Penanda portofolio galeri: hanya karya pesanan nyata yang ditampilkan sebagai "Galeri Pesanan"
+  const [isPortfolio, setIsPortfolio] = useState(Boolean(productToEdit?.is_portfolio));
+  const [portfolioCaption, setPortfolioCaption] = useState(productToEdit?.portfolio_caption || "");
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
@@ -98,10 +101,8 @@ function ProductModalContent({
           if (Array.isArray(cats) && cats.length > 0) {
             setCategoriesList(cats);
             if (!productToEdit && !cats.some((c) => c.id === category)) {
+              // Durasi PO dihitung otomatis saat simpan (subkategori -> kategori), jadi cukup set kategori di sini
               setCategory(cats[0].id);
-              const matchedCat = cats.find((c) => c.id === cats[0].id);
-              const defaultDays = matchedCat?.defaultPoDays || (cats[0].id === "crochet" ? 30 : 14);
-              setPoDurationDays(defaultDays);
             }
           }
           if (Array.isArray(subs)) {
@@ -132,9 +133,10 @@ function ProductModalContent({
       return;
     }
 
+    // Langkah 3.1: Harga wajib (> 0) hanya bila tidak disembunyikan; harga 0 akan tampil sebagai "konsultasi"
     const numericPrice = Number(price);
-    if (!hidePrice && (isNaN(numericPrice) || numericPrice < 0)) {
-      setErrorMessage("Mohon masukkan nominal harga produk yang valid.");
+    if (!hidePrice && (String(price).trim() === "" || isNaN(numericPrice) || numericPrice <= 0)) {
+      setErrorMessage("Mohon isi harga produk (lebih dari 0), atau centang \"Sembunyikan harga\" untuk produk konsultasi.");
       return;
     }
 
@@ -160,6 +162,8 @@ function ProductModalContent({
         storage_path: storagePath.trim() || null,
         description: description.trim() || null,
         is_featured: isFeatured,
+        is_portfolio: isPortfolio,
+        portfolio_caption: isPortfolio ? portfolioCaption.trim() || null : null,
       };
 
       if (isEditing) {
@@ -387,8 +391,10 @@ function ProductModalContent({
               step="500"
               value={price}
               onChange={(e) => setPrice(e.target.value)}
-              placeholder="25000"
-              required
+              placeholder={hidePrice ? "Opsional saat harga disembunyikan" : "25000"}
+              // Harga hanya wajib bila tidak disembunyikan (mode Konsultasi Harga, AGENTS.md aturan 4)
+              required={!hidePrice}
+              aria-required={!hidePrice}
               className="w-full h-10 pl-10 pr-3.5 rounded-xl bg-white border border-[#E0D4D8] text-sm text-[#2E2427] tabular-nums placeholder:text-[#A89CA0] focus:outline-hidden focus:border-[#B84A5E] focus:ring-2 focus:ring-[#B84A5E]/15 transition-colors"
             />
           </div>
@@ -457,6 +463,29 @@ function ProductModalContent({
             />
             <span className="font-medium">Tandai sebagai Produk Terfavorit / Unggulan</span>
           </label>
+        </div>
+
+        {/* Penanda Portofolio Galeri */}
+        <div className="pt-1 space-y-2">
+          <label className="inline-flex items-center gap-2 cursor-pointer text-xs text-[#2E2427]">
+            <input
+              type="checkbox"
+              checked={isPortfolio}
+              onChange={(e) => setIsPortfolio(e.target.checked)}
+              className="w-4 h-4 rounded text-[#B84A5E] focus:ring-[#B84A5E]"
+            />
+            <span className="font-medium">Tampilkan di Galeri sebagai karya pesanan pelanggan</span>
+          </label>
+          {isPortfolio && (
+            <input
+              type="text"
+              value={portfolioCaption}
+              onChange={(e) => setPortfolioCaption(e.target.value)}
+              maxLength={120}
+              placeholder="Keterangan singkat, misal: Souvenir aqiqah 80 pcs, warna sage"
+              className="w-full h-10 px-3 rounded-xl bg-white border border-[#E0D4D8] text-xs text-[#2E2427] placeholder:text-[#8A7C80] focus:outline-hidden focus:border-[#B84A5E]"
+            />
+          )}
         </div>
 
         {/* Tombol Aksi Modal */}

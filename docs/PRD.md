@@ -56,15 +56,16 @@
 Sistem menerapkan arsitektur Multi-Page dengan routing deklaratif React Router:
 
 #### A. Beranda Publik (HomePage — `/`)
-Menerapkan alur Storytelling 6 Bab Super Kompak yang mengalir secara alami (*Compact Artisanal Storytelling Arc*):
-- **Bab 1 - Hero Section & Branding:** Slider foto karya unggulan kriya otomatis dengan cross-fade halus, headline puitis Fraunces *"Setiap Simpul Dirajut dengan Hati, Menemani Setiap Cerita"*, dan tombol aksi ganda (*"Jelajahi Koleksi"* dan *"Konsultasi Desain Custom"*).
+Menerapkan alur Storytelling 7 Bab Kompak yang mengalir secara alami (*Compact Artisanal Storytelling Arc*):
+- **Bab 1 - Hero Section & Branding:** Headline puitis Fraunces *"Setiap Simpul Dirajut dengan Hati, Menemani Setiap Cerita"*, lalu foto karya asli langsung di bawah judul pada layar ponsel (slide unggahan admin, atau foto produk asli sebagai cadangan) dengan cross-fade halus, subjudul ringkas, tombol aksi ganda (*"Jelajahi Koleksi"* dan *"Konsultasi Desain Custom"*), tiga keunggulan ringkas, serta motif baris rajutan SVG (`StitchDivider`) sebagai penutup.
 - **Bab 2 - Seksi Koleksi Pilihan Berharga Nyata (FeaturedProductsSection):** Grid 3-6 produk kurasi terbaik langsung di halaman Beranda dengan harga Rupiah pasti, status ketersediaan, serta tombol aksi ganda (Pesan Modal & Keranjang Cepat).
 - **Bab 3 - Seksi Ulasan & Kepuasan Pelanggan (Testimonials):** Carousel interaktif ulasan pembeli asli dengan auto-play 4 detik, pause on hover/touch, swipe gesture di smartphone, rating bintang SVG, nama pemesan, kota asal, serta tombol formulir input ulasan mandiri bagi customer (`CustomerReviewModal` dengan dropdown produk/ketik manual dan unggah foto WebP) yang dimoderasi oleh admin.
 - **Bab 4 - Seksi Cara Pemesanan & Alur Custom (HowToOrderSection):** Tab interaktif 2-mode:
   - *Tab 1: Beli Ready Stock (3 langkah cepat: Pilih Produk -> Bayar Lunas 100% -> Dikemas & Dikirim)*.
   - *Tab 2: Pesan Custom Pre-Order (4 langkah personalisasi: Tentukan Desain -> Sesuaikan Warna & Nama -> Konfirmasi DP 20% -> Dirajut Khusus)*.
-- **Bab 5 - Tanya Jawab Ringkas (HomeFaqSection):** Accordion Top 3 pertanyaan paling krusial (DP 20%, durasi pengerjaan rapi, gratis ongkir Padang) dengan tautan menuju `/ketentuan`.
-- **Bab 6 - Informasi Workshop Studio Padang (HomeStudioSection):** Kartu ringkas studio fisik Jl. Alai Parak Kopi No. 14 dengan blok alamat interaktif klik langsung ke Google Maps, jam operasional, tombol rute Google Maps, opsi *self pick-up* gratis, dan tombol menuju `/tentang`.
+- **Bab 5 - Souvenir Acara & Pesanan Banyak (EventOrderSection):** Jalur khusus panitia acara (pernikahan, aqiqah, wisuda, komunitas) berupa formulir singkat: nama pemesan, jenis acara, tanggal acara (dengan hitung mundur hari dan peringatan bila waktunya mepet), perkiraan jumlah pcs, anggaran per pcs (opsional), serta catatan model/warna. Ringkasan diteruskan ke WhatsApp admin sebagai pertanyaan Pre-Order (DP minimal 20%). Tidak menampilkan harga atau kapasitas karangan; kepastian waktu dan harga dikonfirmasi admin.
+- **Bab 6 - Tanya Jawab Ringkas (HomeFaqSection):** Accordion Top 3 FAQ aktif dari tabel `faqs` (tanpa teks cadangan hardcoded) dengan tautan menuju `/ketentuan`.
+- **Bab 7 - Informasi Workshop Studio Padang (HomeStudioSection):** Alamat, jam operasional, dan tautan Google Maps yang hanya tampil bila diisi admin di Pengaturan Usaha, opsi *self pick-up* gratis, CTA utama *"Atur Jadwal Kunjungan"* via WhatsApp, dan tautan menuju `/tentang`.
 *(Catatan: Seksi redundan seperti Showcase Kategori, Cerita Filosofi Pengrajin, dan Kolase Galeri dieliminasi dari Beranda karena telah terlayani penuh pada halaman terdedikasi `/katalog`, `/tentang`, dan `/galeri`)*.
 
 #### B. Halaman Katalog Belanja Transparan Langsung (CatalogPage — `/katalog`)
@@ -75,47 +76,42 @@ Mengadopsi tata letak etalase langsung (*Direct Product Grid*) tanpa hambatan 2-
 - **Bilah Ringkasan Hasil & Pengurutan Produk (Result Summary & Sort Bar):**
   - Sisi Kiri: Counter dinamis adaptif *"Menampilkan X dari Y karya kriya"* (dilengkapi catatan kata kunci pencarian bila filter pencarian aktif).
   - Sisi Kanan: Dropdown pengurutan anggun berikon `ArrowUpDown` dengan urutan default awal **Terbaru (`newest`)**, serta opsi **Paling Favorit (`featured`)**, **Harga: Termurah (`price_asc`)**, dan **Harga: Termahal (`price_desc`)**.
-- **Grid Produk Adaptif (`ProductCard`):** Menampilkan harga transparan Rupiah, *"Mulai dari Rp..."*, atau badge *"Konsultasi Harga WA"*, tombol kalkulator pemesanan tunggal (`OrderModal`), dan keranjang belanja multi-item (`CartDrawer`).
-- **Banner Konsultasi Desain Kustom Bebas:** Wadah ajakan membawa foto model referensi sendiri dari Pinterest atau Instagram langsung via WhatsApp.
-- **Banner Jembatan Silang ke Galeri Portofolio:** Tautan ajakan terpadu di bawah grid produk bagi pengunjung yang ingin mencari inspirasi dari hasil karya pesanan pelanggan sebelumnya di halaman `/galeri`.
+- **Grid Produk Adaptif (`ProductCard`):** Grid **2 kolom di ponsel**, 3 kolom desktop, 4 kolom layar lebar. Menampilkan harga transparan Rupiah, *"Mulai dari Rp..."*, atau teks *"Harga sesuai konsultasi"* dengan tombol *"Tanya Harga"*; tombol *"Pesan"* membuka `OrderModal` dan tombol keranjang 44px. Badge Terfavorit tampil sebagai ikon bintang di ponsel agar tidak menutupi badge status.
+- **Kondisi Memuat & Gagal:** Skeleton kartu saat memuat; pesan ramah dengan tombol *"Coba Lagi"* bila data gagal dimuat (dibedakan dari kondisi kosong).
+- **Penutup Tunggal:** Satu blok *"Tidak menemukan model yang dicari?"* berisi tombol Konsultasi Desain Custom, tautan pesanan souvenir acara (`/#souvenir-acara`), dan tautan ke `/galeri` (menggantikan dua banner terpisah dan label kecil di atas judul banner).
 
-#### C. Halaman Galeri Portofolio & Inspirasi Kriya (GalleryPage — `/galeri`)
-- Dokumentasi arsip visual seluruh kreasi kerajinan tangan, souvenir eksklusif, dan pesanan kustom pelanggan studio.
-- Filter pills horizontal responsif: *Semua Karya* dan tombol kategori dinamis dari database lengkap dengan counter foto.
-- **Bilah Ringkasan Hasil Galeri:** Menampilkan counter *"Menampilkan X dari Y karya inspirasi kriya"* serta petunjuk perbesar foto.
-- **Tata Letak Masonry Grid ala Pinterest (Multi-Device):** Menggunakan CSS columns responsif (2 kolom HP, 3 kolom Tablet, 4 kolom Desktop) yang mempertahankan rasio alami foto (portrait, square, landscape), rounded-2xl lembut, `break-inside-avoid`, serta efek hover kartu kriya.
-- **Lightbox Modal Berfitur Navigasi Geser (Prev / Next):**
-  - Tampilan foto ukuran proporsional alami (`max-h-[70vh] object-contain`).
-  - Tombol navigasi panah kiri (`Prev`) dan panah kanan (`Next`) serta dukungan keyboard arrow (`ArrowLeft`, `ArrowRight`, `Escape`) untuk menjelajah karya tanpa tutup modal.
-  - Indikator counter nomor foto: *"Foto X dari Y"*.
-  - Rincian deskripsi karya dan estimasi harga jika tersedia.
-  - Tombol aksi terintegrasi ganda: *"Pesan Model Ini"* (format teks WhatsApp otomatis) dan *"Buka di Katalog"*.
-- **Banner Ajakan Bawa Model Kustom:** Form modal unggah foto referensi mandiri dari Pinterest atau Instagram.
-- **Banner Jembatan Silang ke Katalog Belanja:** Tautan ajakan terpadu di bawah galeri bagi pengunjung yang ingin langsung berbelanja produk siap kirim atau melihat kalkulasi harga pasti & DP 20% di halaman `/katalog`.
+#### C. Halaman Galeri Karya & Pesanan (GalleryPage — `/galeri`)
+- **Sumber Data Jujur (Penanda Portofolio):** Admin menandai produk sebagai karya pesanan pelanggan lewat kolom `is_portfolio` dan keterangan singkat `portfolio_caption` (misal *"Souvenir aqiqah 80 pcs, warna sage"*) di form produk admin. Bila minimal satu produk ditandai, halaman berjudul *"Galeri Pesanan"* dan hanya menampilkan karya tersebut. Bila belum ada, halaman berjudul *"Galeri Karya"* dan menampilkan foto karya dari katalog tanpa mengklaim sebagai arsip pesanan pelanggan.
+- Filter pills horizontal responsif: *Semua* dan tombol kategori dinamis dari database lengkap dengan counter foto (disembunyikan selama memuat).
+- **Tata Letak Masonry Grid ala Pinterest (Multi-Device):** CSS columns responsif (2 kolom HP, 3 kolom Tablet, 4 kolom Desktop) yang mempertahankan rasio alami foto. Setiap ubin adalah `<button>` yang bisa difokus keyboard, memesan tinggi minimum dengan skeleton sampai foto termuat (mencegah layout melompat), dan menampilkan keterangan karya di bawah foto (bukan hanya saat hover).
+- **Lightbox Layar Penuh:**
+  - Latar gelap penuh di ponsel, foto hingga `max-h-[70vh]` (`75vh` desktop), gestur geser kiri/kanan, tombol panah dan tutup 44px.
+  - Semantik dialog (`role="dialog"`, `aria-modal`), Escape, fokus terkunci dan dikembalikan saat ditutup, serta panah keyboard.
+  - Penghitung *"X / Y"*, keterangan portofolio, kategori, harga (bila tampil), dan estimasi PO + DP 20%.
+  - Aksi di zona jempol: *"Pesan Model Ini"* (WhatsApp, menyertakan estimasi PO) dan *"Lihat di Katalog"*.
+- **Penutup Tunggal:** Satu blok *"Punya model impian sendiri?"* dengan tombol *"Kirim Foto Referensi"* dan *"Buka Katalog"*.
 
 #### D. Halaman Ketentuan & Panduan Pre-Order (TermsPage — `/ketentuan`)
-- Halaman terdedikasi untuk edukasi pelanggan secara mendalam mengenai aturan transaksi kriya *handmade* dengan tata letak bertingkat bersih tanpa pembungkus ganda maupun judul duplikat:
-- **Header Bersih:** H1 *"Ketentuan & Panduan Pemesanan"* dan subtitle deskriptif transparan.
-- **3 Kartu Ketentuan Inti (`TermsSection`):**
-  1. *Estimasi Durasi Pengerjaan:* Rajutan standar ~30 hari (1 bulan), aksesoris & souvenir ~1-2 minggu.
-  2. *Skema Pembayaran Transparan:* Ready Stock lunas 100% tanpa DP, Pre-Order wajib DP minimal 20% (sisa 80% dilunasi saat selesai sebelum dikirim).
-  3. *Pengiriman Ramah Wilayah:* Wilayah Kota Padang Gratis Ongkir (antar alamat / ambil di workshop Alai Parak Kopi), Luar Kota Padang ekspedisi.
-- **Tanya Jawab Populer (`FaqSection`):** Accordion lipat responsif dengan mode fokus tunggal (*single-expand*) dan data dinamis dari Supabase (`faqs`).
-- **Banner Bantuan Aksi Ganda:** Tautan langsung membuka katalog belanja (*"Lihat Katalog"*) dan tombol chat WhatsApp dengan pesan konsultasi otomatis (*"Tanya via WhatsApp"*).
+- Halaman bacaan (mode Read) yang disusun berurutan dengan heading h1 -> h2 -> h3 yang benar, tanpa kartu bertumpuk:
+- **Header:** H1 *"Ketentuan Pemesanan"* dan pengantar singkat.
+- **Isi Ketentuan (`TermsSection`)** dalam 5 bagian:
+  1. *Alur pesanan:* 4 langkah bernomor (Pilih produk -> Konfirmasi di WhatsApp -> Bayar -> Diterima).
+  2. *Pembayaran:* Ready Stock lunas 100% tanpa DP, Pre-Order DP minimal 20% (sisa 80% sebelum dikirim), **aturan keranjang campuran** (transfer awal = Ready lunas + DP 20% PO), serta **contoh hitungan** ilustrasi Rp200.000 (DP Rp40.000, sisa Rp160.000) yang dihitung otomatis.
+  3. *Lama pengerjaan Pre-Order:* tabel durasi yang dibaca langsung dari subkategori aktif (cadangan: durasi standar kategori). Tidak ada angka durasi yang ditulis tetap di kode.
+  4. *Pengiriman:* Kota Padang gratis (diantar / ambil sendiri di workshop, alamat dari Pengaturan Usaha); luar Padang via ekspedisi, ongkir ditanggung pembeli.
+  5. *Souvenir acara & pesanan banyak:* dihitung Pre-Order DP 20% dari total, lama pengerjaan dikonfirmasi admin, tautan ke formulir `/#souvenir-acara`.
+- **Tanya Jawab (`FaqSection`):** Accordion fokus tunggal dari Supabase (`faqs`) berupa daftar bergaris pemisah (tanpa kartu di dalam kartu), dengan pesan ramah bila gagal dimuat.
+- **Penutup:** *"Masih ada yang ingin ditanyakan?"* dengan tombol *"Tanya via WhatsApp"* (tampil hanya bila nomor resmi tersedia) dan *"Lihat Katalog"*, keduanya 48px.
 
 #### E. Halaman Tentang Kami & Workshop Studio (AboutPage — `/tentang`)
-- Halaman terdedikasi profil studio kriya, dedikasi pengrajin kriya lokal Padang, filosofi simpul tangan, dan transparansi lokasi fisik workshop berbasis **Alur 4 Bab Terfokus**:
-- **Bab 1 - Header Bersih:** Judul H1 *"Tentang Shafina Craft"* dan pengantar hangat dedikasi kriya tangan tanpa badge dekoratif redundan.
-- **Bab 2 - Kisah Pengrajin, Timeline & 3 Pilar Nilai:**
-  - *Narasi Hangat & Kutipan Artisanal:* Perjalanan dedikasi workshop rumahan di Alai Parak Kopi Padang, alasan teguh memilih rajutan tangan dibanding mesin konveksi, dan komitmen serat katun susu ramah kulit.
-  - *Milestones Timeline:* Rangkaian tonggak sejarah 3 tahap: 2021 (Cinta Simpul Tangan), 2023 (Hadirnya Studio Alai Parak Kopi), dan Sekarang (Menemani Cerita se-Indonesia).
-  - *3 Pilar Nilai Kriya:* Kartu pastel 100% Buatan Tangan Teliti, Personalisasi Penuh Makna, dan Kearifan Kriya Padang.
-- **Bab 3 - Workshop Fisik & Frame Peta Interaktif Padang (LocationMapSection):**
-  - Alamat lengkap Jl. Alai Parak Kopi No. 14, jam buka operasional, informasi opsi gratis ambil sendiri (*self pick-up*).
-  - 3 tombol aksi terpadu: Salin Alamat, Buka di Google Maps, dan Konfirmasi Rencana Kunjungan via WhatsApp.
-  - Frame peta interaktif Google Maps embed responsif.
-- **Bab 4 - Banner Aksi Ganda Jembatan Konversi (CTA):**
-  - Ajakan penutup bagi calon pembeli untuk menjelajah etalase (*"Buka Katalog Belanja"*) atau memulai pesanan khusus (*"Konsultasi Desain Custom"*).
+- Halaman profil studio berbasis **Alur 4 Bab Terfokus**. Halaman ini **tidak memuat klaim tanggal, angka penjualan, atau sejarah yang belum dikonfirmasi pemilik** (PRODUCT.md, Evidence on Hand); timeline 2021/2023 dan klaim "ribuan karya" telah dihapus.
+- **Bab 1 - Header & Cerita Studio:** H1 *"Tentang Shafina Craft"*, cerita singkat workshop rumahan di Kota Padang (rajutan tangan / *crochet*, personalisasi warna dan nama, benang katun susu / *milk cotton*), berdampingan dengan **kolase 3 foto karya asli** dari katalog (Terfavorit lebih dulu).
+- **Bab 2 - Bagaimana Satu Karya Dibuat:** 4 langkah proses bernomor (memilih benang & warna, dirajut tangan, dirapikan & dicek, dikemas untuk dikirim) disusul 3 nilai studio dalam daftar berikon (Buatan tangan, Bisa dipersonalisasi, Dari Padang), tanpa kotak ikon di atas judul. Dipisahkan dari Bab 1 oleh motif `StitchDivider`.
+- **Bab 3 - Workshop Fisik & Peta (LocationMapSection):**
+  - Alamat, jam buka, dan tautan Maps **100% dari Pengaturan Usaha tanpa nilai cadangan di kode**; info gratis ongkir Padang (diantar maupun ambil sendiri).
+  - Aksi: *"Atur Jadwal Kunjungan"* via WhatsApp (utama), *"Buka Google Maps"*, dan *"Salin Alamat"* dengan umpan balik berhasil/gagal.
+  - Peta Google Maps embed dengan lapisan cadangan (pin, alamat, tautan Maps) yang tetap terbaca bila iframe gagal dimuat.
+- **Bab 4 - Ajakan Penutup:** *"Ingin punya karya rajutan kami?"* dengan tombol *"Buka Katalog"* dan *"Konsultasi Desain Custom"*.
 - *(Catatan: Seksi testimoni dihilangkan dari halaman Tentang untuk menjaga fokus penuh pada kisah studio dan menghindari duplikasi dengan Beranda Bab 3)*.
 
 #### F. Komponen Navigasi Gulir Otomatis (ScrollToTop)
@@ -148,7 +144,7 @@ Sistem pemesanan Shafina Craft mengakomodasi 3 niat beli (*buyer intent*) pelang
 - **Pemilihan Wilayah Pengiriman & Metode Serah Terima:**
   - *Sekitaran Kota Padang:* Menampilkan badge **"Gratis Ongkir"** dengan 2 pilihan metode serah terima:
     1. Diantar ke Alamat (Gratis Ongkir Sekitaran Padang).
-    2. Ambil Sendiri ke Workshop Padang (Jl. Alai Parak Kopi No. 14).
+    2. Ambil Sendiri ke Workshop Padang (Jl. Asra Gg. Bakti I No.12, Dadok Tunggul Hitam).
   - *Luar Kota Padang:* Pilihan radio Luar Padang dengan keterangan **"Ongkir Ditanggung Pembeli (Via Ekspedisi JNE/J&T/SiCepat - Detail alamat dikonfirmasi admin via WhatsApp)"**.
 - **Generator Pesanan WhatsApp 3-Cabang:**
   - Mengonversi data formulir secara otomatis ke dalam 3 template teks WhatsApp terstruktur bercabang (Ready Stock Lunas 100%, PO Modifikasi Katalog DP 20%, atau Konsultasi Custom Bebas dengan tautan foto referensi).
@@ -255,7 +251,7 @@ Halaman khusus pengelola untuk mengontrol seluruh data operasional bisnis dan ko
   - Tautan Media Sosial Resmi: Instagram, TikTok, Facebook (`FaFacebook`), dan WhatsApp.
   - Teks Hak Cipta (*Copyright*).
 - **Tab 3: Workshop Studio & Kontak (`workshop_contact`):**
-  - Alamat Fisik Lengkap Workshop Padang (100% dinamis, nilai default: Jl. Alai Parak Kopi No. 14, Alai Parak Kopi, Padang Utara).
+  - Alamat Fisik Lengkap Workshop Padang (100% dinamis, nilai default: Jl. Asra Gg. Bakti I No.12, Dadok Tunggul Hitam, Kec. Koto Tangah, Kota Padang, Sumatera Barat 25176).
   - Nama Kota (default: "Kota Padang").
   - Nomor WhatsApp Utama & Cadangan.
   - Tautan URL Google Maps navigasi langsung dan URL Iframe Embed Google Maps.

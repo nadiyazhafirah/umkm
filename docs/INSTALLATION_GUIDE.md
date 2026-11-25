@@ -408,6 +408,7 @@ Lakukan konfigurasi backend pada dashboard [Supabase](https://supabase.com/):
 
 2. **Eksekusi Skrip SQL DDL, RLS & Storage Buckets:**
    - Buka menu `SQL Editor` di sidebar Supabase.
+- **Database yang sudah berjalan:** jalankan juga berkas `supabase/migrations/2026-11-25-add-product-portfolio.sql` untuk menambah kolom penanda portofolio galeri (`is_portfolio`, `portfolio_caption`). Tanpa migrasi ini situs tetap berjalan, tetapi centang portofolio di form produk admin tidak tersimpan.
    - Buka query baru, salin seluruh isi dari berkas [supabase/schema.sql](file:///d:/Muhamad%20Zikri%20-%20Full%20Stack%20Developer/umkm/supabase/schema.sql), lalu klik **Run**.
    - Skrip ini secara otomatis membuat seluruh tabel relasional (`categories`, `subcategories`, `products`, `testimonials`, `faqs`, `business_settings`), mengisi data awal, mengaktifkan RLS, serta membuat 3 public storage buckets (`products`, `testimonials`, `custom-references`) beserta kebijakan aksesnya sekaligus.
 
@@ -463,7 +464,7 @@ Lakukan konfigurasi backend pada dashboard [Supabase](https://supabase.com/):
 7. **Format Carousel Testimoni Pelanggan:**
    - Seksi ulasan pelanggan menerapkan format Interactive Slide Carousel (Opsi 1): Auto-play bergeser halus setiap 4 detik, otomatis menjeda saat kursor/sentuhan aktif (*pause-on-hover / pause-on-touch*), mendukung sapuan jempol (*touch swipe*) pada layar smartphone, tombol formulir ulasan mandiri customer (`CustomerReviewModal` dengan dropdown produk/ketik manual dan moderasi admin), serta tombol navigasi panah dan titik indikator (*dots*).
 8. **Arsitektur Multi-Page Terdedikasi & Komponen ScrollToTop:**
-   - Menyediakan 5 rute publik mandiri: `/` (HomePage berbasis alur 6 Bab padat konversi), `/katalog` (CatalogPage dengan direct grid, bilah ringkasan hasil & selector sort 4-opsi berurutan awal Terbaru), `/galeri` (GalleryPage dengan Masonry Grid ala Pinterest & Lightbox navigasi geser Prev/Next), `/ketentuan` (TermsPage dengan 3 kartu ketentuan inti bertingkat bersih & Accordion FAQ single-expand), dan `/tentang` (AboutPage dengan alur 4 Bab terfokus: kisah dedikasi, milestones timeline, 3 pilar nilai kriya, workshop fisik Padang 3-aksi cepat, dan banner jembatan konversi).
+   - Menyediakan 5 rute publik mandiri: `/` (HomePage berbasis alur 7 Bab padat konversi, termasuk seksi Souvenir Acara & Pesanan Banyak), `/katalog` (CatalogPage dengan direct grid, bilah ringkasan hasil & selector sort 4-opsi berurutan awal Terbaru), `/galeri` (GalleryPage dengan Masonry Grid ala Pinterest & Lightbox navigasi geser Prev/Next), `/ketentuan` (TermsPage dengan 3 kartu ketentuan inti bertingkat bersih & Accordion FAQ single-expand), dan `/tentang` (AboutPage dengan alur 4 Bab terfokus: kisah dedikasi, milestones timeline, 3 pilar nilai kriya, workshop fisik Padang 3-aksi cepat, dan banner jembatan konversi).
    - Menggunakan komponen `src/components/common/ScrollToTop.jsx` di dalam `<BrowserRouter>` untuk memastikan setiap perpindahan halaman secara otomatis mereset posisi gulir ke paling atas `(0, 0)` secara instan, sekaligus mendukung smooth scroll jika URL menyertakan target hash anchor.
 
 ---

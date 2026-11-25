@@ -1,4 +1,5 @@
 import { supabase } from "./client";
+import { toFriendlyDbError } from "../utils/dbErrorMessage";
 
 /**
  * Langkah 1: Mengambil daftar seluruh subkategori murni dari Supabase
@@ -74,8 +75,12 @@ export async function addSubcategory(subcategoryPayload) {
     }
     return data;
   } catch (error) {
-    console.error("[addSubcategory] Gagal menambahkan subkategori:", error);
-    throw new Error(error?.message || "Gagal menyimpan subkategori baru.", { cause: error });
+    throw toFriendlyDbError(error, {
+      sourceTag: "addSubcategory",
+      payload: subcategoryPayload,
+      fallbackMessage: "Subkategori baru belum berhasil disimpan. Silakan coba lagi.",
+      duplicateMessage: "Subkategori dengan nama ini sudah ada. Gunakan nama lain.",
+    });
   }
 }
 
@@ -119,8 +124,11 @@ export async function updateSubcategory(subcategoryId, updatedFields) {
     }
     return data;
   } catch (error) {
-    console.error("[updateSubcategory] Gagal memperbarui subkategori:", error);
-    throw new Error(error?.message || "Gagal memperbarui subkategori.", { cause: error });
+    throw toFriendlyDbError(error, {
+      sourceTag: "updateSubcategory",
+      payload: { subcategoryId, updatedFields },
+      fallbackMessage: "Perubahan subkategori belum berhasil disimpan. Silakan coba lagi.",
+    });
   }
 }
 
@@ -133,7 +141,11 @@ export async function deleteSubcategory(subcategoryId) {
     if (error) throw error;
     return true;
   } catch (error) {
-    console.error("[deleteSubcategory] Gagal menghapus subkategori:", error);
-    throw new Error(error?.message || "Gagal menghapus subkategori.", { cause: error });
+    throw toFriendlyDbError(error, {
+      sourceTag: "deleteSubcategory",
+      payload: { subcategoryId },
+      fallbackMessage: "Subkategori belum berhasil dihapus. Silakan coba lagi.",
+      inUseMessage: "Subkategori ini masih dipakai oleh produk. Pindahkan produknya dulu, lalu hapus lagi.",
+    });
   }
 }

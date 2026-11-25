@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
-import { MessageCircle } from "lucide-react";
 import { FaWhatsapp } from "react-icons/fa6";
+import { buildWhatsappUrl } from "../../lib/utils/whatsapp";
 import Navbar from "../../components/landing/Navbar";
 import TermsSection from "../../components/landing/TermsSection";
 import FaqSection from "../../components/landing/FaqSection";
@@ -11,50 +11,63 @@ import FloatingWhatsapp from "../../components/landing/FloatingWhatsapp";
 import Footer from "../../components/landing/Footer";
 import { useCart } from "../../context/useCart";
 import { getBusinessSettings } from "../../lib/supabase/settings";
+import { getCategories } from "../../lib/supabase/categories";
+import { getSubcategories } from "../../lib/supabase/subcategories";
 
 /**
- * Halaman Khusus Ketentuan & Tanya Jawab Pemesanan (/ketentuan)
- * Menampilkan transparansi aturan Pre-Order, skema DP 20%, Gratis Ongkir Padang,
- * serta accordion FAQ interaktif fokus tunggal yang dikelola dinamis dari admin.
+ * Halaman Ketentuan & Panduan Pemesanan (/ketentuan)
+ * Halaman bacaan: alur pesanan, pembayaran + contoh hitungan, lama pengerjaan dari subkategori,
+ * pengiriman, pesanan acara, lalu FAQ dinamis dari admin.
  */
 export default function TermsPage() {
   const [settings, setSettings] = useState(null);
+  const [categories, setCategories] = useState([]);
+  const [subcategories, setSubcategories] = useState([]);
+  const [isLoading, setIsLoading] = useState(true);
   const [isCustomModalOpen, setIsCustomModalOpen] = useState(false);
   const { isCartOpen, setIsCartOpen } = useCart();
 
-  // Langkah 1: Ambil data pengaturan usaha untuk nomor kontak WA dan alamat
+  // Langkah 1: Ambil pengaturan usaha, kategori, dan subkategori (untuk tabel durasi PO)
   useEffect(() => {
     let ignore = false;
 
-    async function loadSettings() {
+    async function loadData() {
       try {
-        const data = await getBusinessSettings();
-        if (!ignore && data) {
-          setSettings(data);
+        const [settingsData, categoriesData, subcategoriesData] = await Promise.all([
+          getBusinessSettings(),
+          getCategories({ activeOnly: true }),
+          getSubcategories({ activeOnly: true }),
+        ]);
+        if (!ignore) {
+          setSettings(settingsData || {});
+          setCategories(Array.isArray(categoriesData) ? categoriesData : []);
+          setSubcategories(Array.isArray(subcategoriesData) ? subcategoriesData : []);
         }
       } catch (error) {
-        if (!ignore) {
-          console.error("[TermsPage] Gagal memuat pengaturan usaha:", error);
-        }
+        console.error("[TermsPage] Gagal memuat data ketentuan:", {
+          errorMessage: error?.message,
+          errorStack: error?.stack,
+        });
+      } finally {
+        if (!ignore) setIsLoading(false);
       }
     }
 
-    loadSettings();
-
+    loadData();
     return () => {
       ignore = true;
     };
   }, []);
 
-  const whatsappNumber = settings?.whatsapp_number || "6281234567890";
-  const cleanPhone = whatsappNumber.replace(/\D/g, "");
-  const waHelpUrl = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(
-    "Halo Shafina Craft, saya ingin bertanya lebih lanjut seputar ketentuan pemesanan kriya dan rajutan."
-  )}`;
+  const whatsappNumber = settings?.whatsapp_number || "";
+  // Tautan kosong bila nomor resmi toko belum tersedia (tombol WhatsApp lalu disembunyikan)
+  const waHelpUrl = buildWhatsappUrl(
+    whatsappNumber,
+    "Halo Shafina Craft, saya ingin bertanya seputar ketentuan pemesanan."
+  );
 
   return (
-    <div className="min-h-screen bg-[#FFF9F5] text-[#2E2427] selection:bg-[#B84A5E] selection:text-white flex flex-col">
-      {/* 1. Navigasi Atas Sticky */}
+    <div className="min-h-screen bg-[#FFF9F5] text-[#2E2427] flex flex-col">
       <Navbar
         onOpenCart={() => setIsCartOpen(true)}
         onOpenCustomModal={() => setIsCustomModalOpen(true)}
@@ -62,82 +75,75 @@ export default function TermsPage() {
         settings={settings}
       />
 
-      {/* Konten Utama Halaman Ketentuan */}
-      <main className="flex-1 pt-20 sm:pt-24 pb-16">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-12 sm:space-y-16">
-          {/* Header Halaman Ketentuan (Header Bersih Tanpa Badge Dekoratif Sesuai Aturan AGENTS.md Rule 11) */}
-          <div className="text-center max-w-2xl mx-auto space-y-2.5">
-            <h1 className="font-serif-heading text-2xl sm:text-3xl lg:text-4xl font-bold text-[#2E2427] tracking-tight">
-              Ketentuan &amp; Panduan Pemesanan
+      <main className="flex-1 pt-28 md:pt-32 pb-16">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6">
+          {/* Header halaman */}
+          <header className="max-w-2xl mb-10 md:mb-12">
+            <h1 className="font-serif-heading text-3xl md:text-4xl lg:text-5xl font-bold text-[#2E2427] leading-tight text-balance">
+              Ketentuan Pemesanan
             </h1>
-            <p className="text-xs sm:text-sm lg:text-base text-[#6E6266] leading-relaxed">
-              Transparansi durasi pengerjaan kriya rajutan handmade, skema komitmen pembayaran Down Payment (DP) 20%, dan kemudahan pengiriman di Kota Padang maupun ke seluruh Indonesia.
+            <p className="mt-3 text-[15px] md:text-base lg:text-lg text-[#5E5256] leading-relaxed text-pretty">
+              Semua yang perlu Anda tahu sebelum memesan: cara bayar, berapa lama dibuat, dan bagaimana barang sampai.
             </p>
-          </div>
+          </header>
 
-          {/* 3 Kartu Ketentuan Inti (Tanpa Redundansi Judul Duplikat) */}
-          <TermsSection showHeading={false} />
+          <TermsSection
+            settings={settings}
+            categories={categories}
+            subcategories={subcategories}
+            isLoading={isLoading}
+          />
 
-          {/* Seksi Tanya Jawab Populer (Accordion FAQ Dinamis Fokus Tunggal) */}
-          <div className="bg-white rounded-3xl border border-[#EFE6E9] p-6 sm:p-10 shadow-xs">
-            <FaqSection standalone={false} />
-          </div>
+          <FaqSection standalone={false} className="mt-12 md:mt-14" />
 
-          {/* Banner Bantuan & Konsultasi Langsung WhatsApp */}
-          <div className="bg-[#FAF6F7] rounded-3xl border border-[#F3D9DE] p-6 sm:p-8 flex flex-col sm:flex-row items-center justify-between gap-6">
-            <div className="space-y-1 text-center sm:text-left">
-              <div className="inline-flex items-center gap-1.5 text-[#B84A5E] text-xs font-semibold">
-                <MessageCircle className="w-4 h-4" />
-                <span>Masih Ada Hal yang Ingin Ditanyakan?</span>
-              </div>
-              <h3 className="font-serif-heading text-base sm:text-lg font-bold text-[#2E2427]">
-                Konsultasikan Kebutuhan Anda Langsung dengan Pengrajin
-              </h3>
-              <p className="text-xs sm:text-sm text-[#6E6266]">
-                Kami siap membantu menjawab pertanyaan seputar pilihan warna, ukuran custom, atau estimasi tanggal selesai pesanan Anda.
-              </p>
-            </div>
-
-            <div className="flex items-center gap-3 shrink-0">
+          {/* Penutup: bantuan langsung */}
+          <section aria-labelledby="terms-help" className="mt-12 md:mt-14 pt-8 border-t border-[#E3D5DA]">
+            <h2 id="terms-help" className="font-serif-heading text-xl md:text-[22px] lg:text-2xl font-semibold text-[#2E2427]">
+              Masih ada yang ingin ditanyakan?
+            </h2>
+            <p className="mt-2 text-sm md:text-[15px] lg:text-base text-[#5E5256] leading-relaxed max-w-prose text-pretty">
+              Tanyakan soal warna, ukuran custom, atau perkiraan tanggal selesai langsung ke pengrajin.
+            </p>
+            <div className="mt-4 flex flex-col sm:flex-row gap-3">
+              {waHelpUrl && (
+                <a
+                  href={waHelpUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center justify-center gap-2 min-h-12 px-5 rounded-xl bg-[#B84A5E] hover:bg-[#9A3849] text-white text-sm lg:text-base font-semibold transition-colors"
+                >
+                  <FaWhatsapp className="w-5 h-5" />
+                  <span>Tanya via WhatsApp</span>
+                </a>
+              )}
               <Link
                 to="/katalog"
-                className="px-4 py-2.5 rounded-xl bg-white hover:bg-[#F3E8EB] text-[#2E2427] text-xs font-semibold border border-[#E0D4D8] transition-colors"
+                className="inline-flex items-center justify-center min-h-12 px-5 rounded-xl bg-white hover:bg-[#FBF0F2] text-[#2E2427] text-sm lg:text-base font-semibold border border-[#E3D5DA] transition-colors"
               >
                 Lihat Katalog
               </Link>
-              <a
-                href={waHelpUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#25D366] hover:bg-[#20BD5A] text-white text-xs font-semibold shadow-xs transition-colors"
-              >
-                <FaWhatsapp className="w-4 h-4" />
-                <span>Tanya via WhatsApp</span>
-              </a>
             </div>
-          </div>
+          </section>
         </div>
       </main>
 
-      {/* 2. Footer Studio */}
       <Footer settings={settings} />
 
-      {/* 3. Drawer Keranjang Belanja Slide-Over */}
       <CartDrawer
         isOpen={isCartOpen}
         onClose={() => setIsCartOpen(false)}
         onOpenCustomModal={() => setIsCustomModalOpen(true)}
         whatsappNumber={whatsappNumber}
+        settings={settings}
       />
 
-      {/* 4. Modal Konsultasi Desain Kustom Bebas */}
       <CustomRequestModal
         isOpen={isCustomModalOpen}
         onClose={() => setIsCustomModalOpen(false)}
         whatsappNumber={whatsappNumber}
+        settings={settings}
       />
 
-      {/* 5. Tombol Melayang WhatsApp FAB */}
       <FloatingWhatsapp whatsappNumber={whatsappNumber} />
     </div>
   );

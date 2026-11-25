@@ -1,4 +1,5 @@
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { MotionConfig } from "motion/react";
 import { CartProvider } from "./context/CartContext";
 import ScrollToTop from "./components/common/ScrollToTop";
 import HomePage from "./pages/public/HomePage";
@@ -18,6 +19,9 @@ import ProtectedRoute from "./components/admin/ProtectedRoute";
 // Langkah 1: Komponen utama App dengan CartProvider, ScrollToTop, dan Routing Deklaratif
 export default function App() {
   return (
+    // Langkah 1.1: MotionConfig reducedMotion="user" membuat seluruh animasi motion/react
+    // otomatis menghormati pengaturan "kurangi gerak" di perangkat pengguna
+    <MotionConfig reducedMotion="user">
     <CartProvider>
       <BrowserRouter>
         {/* Reset posisi scroll ke atas saat rute berpindah atau handle hash anchor */}
@@ -57,5 +61,6 @@ export default function App() {
         </Routes>
       </BrowserRouter>
     </CartProvider>
+    </MotionConfig>
   );
 }

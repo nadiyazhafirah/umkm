@@ -1,151 +1,122 @@
 import { Link } from "react-router-dom";
-import { MapPin, Clock, ArrowRight, Store, HeartHandshake, ExternalLink, Navigation } from "lucide-react";
+import { MapPin, Clock, Navigation, ArrowRight, Store, Hand } from "lucide-react";
 import { FaWhatsapp } from "react-icons/fa6";
+import { buildWhatsappUrl } from "../../lib/utils/whatsapp";
 
 /**
- * Seksi Bab 6 Beranda: Sosok di Balik Karya & Rumah Studio (HomeStudioSection)
- * Menampilkan informasi workshop fisik Padang, jam operasional,
- * opsi self pick-up gratis, tautan langsung ke Google Maps, serta tautan ke halaman profil lengkap (/tentang).
+ * Seksi Beranda: Workshop Studio Padang (HomeStudioSection)
+ * Hanya menampilkan data yang benar-benar diisi admin (alamat, jam buka, Maps, WhatsApp).
+ * Tidak ada teks petunjuk admin yang bocor ke pembeli.
  */
-export default function HomeStudioSection({ settings }) {
-  const fullAddress =
-    settings?.full_address || "Alamat workshop dapat diatur melalui menu Pengaturan Usaha di dashboard admin.";
-  const workshopHours =
-    settings?.workshop_hours || "Senin - Sabtu (Konfirmasi melalui WhatsApp)";
-  const mapsUrl = settings?.google_maps_url || "";
-  const rawPhone = settings?.whatsapp_number || "";
-  const cleanPhone = rawPhone.replace(/\D/g, "");
-
-  const waVisitUrl = cleanPhone
-    ? `https://wa.me/${cleanPhone}?text=${encodeURIComponent(
-        "Halo Shafina Craft, saya ingin berkunjung ke workshop kriya di Padang."
-      )}`
-    : "#";
+export default function HomeStudioSection({ settings, isLoading = false }) {
+  // Langkah 1: Baca data workshop dari Pengaturan Usaha tanpa teks cadangan karangan
+  const fullAddress = settings?.full_address?.trim() || "";
+  const workshopHours = settings?.workshop_hours?.trim() || "";
+  const mapsUrl = settings?.google_maps_url?.trim() || "";
+  const waVisitUrl = buildWhatsappUrl(
+    settings?.whatsapp_number,
+    "Halo Shafina Craft, saya ingin berkunjung ke workshop. Kapan waktu yang pas?"
+  );
 
   return (
-    <section id="studio-preview" className="py-14 sm:py-20 bg-white border-t border-[#EFE6E9]">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6">
-        <div className="max-w-4xl mx-auto">
-          {/* Header Seksi Bersih (Tanpa Badge Dekoratif Sesuai Aturan AGENTS.md Rule 11) */}
-          <div className="text-center space-y-2.5 mb-8 sm:mb-10">
-            <h2 className="font-serif-heading text-2xl sm:text-3xl lg:text-4xl font-bold text-[#2E2427] tracking-tight">
-              {settings?.studio_section_title || "Kunjungi Studio Kami di Kota Padang"}
-            </h2>
-            <p className="text-xs sm:text-sm lg:text-base text-[#6E6266] leading-relaxed max-w-xl mx-auto">
-              {settings?.studio_section_subtitle || "Melihat langsung sampel serat benang rajut, berdiskusi mengenai souvenir pernikahan, atau mengambil pesanan secara mandiri tanpa biaya kirim."}
-            </p>
-          </div>
+    <section id="studio-preview" className="py-12 md:py-16 lg:py-20 px-4 sm:px-6 bg-white">
+      <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 lg:items-center">
+        <div className="lg:col-span-6">
+          <h2 className="font-serif-heading text-2xl md:text-3xl lg:text-4xl font-bold tracking-tight text-[#2E2427] leading-snug text-balance">
+            {settings?.studio_section_title || "Kunjungi Workshop Kami di Padang"}
+          </h2>
+          <p className="mt-2 text-sm md:text-[15px] lg:text-base text-[#5E5256] leading-relaxed max-w-prose">
+            {settings?.studio_section_subtitle ||
+              "Pegang langsung sampel benang, diskusikan souvenir acara, atau ambil pesanan sendiri tanpa ongkos kirim."}
+          </p>
 
-          {/* Kartu Workshop Studio Padang */}
-          <div className="bg-[#FFF9F5] rounded-3xl border border-[#F3D9DE] p-6 sm:p-10 shadow-xs space-y-6">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
-              {/* Kolom Kiri: Rincian Alamat & Jam Buka */}
-              <div className="space-y-4">
-                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white text-[#B84A5E] text-xs font-semibold border border-[#F3D9DE] shadow-2xs">
-                  <Store className="w-3.5 h-3.5" />
-                  <span>Workshop Fisik Shafina Craft</span>
-                </div>
+          <ul className="mt-6 space-y-3">
+            <li className="flex gap-3">
+              <Hand className="w-5 h-5 mt-0.5 shrink-0 text-[#B84A5E]" aria-hidden="true" />
+              <p className="text-sm md:text-[15px] text-[#5E5256] leading-relaxed">
+                <strong className="font-semibold text-[#2E2427]">Sentuh sampel benang</strong> dan cocokkan warna sebelum
+                memesan.
+              </p>
+            </li>
+            <li className="flex gap-3">
+              <Store className="w-5 h-5 mt-0.5 shrink-0 text-[#B84A5E]" aria-hidden="true" />
+              <p className="text-sm md:text-[15px] text-[#5E5256] leading-relaxed">
+                <strong className="font-semibold text-[#2E2427]">Ambil sendiri, gratis ongkir</strong> untuk semua
+                pesanan.
+              </p>
+            </li>
+          </ul>
+        </div>
 
-                <div className="space-y-3">
-                  {/* Blok Alamat Interaktif ke Google Maps */}
-                  <a
-                    href={mapsUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex items-start gap-3 p-2.5 -mx-2.5 rounded-2xl hover:bg-white/80 transition-all group cursor-pointer border border-transparent hover:border-[#F3D9DE]"
-                    title="Klik untuk membuka lokasi di Google Maps"
-                  >
-                    <div className="w-8 h-8 rounded-xl bg-white border border-[#F3D9DE] group-hover:border-[#B84A5E]/50 flex items-center justify-center text-[#B84A5E] shrink-0 mt-0.5 shadow-2xs transition-colors">
-                      <MapPin className="w-4 h-4" />
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-1.5">
-                        <span className="block text-xs font-bold text-[#2E2427] group-hover:text-[#B84A5E] uppercase tracking-wider transition-colors">
-                          Alamat Studio
-                        </span>
-                        <ExternalLink className="w-3 h-3 text-[#B84A5E] opacity-70 group-hover:opacity-100 transition-opacity" />
-                      </div>
-                      <p className="text-xs sm:text-sm text-[#6E6266] leading-relaxed mt-0.5">
-                        {fullAddress}
-                      </p>
-                    </div>
-                  </a>
-
-                  <div className="flex items-start gap-3 px-2.5 py-1 -mx-2.5">
-                    <div className="w-8 h-8 rounded-xl bg-white border border-[#F3D9DE] flex items-center justify-center text-[#B84A5E] shrink-0 mt-0.5 shadow-2xs">
-                      <Clock className="w-4 h-4" />
-                    </div>
-                    <div>
-                      <span className="block text-xs font-bold text-[#2E2427] uppercase tracking-wider">
-                        Jam Buka Operasional
-                      </span>
-                      <p className="text-xs sm:text-sm text-[#6E6266] mt-0.5">
-                        {workshopHours}
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Kolom Kanan: 2 Keuntungan Kunjungan Langsung */}
-              <div className="bg-white rounded-2xl p-5 border border-[#EFE6E9] space-y-3.5 shadow-2xs">
-                <div className="flex items-center gap-2.5 text-[#B84A5E]">
-                  <HeartHandshake className="w-4 h-4 shrink-0" />
-                  <span className="text-xs font-bold uppercase tracking-wider">
-                    Keuntungan Datang Langsung
-                  </span>
-                </div>
-
-                <ul className="space-y-2 text-xs sm:text-sm text-[#6E6266] leading-relaxed">
-                  <li className="flex items-start gap-2">
-                    <span className="text-[#B84A5E] font-bold">1.</span>
-                    <span>
-                      <strong>Ambil Sendiri Gratis Ongkir:</strong> Bebas biaya kirim untuk seluruh pesanan kriya yang diambil langsung ke workshop.
-                    </span>
-                  </li>
-                  <li className="flex items-start gap-2">
-                    <span className="text-[#B84A5E] font-bold">2.</span>
-                    <span>
-                      <strong>Sentuh Sampel Benang:</strong> Pastikan kelembutan serat benang katun susu dan kecocokan warna pastel sebelum memesan.
-                    </span>
-                  </li>
-                </ul>
-              </div>
+        {/* Langkah 2: Kartu detail workshop (satu lapis, tanpa kartu bertumpuk) */}
+        <div className="lg:col-span-6 rounded-3xl bg-[#FFF9F5] border border-[#F3D9DE] p-5 md:p-7">
+          {isLoading ? (
+            <div className="space-y-3" aria-hidden="true">
+              <div className="h-4 w-1/3 rounded bg-[#F5EDF0] animate-pulse" />
+              <div className="h-4 w-full rounded bg-[#F5EDF0] animate-pulse" />
+              <div className="h-4 w-2/3 rounded bg-[#F5EDF0] animate-pulse" />
             </div>
+          ) : (
+            <dl className="space-y-4">
+              {fullAddress && (
+                <div className="flex gap-3">
+                  <dt className="shrink-0">
+                    <MapPin className="w-5 h-5 mt-0.5 text-[#B84A5E]" aria-hidden="true" />
+                    <span className="sr-only">Alamat workshop</span>
+                  </dt>
+                  <dd className="text-sm md:text-[15px] text-[#2E2427] leading-relaxed">{fullAddress}</dd>
+                </div>
+              )}
+              {workshopHours && (
+                <div className="flex gap-3">
+                  <dt className="shrink-0">
+                    <Clock className="w-5 h-5 mt-0.5 text-[#B84A5E]" aria-hidden="true" />
+                    <span className="sr-only">Jam buka</span>
+                  </dt>
+                  <dd className="text-sm md:text-[15px] text-[#2E2427] leading-relaxed">{workshopHours}</dd>
+                </div>
+              )}
+              {!fullAddress && !workshopHours && (
+                <p className="text-sm md:text-[15px] text-[#5E5256] leading-relaxed">
+                  Detail alamat dan jam buka akan dikirimkan admin saat Anda mengonfirmasi kunjungan.
+                </p>
+              )}
+            </dl>
+          )}
 
-            {/* Baris Tombol Aksi Bawah: WA, Google Maps & Link Tentang */}
-            <div className="pt-4 border-t border-[#F3D9DE] flex flex-col sm:flex-row items-center justify-between gap-3">
-              <div className="w-full sm:w-auto flex flex-col sm:flex-row items-center gap-2.5">
-                <a
-                  href={waVisitUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white hover:bg-[#FBF0F2] text-[#2E2427] text-xs font-semibold border border-[#E0D4D8] transition-colors"
-                >
-                  <FaWhatsapp className="w-3.5 h-3.5 text-[#25D366]" />
-                  <span>Konfirmasi Rencana Kunjungan</span>
-                </a>
-
-                <a
-                  href={mapsUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#FFF9F5] hover:bg-[#FBF0F2] text-[#B84A5E] text-xs font-semibold border border-[#F3D9DE] transition-colors shadow-2xs"
-                >
-                  <Navigation className="w-3.5 h-3.5" />
-                  <span>Buka di Google Maps</span>
-                </a>
-              </div>
-
-              <Link
-                to="/tentang"
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[#B84A5E] hover:bg-[#A03C4F] text-white text-xs sm:text-sm font-semibold shadow-xs transition-colors shrink-0"
+          {/* Langkah 3: Aksi. Tombol utama adalah konfirmasi kunjungan via WhatsApp */}
+          <div className="mt-6 flex flex-col sm:flex-row gap-3">
+            {waVisitUrl && (
+              <a
+                href={waVisitUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center gap-2 min-h-12 px-5 rounded-xl bg-[#B84A5E] hover:bg-[#9A3849] text-white text-sm lg:text-base font-semibold transition-colors"
               >
-                <span>Pelajari Kisah Studio &amp; Lokasi Lengkap</span>
-                <ArrowRight className="w-4 h-4" />
-              </Link>
-            </div>
+                <FaWhatsapp className="w-5 h-5" />
+                <span>Atur Jadwal Kunjungan</span>
+              </a>
+            )}
+            {mapsUrl && (
+              <a
+                href={mapsUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center gap-2 min-h-12 px-5 rounded-xl bg-white hover:bg-[#FBF0F2] text-[#2E2427] border border-[#E3D5DA] text-sm lg:text-base font-semibold transition-colors"
+              >
+                <Navigation className="w-4 h-4 text-[#B84A5E]" />
+                <span>Buka Google Maps</span>
+              </a>
+            )}
           </div>
+
+          <Link
+            to="/tentang"
+            className="group mt-4 inline-flex items-center gap-1.5 min-h-11 text-sm font-semibold text-[#B84A5E] hover:text-[#9A3849] transition-colors"
+          >
+            <span>Kenali kisah studio kami</span>
+            <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+          </Link>
         </div>
       </div>
     </section>

@@ -44,10 +44,19 @@ export default function Navbar({
   const settings = propSettings || fetchedSettings;
   const brandName = settings?.brand_name || "Shafina Craft";
   const navbarSubtitle = settings?.navbar_subtitle || "Kriya & Rajutan Padang";
-  const whatsappNumber = propWhatsappNumber || settings?.whatsapp_number || "6281234567890";
-  const isAnnouncementActive = settings?.is_announcement_active !== false;
-  const announcementText =
-    settings?.announcement_text || "Gratis Ongkos Kirim untuk Seluruh Wilayah Kota Padang!";
+  // Tanpa nomor cadangan palsu: bila nomor resmi belum tersedia, tautan WhatsApp disembunyikan
+  const whatsappNumber = propWhatsappNumber || settings?.whatsapp_number || "";
+  // Banner pengumuman baru tampil setelah pengaturan termuat, agar tidak muncul lalu hilang (layout melompat)
+  const isAnnouncementActive = Boolean(settings) && settings.is_announcement_active !== false;
+  const announcementText = settings?.announcement_text || "Gratis ongkir untuk seluruh wilayah Kota Padang";
+
+  const navLinks = [
+    { to: "/", label: "Beranda", isActive: location.pathname === "/" },
+    { to: "/katalog", label: "Katalog", isActive: location.pathname.startsWith("/katalog") },
+    { to: "/galeri", label: "Galeri", isActive: location.pathname.startsWith("/galeri") },
+    { to: "/ketentuan", label: "Ketentuan", isActive: location.pathname.startsWith("/ketentuan") },
+    { to: "/tentang", label: "Tentang", isActive: location.pathname.startsWith("/tentang") },
+  ];
 
   return (
     <>
@@ -59,90 +68,32 @@ export default function Navbar({
       >
         {/* Banner Pengumuman Promo Atas */}
         {isAnnouncementActive && announcementText && (
-          <div className="bg-[#B84A5E] text-white py-1.5 px-4 text-center text-[11px] sm:text-xs font-medium tracking-wide">
+          <div className="bg-[#B84A5E] text-white py-1.5 px-4 text-center text-xs md:text-sm font-medium">
             <span>{announcementText}</span>
           </div>
         )}
 
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 sm:h-18 flex items-center justify-between">
-          {/* Logo Brand & Monogram Studio Kriya */}
-          <Link
-            to="/"
-            className="flex items-center gap-2.5 group focus:outline-hidden focus-visible:ring-2 focus-visible:ring-[#B84A5E] rounded-xl p-1"
-          >
-            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#FBF0F2] border border-[#F3D9DE] flex items-center justify-center text-[#B84A5E] group-hover:bg-[#B84A5E] group-hover:text-white transition-colors duration-200">
-              <svg
-                className="w-5 h-5"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.75"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-              >
-                <circle cx="12" cy="12" r="3" />
-                <path d="M12 2a5 5 0 0 1 5 5c0 3-5 7-5 7s-5-4-5-7a5 5 0 0 1 5-5z" />
-                <path d="M12 22a5 5 0 0 1-5-5c0-3 5-7 5-7s5 4 5 7a5 5 0 0 1-5 5z" />
-              </svg>
-            </div>
-            <div>
-              <span className="block text-base sm:text-lg font-bold text-[#2E2427] tracking-tight leading-none">
-                {brandName}
-              </span>
-              <span className="block text-[11px] sm:text-xs text-[#6E6266] font-medium tracking-wide">
-                {navbarSubtitle}
-              </span>
-            </div>
+          {/* Wordmark brand (tanpa ikon logo karangan; logo resmi belum tersedia menurut PRODUCT.md) */}
+          <Link to="/" className="flex flex-col justify-center min-h-11 rounded-lg px-1 -ml-1">
+            <span className="font-serif-heading text-lg sm:text-xl font-bold text-[#2E2427] leading-none">{brandName}</span>
+            <span className="block text-xs text-[#5E5256] font-medium mt-0.5">{navbarSubtitle}</span>
           </Link>
 
-          {/* Tautan Navigasi Desktop Multi-Page (Ringkas & Proporsional - Opsi A) */}
-          <nav className="hidden md:flex items-center gap-5 lg:gap-7">
-            <Link
-              to="/"
-              className={`text-sm font-semibold transition-colors duration-150 ${location.pathname === "/"
-                ? "text-[#B84A5E]"
-                : "text-[#6E6266] hover:text-[#B84A5E]"
+          {/* Tautan navigasi tablet & desktop */}
+          <nav aria-label="Navigasi utama" className="hidden md:flex items-center gap-1 lg:gap-3">
+            {navLinks.map((link) => (
+              <Link
+                key={link.to}
+                to={link.to}
+                aria-current={link.isActive ? "page" : undefined}
+                className={`inline-flex items-center min-h-11 px-2 text-sm lg:text-base font-semibold transition-colors duration-150 ${
+                  link.isActive ? "text-[#9A3849]" : "text-[#4F4347] hover:text-[#9A3849]"
                 }`}
-            >
-              Beranda
-            </Link>
-            <Link
-              to="/katalog"
-              className={`text-sm font-semibold transition-colors duration-150 ${location.pathname.startsWith("/katalog")
-                ? "text-[#B84A5E]"
-                : "text-[#6E6266] hover:text-[#B84A5E]"
-                }`}
-            >
-              Katalog
-            </Link>
-            <Link
-              to="/galeri"
-              className={`text-sm font-semibold transition-colors duration-150 ${location.pathname.startsWith("/galeri")
-                ? "text-[#B84A5E]"
-                : "text-[#6E6266] hover:text-[#B84A5E]"
-                }`}
-            >
-              Galeri
-            </Link>
-            <Link
-              to="/ketentuan"
-              className={`text-sm font-semibold transition-colors duration-150 ${location.pathname.startsWith("/ketentuan")
-                ? "text-[#B84A5E]"
-                : "text-[#6E6266] hover:text-[#B84A5E]"
-                }`}
-            >
-              Ketentuan
-            </Link>
-            <Link
-              to="/tentang"
-              className={`text-sm font-semibold transition-colors duration-150 ${location.pathname.startsWith("/tentang")
-                ? "text-[#B84A5E]"
-                : "text-[#6E6266] hover:text-[#B84A5E]"
-                }`}
-            >
-              Tentang
-            </Link>
+              >
+                {link.label}
+              </Link>
+            ))}
           </nav>
 
           {/* Aksi Sisi Kanan: Konsultasi Custom Lembut, Keranjang, dan Burger Menu Mobile */}
@@ -151,9 +102,9 @@ export default function Navbar({
             <button
               type="button"
               onClick={onOpenCustomModal}
-              className="hidden lg:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold text-[#B84A5E] bg-[#FBF0F2] border border-[#F3D9DE] hover:bg-[#F4E1E5] active:scale-[0.98] transition-all cursor-pointer"
+              className="hidden lg:inline-flex items-center gap-1.5 min-h-11 px-4 rounded-xl text-sm font-semibold text-[#9A3849] bg-[#FBF0F2] border border-[#F3D9DE] hover:bg-[#F4E1E5] active:scale-[0.98] transition-[background-color,transform] cursor-pointer"
             >
-              <Sparkles className="w-3.5 h-3.5" />
+              <Sparkles className="w-4 h-4" />
               <span>Konsultasi Custom</span>
             </button>
 
@@ -191,6 +142,7 @@ export default function Navbar({
         onClose={() => setIsMobileDrawerOpen(false)}
         onOpenCustomModal={onOpenCustomModal}
         whatsappNumber={whatsappNumber}
+        settings={settings}
       />
     </>
   );

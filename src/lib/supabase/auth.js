@@ -72,11 +72,16 @@ export async function signInWithPassword(email, password) {
   } catch (error) {
     console.error("[signInWithPassword] Gagal login email & password:", {
       errorCode: error?.code,
+      errorStatus: error?.status,
       errorMessage: error?.message,
       email,
     });
+    // Langkah 3.1: Bedakan kredensial salah dari gangguan koneksi/server agar pemilik tidak meragukan sandinya
+    const isCredentialError = error?.code === "invalid_credentials" || error?.status === 400;
     throw new Error(
-      "Email atau kata sandi yang Anda masukkan belum sesuai. Silakan periksa kembali.",
+      isCredentialError
+        ? "Email atau kata sandi yang Anda masukkan belum sesuai. Silakan periksa kembali."
+        : "Koneksi ke server sedang bermasalah. Periksa internet Anda, lalu coba lagi.",
       { cause: error }
     );
   }

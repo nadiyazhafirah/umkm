@@ -147,7 +147,7 @@ CREATE TABLE IF NOT EXISTS public.business_settings (
     description TEXT DEFAULT 'UMKM Kriya dan Rajutan tangan teliti berbasis di Kota Padang.',
     logo_url TEXT,
     whatsapp_number VARCHAR(20) NOT NULL DEFAULT '6281234567890',
-    full_address TEXT NOT NULL DEFAULT 'Jl. Alai Parak Kopi No. 14, Alai Parak Kopi, Kec. Padang Utara, Kota Padang, Sumatera Barat',
+    full_address TEXT NOT NULL DEFAULT 'Jl. Asra Gg. Bakti I No.12, Dadok Tunggul Hitam, Kec. Koto Tangah, Kota Padang, Sumatera Barat 25176',
     city VARCHAR(50) NOT NULL DEFAULT 'Kota Padang',
     google_maps_url TEXT DEFAULT 'https://maps.google.com/?q=-0.9254,100.3652',
     google_maps_embed_url TEXT DEFAULT 'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3989.314275138243!2d100.3652!3d-0.9254!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zMMKwNTUnMzEuNCJTIDEwMMKwMjEnNTQuNyJF!5e0!3m2!1sid!2sid!4v1700000000000!5m2!1sid!2sid',
@@ -172,7 +172,7 @@ INSERT INTO public.business_settings (id) VALUES ('default') ON CONFLICT (id) DO
 INSERT INTO public.faqs (question, answer, display_order, is_active) VALUES
 ('Berapa lama estimasi waktu pengerjaan untuk pesanan rajutan custom?', 'Pengerjaan rajutan handmade membutuhkan waktu standar 30 hari (1 bulan) karena dikerjakan manual secara teliti dan rapi. Untuk produk aksesoris atau souvenir kustom membutuhkan waktu 1-2 minggu.', 1, true),
 ('Bagaimana ketentuan pembayaran Down Payment (DP) 20%?', 'Khusus pesanan Pre-Order (PO) dan kustomisasi, pembeli cukup membayar DP minimal 20% dari estimasi total belanja sebagai komitmen awal. Sisa pembayaran (80%) dilunasi setelah produk selesai dibuat dan siap dikirim.', 2, true),
-('Apakah pengiriman di wilayah Kota Padang benar-benar Gratis Ongkir?', 'Benar! Untuk wilayah Kota Padang kami menyediakan Gratis Ongkir (Free Shipping) yang diantar langsung ke alamat Anda, atau Anda juga dapat memilih opsi ambil sendiri ke workshop fisik kami di Jl. Alai Parak Kopi No. 14, Padang.', 3, true),
+('Apakah pengiriman di wilayah Kota Padang benar-benar Gratis Ongkir?', 'Benar! Untuk wilayah Kota Padang kami menyediakan Gratis Ongkir (Free Shipping) yang diantar langsung ke alamat Anda, atau Anda juga dapat memilih opsi ambil sendiri ke workshop fisik kami di Jl. Asra Gg. Bakti I No.12, Dadok Tunggul Hitam, Padang.', 3, true),
 ('Bisakah saya memesan model rajutan kustom dari Pinterest atau Instagram?', 'Tentu bisa! Anda dapat menggunakan fitur Konsultasi Desain Custom dengan mengunggah foto referensi model dari galeri perangkat Anda. Admin kami akan mengonfirmasi estimasi biaya dan waktu pengerjaan via WhatsApp.', 4, true)
 ON CONFLICT DO NOTHING;
 
@@ -890,7 +890,7 @@ export function generateSingleOrderWhatsappUrl(phone, orderData) {
   message += `\nPengiriman:\n`;
   if (shippingRegion === "padang") {
     if (padangDeliveryMethod === "pickup") {
-      message += `- Wilayah: Kota Padang (Ambil Sendiri di Workshop Alai Parak Kopi)\n`;
+      message += `- Wilayah: Kota Padang (Ambil Sendiri di Workshop - alamat dari Pengaturan Usaha)\n`;
     } else {
       message += `- Wilayah: Kota Padang (Diantar ke Alamat - Gratis Ongkir)\n`;
     }
@@ -933,7 +933,7 @@ export function generateCartWhatsappUrl(phone, cartData) {
   message += `\nPengiriman:\n`;
   if (shippingRegion === "padang") {
     if (padangDeliveryMethod === "pickup") {
-      message += `- Wilayah: Kota Padang (Ambil Sendiri di Workshop Alai Parak Kopi)\n`;
+      message += `- Wilayah: Kota Padang (Ambil Sendiri di Workshop - alamat dari Pengaturan Usaha)\n`;
     } else {
       message += `- Wilayah: Kota Padang (Diantar ke Alamat - Gratis Ongkir)\n`;
     }
@@ -1109,14 +1109,14 @@ export function useCart() {
 8. `src/components/landing/TermsSection.jsx`: 3 kartu edukasi transparan (DP 20% PO, Durasi Rajutan 1 bulan vs Aksesoris 1-2 minggu, dan Gratis Ongkir Padang).
 9. `src/components/landing/FaqSection.jsx`: Accordion interaktif pertanyaan yang sering diajukan yang memuat data dinamis dari Supabase `faqs`.
 10. `src/components/landing/Testimonials.jsx` & `CustomerReviewModal.jsx`: Interactive Slide Carousel ulasan dengan auto-play 4 detik, pause on hover/touch, swipe jempol, dan tombol formulir input ulasan mandiri customer (dropdown produk/ketik manual, kompresi foto WebP, status nonaktif pending moderasi admin).
-11. `src/components/landing/LocationMapSection.jsx` & `HomeStudioSection.jsx`: Informasi workshop Jl. Alai Parak Kopi No. 14 dengan blok alamat interaktif klik langsung ke Google Maps, jam operasional, tombol rute Google Maps, dan tombol WhatsApp.
+11. `src/components/landing/LocationMapSection.jsx` & `HomeStudioSection.jsx`: Informasi workshop Jl. Asra Gg. Bakti I No.12, Dadok Tunggul Hitam dengan blok alamat interaktif klik langsung ke Google Maps, jam operasional, tombol rute Google Maps, dan tombol WhatsApp.
 12. `src/components/landing/Footer.jsx`: Profil usaha kriya, tautan navigasi, tautan media sosial resmi, dan hak cipta.
 13. `src/components/landing/FloatingWhatsapp.jsx`: Tombol melayang WhatsApp (`fixed bottom-5 right-5 z-40`) dengan animasi denyut mengambang lembut (`animate-float-pulse`), jeda saat kursor aktif, dan dukungan `motion-reduce`.
-14. `src/pages/public/HomePage.jsx`: Halaman beranda utama bergaya Soft Artisanal berbasis Storytelling 6 Bab Super Kompak: Bab 1 Hero Slider (`HeroSection`), Bab 2 Produk Terfavorit Berharga Nyata (`FeaturedProductsSection`), Bab 3 Ulasan & Kepuasan Pelanggan (`Testimonials`), Bab 4 Cara Pemesanan Tab 2-Mode (`HowToOrderSection`), Bab 5 Tanya Jawab Ringkas (`HomeFaqSection`), dan Bab 6 Info Workshop Studio Padang (`HomeStudioSection`). Seksi redundan (Showcase Kategori, Cerita Filosofi, dan Pratinjau Galeri) dieliminasi untuk menghindari duplikasi dengan halaman `/katalog`, `/tentang`, dan `/galeri`.
-15. `src/pages/public/CatalogPage.jsx`: Halaman katalog etalase belanja langsung (*Direct Product Grid*), filter pills kategori horizontal scrollable di HP, pencarian instan nama/deskripsi, filter status Ready/PO, bilah ringkasan hasil karya kriya, dropdown pengurutan berikon `ArrowUpDown` (default urutan awal: Terbaru, serta opsi Favorit, Harga Termurah, dan Harga Termahal), banner konsultasi custom bebas bawa foto Pinterest/IG, serta banner jembatan silang ke Galeri Portofolio.
-16. `src/pages/public/GalleryPage.jsx`: Halaman galeri portofolio inspirasi kriya dalam tata letak **Masonry Grid ala Pinterest** responsif (2 kolom HP, 3 Tablet, 4 Desktop), filter pills kategori horizontal dengan counter karya, bilah ringkasan hasil karya inspirasi, **Lightbox Modal interaktif dengan navigasi geser panah kiri/kanan (`Prev` / `Next`) dan keyboard arrow**, rincian karya, tombol pemesanan langsung ke WhatsApp (*"Pesan Model Ini"*), serta banner jembatan ke katalog.
-17. `src/pages/public/TermsPage.jsx`: Halaman khusus transparansi ketentuan transaksi kriya dengan tata letak bertingkat bersih: 3 kartu ketentuan inti (`TermsSection` tanpa judul ganda), seksi accordion FAQ dinamis fokus tunggal (`FaqSection` single-expand), serta banner aksi ganda penutup (Lihat Katalog & WhatsApp).
-18. `src/pages/public/AboutPage.jsx`: Halaman khusus profil studio kriya Shafina Craft di Alai Parak Kopi Padang Utara berbasis Alur 4 Bab Terfokus: Bab 1 Header Halaman Bersih & Intro Studio, Bab 2 Kisah Dedikasi Pengrajin, Milestones Timeline (2021 Hobi -> 2023 Studio Padang -> Sekarang Nusantara), dan 3 Pilar Nilai Kriya (100% Buatan Tangan Teliti, Personalisasi Makna, Kearifan Padang), Bab 3 Workshop Fisik & Peta Padang Interaktif (`LocationMapSection` dengan 3 aksi terpadu), serta Bab 4 Banner Aksi Ganda Jembatan Konversi (Buka Katalog Belanja & Konsultasi Desain Custom).
+14. `src/pages/public/HomePage.jsx`: Halaman beranda utama bergaya Soft Artisanal berbasis Storytelling 7 Bab Kompak: Bab 1 Hero dengan foto karya asli di layar pertama ponsel (`HeroSection` + `StitchDivider`), Bab 2 Produk Terfavorit Berharga Nyata (`FeaturedProductsSection`), Bab 3 Ulasan & Kepuasan Pelanggan (`Testimonials`), Bab 4 Cara Pemesanan Tab 2-Mode (`HowToOrderSection`), Bab 5 Souvenir Acara & Pesanan Banyak (`EventOrderSection`), Bab 6 Tanya Jawab Ringkas (`HomeFaqSection`), dan Bab 7 Info Workshop Studio Padang (`HomeStudioSection`). Halaman memuat kategori & subkategori lalu memperkaya produk lewat `src/lib/utils/productMeta.js` (durasi PO subkategori -> produk -> kategori -> global, dan nama kategori asli), serta memakai `normalizeWhatsappNumber`/`buildWhatsappUrl`/`openWhatsappUrl` dari `whatsapp.js` tanpa nomor cadangan. Seksi redundan (Showcase Kategori, Cerita Filosofi, dan Pratinjau Galeri) dieliminasi untuk menghindari duplikasi dengan halaman `/katalog`, `/tentang`, dan `/galeri`.
+15. `src/pages/public/CatalogPage.jsx`: Halaman katalog etalase belanja langsung dengan filter pills kategori & subkategori (counter dihitung dengan aturan pencocokan yang sama dengan filter), pencarian, filter status Ready/PO, dropdown urutan (Terbaru, Paling favorit, Harga termurah, Harga termahal), **grid 2 kolom di ponsel**, skeleton saat memuat, pesan gagal-muat dengan tombol Coba Lagi, dan satu blok penutup (Konsultasi Desain Custom, pesanan souvenir acara, Galeri). Seluruh kontrol minimal 44px.
+16. `src/pages/public/GalleryPage.jsx`: Galeri berbasis penanda portofolio (`is_portfolio`, `portfolio_caption`) dengan judul "Galeri Pesanan", atau "Galeri Karya" bila belum ada produk yang ditandai. **Masonry Grid** (2 kolom HP, 3 Tablet, 4 Desktop) berisi ubin tombol berketerangan dengan tinggi minimum saat memuat, Lightbox layar penuh (gestur geser, panah 44px, keyboard, `useDialogA11y`), tombol "Pesan Model Ini" via WhatsApp dan "Lihat di Katalog".
+17. `src/pages/public/TermsPage.jsx` & `TermsSection.jsx` & `FaqSection.jsx`: Halaman bacaan Ketentuan Pemesanan: alur pesanan 4 langkah, pembayaran (Ready lunas, PO DP 20%, keranjang campuran, contoh hitungan otomatis), tabel lama pengerjaan dari subkategori, pengiriman (alamat dari Pengaturan Usaha), souvenir acara, FAQ dinamis tanpa kartu bertumpuk, dan penutup bantuan WhatsApp.
+18. `src/pages/public/AboutPage.jsx` & `LocationMapSection.jsx`: Halaman Tentang tanpa klaim tanggal/angka yang belum dikonfirmasi: cerita studio + kolase 3 foto karya asli, proses "Bagaimana satu karya dibuat" dan 3 nilai studio, workshop & peta yang membaca alamat/jam/Maps 100% dari Pengaturan Usaha (tanpa nilai cadangan di kode, dengan lapisan cadangan peta), serta ajakan penutup.
 19. `src/components/common/ScrollToTop.jsx`: Komponen pemulihan posisi layar otomatis yang mereset scroll window ke `(0, 0)` secara instan setiap pergantian rute URL atau melakukan scroll halus ke target hash.
 
 ---
@@ -1215,7 +1215,7 @@ Setelah menyelesaikan penulisan kode, lakukan pengujian mandiri menggunakan chec
 - [ ] **Pre-Order (PO):** Klik pesan produk PO / Kustomisasi -> Modal menampilkan estimasi durasi kategori (Rajutan ~30 hari, Aksesoris ~14 hari), minimal DP 20%, dan sisa pelunasan 80% -> WhatsApp menghasilkan format rincian DP 20%.
 - [ ] **Custom Bebas Desain:** Klik *"Konsultasi Desain Custom"* -> Unggah foto model Pinterest dari galeri -> File terunggah ke Supabase Storage bucket `custom-references` -> Link foto tersemat di draf pesan WhatsApp.
 - [ ] **Keranjang Campuran (Mixed Cart):** Masukkan 1 barang Ready Stock dan 1 barang PO ke keranjang -> Drawer keranjang menghitung transfer awal = Lunas Ready + DP 20% PO -> WhatsApp merangkum seluruh daftar pesanan dalam 1 pesan.
-- [ ] **Wilayah Pengiriman Padang:** Pilih Kota Padang -> Tersedia 2 opsi: "Diantar ke Alamat (Gratis Ongkir)" vs "Ambil Sendiri ke Workshop Jl. Alai Parak Kopi".
+- [ ] **Wilayah Pengiriman Padang:** Pilih Kota Padang -> Tersedia 2 opsi: "Diantar ke Alamat (Gratis Ongkir)" vs "Ambil Sendiri ke Workshop Jl. Asra Gg. Bakti I No.12, Dadok Tunggul Hitam".
 
 ### 2. Pengujian Tampilan Responsif (Mobile-First):
 - [ ] **Mobile (< 768px):** Buka peramban pada mode Inspect Element (resolusi 360px - 414px). Periksa bahwa burger menu berfungsi membuka drawer navigasi cepat, tidak ada teks terpotong (*overflow*), touch target tombol minimal 44x44px, dan tombol WhatsApp melayang mudah dijangkau jempol.

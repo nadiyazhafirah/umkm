@@ -244,10 +244,14 @@ CREATE TABLE public.products (
     image_storage_path TEXT NOT NULL,
     description TEXT NOT NULL,
     is_featured BOOLEAN NOT NULL DEFAULT false,
+    -- Penanda portofolio galeri: hanya karya pesanan nyata yang tampil sebagai "Galeri Pesanan" di /galeri
+    is_portfolio BOOLEAN NOT NULL DEFAULT false,
+    portfolio_caption VARCHAR(120) NULL,
     is_active BOOLEAN NOT NULL DEFAULT true,
     created_at TIMESTAMPTZ NOT NULL DEFAULT timezone('utc'::text, now()),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT timezone('utc'::text, now())
 );
+-- Database yang sudah berjalan: jalankan supabase/migrations/2026-11-25-add-product-portfolio.sql
 
 -- 2. Tabel Testimoni & Ulasan Pembeli
 CREATE TABLE public.testimonials (
@@ -463,9 +467,11 @@ UMKM/
 │   │   │   ├── FeaturedProductsSection.jsx # Bab 2 Beranda: Seksi produk unggulan terfavorit berharga nyata
 │   │   │   ├── Testimonials.jsx      # Bab 3 Beranda: Carousel slider ulasan (Auto-play 4s, swipe, tombol tulis ulasan)
 │   │   │   ├── CustomerReviewModal.jsx# Modal formulir ulasan mandiri customer (Rating, dropdown produk/ketik manual, foto WebP)
-│   │   │   ├── HowToOrderSection.jsx # Bab 4 Beranda: Seksi cara pemesanan tab 2-mode (Ready Stock vs Custom PO)
-│   │   │   ├── HomeFaqSection.jsx    # Bab 5 Beranda: Accordion Top 3 FAQ krusial bertautan ke /ketentuan
-│   │   │   ├── HomeStudioSection.jsx # Bab 6 Beranda: Kartu Workshop Padang, alamat klik ke Google Maps & bertautan ke /tentang
+│   │   │   ├── HowToOrderSection.jsx # Bab 4 Beranda: Tab ARIA 2-mode (Ready Stock vs Custom PO), durasi PO dinamis dari subkategori
+│   │   │   ├── EventOrderSection.jsx # Bab 5 Beranda: Souvenir Acara & Pesanan Banyak (form jumlah, tanggal acara, anggaran -> WhatsApp)
+│   │   │   ├── HomeFaqSection.jsx    # Bab 6 Beranda: Top 3 FAQ dinamis dari tabel `faqs` (tanpa fallback hardcoded) & tautan /ketentuan
+│   │   │   ├── HomeStudioSection.jsx # Bab 7 Beranda: Workshop Padang, hanya data terisi dari Pengaturan Usaha & CTA jadwal kunjungan WA
+│   │   │   ├── StitchDivider.jsx     # Motif SVG baris tusukan rajut sebagai pembatas penutup Hero
 │   │   │   ├── CraftsmanshipStorySection.jsx # Seksi cerita 3 pilar nilai kriya buatan tangan (diabadikan di /tentang)
 │   │   │   ├── CategoryShowcaseSection.jsx # Komponen kartu kategori (etalase kategori aktif di /katalog)
 │   │   │   ├── GalleryPreviewSection.jsx   # Komponen pratinjau foto (arsip foto lengkap di /galeri)
@@ -501,12 +507,15 @@ UMKM/
 │   │   │   ├── faqs.js               # Query & Mutasi Tabel FAQs
 │   │   │   ├── settings.js           # Query & Mutasi Tabel Settings
 │   │   │   └── storage.js            # Fungsi Upload & Hapus Foto (Bucket Storage)
+│   │   ├── hooks/
+│   │   │   └── useDialogA11y.js      # Aksesibilitas modal/drawer: Escape, fokus terkunci & dikembalikan, kunci scroll
 │   │   └── utils/
 │   │       ├── cn.js                 # Helper clsx + tailwind-merge
 │   │       ├── currency.js           # Format Rupiah (IDR)
 │   │       ├── errorHandler.js       # Helper penanganan error aman pengguna & log teknis dev
 │   │       ├── imageCompressor.js    # Utilitas kompresi & konversi otomatis foto ke WebP via HTML5 Canvas
-│   │       └── whatsapp.js           # Generator Text & URL WhatsApp Terstruktur
+│   │       ├── productMeta.js        # Resolusi durasi PO (subkategori -> produk -> kategori -> global) & nama kategori asli
+│   │       └── whatsapp.js           # Generator Text & URL WhatsApp Terstruktur (tanpa nomor cadangan: URL kosong bila nomor toko belum ada)
 │   └── constants/
 │       ├── categories.js             # Daftar kategori produk & opsi durasi default
 │       └── bankAccounts.js           # Daftar bank pendukung transfer

@@ -1,5 +1,19 @@
 import { supabase } from "./client";
 
+// Kolom opsional yang mungkin belum dibuat di database (migrasi bertahap).
+// Bila Supabase menolak karena kolom belum ada, data tetap disimpan tanpa kolom tersebut.
+const OPTIONAL_PRODUCT_COLUMNS = ["subcategory", "is_portfolio", "portfolio_caption"];
+
+function isMissingOptionalColumnError(error) {
+  return error?.code === "PGRST204" || OPTIONAL_PRODUCT_COLUMNS.some((column) => error?.message?.includes(column));
+}
+
+function stripOptionalColumns(fields) {
+  const cleaned = { ...fields };
+  OPTIONAL_PRODUCT_COLUMNS.forEach((column) => delete cleaned[column]);
+  return cleaned;
+}
+
 // Langkah 1: Mengambil daftar produk kriya untuk katalog publik dan dashboard admin
 export async function getProducts(options = {}) {
   try {
@@ -35,18 +49,16 @@ export async function addProduct(productPayload) {
     const { data, error } = await supabase.from("products").insert([productPayload]).select().single();
 
     if (error) {
-      // Jika kolom subcategory belum ada di Supabase, coba simpan tanpa kolom subcategory
-      if (error?.message?.includes("subcategory") || error?.code === "PGRST204") {
-        console.warn("[addProduct] Kolom subcategory belum ada di DB, menyimpan tanpa kolom tersebut:", error?.message);
-        const fallbackPayload = { ...productPayload };
-        delete fallbackPayload.subcategory;
+      // Jika kolom opsional (subcategory / is_portfolio / portfolio_caption) belum ada, simpan tanpa kolom tersebut
+      if (isMissingOptionalColumnError(error)) {
+        console.warn("[addProduct] Kolom opsional belum ada di DB, menyimpan tanpa kolom tersebut:", error?.message);
         const { data: retryData, error: retryError } = await supabase
           .from("products")
-          .insert([fallbackPayload])
+          .insert([stripOptionalColumns(productPayload)])
           .select()
           .single();
         if (retryError) throw retryError;
-        return { ...retryData, subcategory: productPayload.subcategory };
+        return retryData;
       }
       throw error;
     }
@@ -72,19 +84,17 @@ export async function updateProduct(productId, updatedFields) {
       .single();
 
     if (error) {
-      // Jika kolom subcategory belum ada di Supabase, coba update tanpa kolom subcategory
-      if (error?.message?.includes("subcategory") || error?.code === "PGRST204") {
-        console.warn("[updateProduct] Kolom subcategory belum ada di DB, memperbarui tanpa kolom tersebut:", error?.message);
-        const fallbackFields = { ...updatedFields };
-        delete fallbackFields.subcategory;
+      // Jika kolom opsional belum ada di Supabase, perbarui tanpa kolom tersebut
+      if (isMissingOptionalColumnError(error)) {
+        console.warn("[updateProduct] Kolom opsional belum ada di DB, memperbarui tanpa kolom tersebut:", error?.message);
         const { data: retryData, error: retryError } = await supabase
           .from("products")
-          .update({ ...fallbackFields, updated_at: new Date().toISOString() })
+          .update({ ...stripOptionalColumns(updatedFields), updated_at: new Date().toISOString() })
           .eq("id", productId)
           .select()
           .single();
         if (retryError) throw retryError;
-        return { ...retryData, subcategory: updatedFields.subcategory };
+        return retryData;
       }
       throw error;
     }

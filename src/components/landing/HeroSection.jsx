@@ -1,272 +1,231 @@
 import { useState, useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
-import { motion, AnimatePresence } from "motion/react";
-import {
-  Sparkles,
-  ArrowRight,
-  Truck,
-  Palette,
-  ShieldCheck,
-  ChevronLeft,
-  ChevronRight,
-  CheckCircle2,
-} from "lucide-react";
+import { motion, AnimatePresence, useReducedMotion } from "motion/react";
+import { ArrowRight, Truck, Palette, ShieldCheck, ChevronLeft, ChevronRight, Sparkles } from "lucide-react";
+import StitchDivider from "./StitchDivider";
 
-// Langkah 1: Komponen Hero Section landing page publik dengan auto-sliding photo carousel dan badge dinamis
-export default function HeroSection({ onOpenCustomModal, settings }) {
-  const slides = Array.isArray(settings?.hero_slides) ? settings.hero_slides : [];
-  const hasSlides = slides.length > 0;
+const DEFAULT_HERO_SUBTITLE =
+  "Rajutan, aksesoris, dan souvenir buatan tangan dari workshop kami di Padang. Pilih yang siap kirim, atau pesan custom warna dan nama.";
+
+// Langkah 1: Susun daftar foto hero.
+// Prioritas: slide yang diunggah admin, lalu foto produk asli (terfavorit lebih dulu) sebagai cadangan.
+function buildHeroPhotos(settings, products) {
+  const adminSlides = Array.isArray(settings?.hero_slides)
+    ? settings.hero_slides.filter((slide) => slide?.imageUrl)
+    : [];
+  if (adminSlides.length > 0) {
+    return adminSlides.map((slide, index) => ({
+      id: slide.id || `slide-${index}`,
+      imageUrl: slide.imageUrl,
+      title: slide.title || "",
+      // Label pojok hanya tampil bila admin benar-benar mengisinya (tanpa teks bawaan)
+      topBadge: slide.topBadge || "",
+      altText: slide.title || "Karya rajutan handmade Shafina Craft",
+    }));
+  }
+
+  const productsWithPhoto = products.filter((product) => product.image_url);
+  const featuredFirst = [
+    ...productsWithPhoto.filter((product) => product.is_featured),
+    ...productsWithPhoto.filter((product) => !product.is_featured),
+  ];
+  return featuredFirst.slice(0, 4).map((product) => ({
+    id: `product-${product.id}`,
+    imageUrl: product.image_url,
+    title: product.name,
+    altText: product.name,
+  }));
+}
+
+/**
+ * Komponen Hero Beranda (Mobile-First)
+ * Urutan di ponsel: Judul -> Foto karya asli -> Subjudul -> Tombol aksi -> Tiga keunggulan ringkas.
+ * Di desktop, foto berpindah ke kolom kanan.
+ */
+export default function HeroSection({ onOpenCustomModal, settings, products = [], isLoading = false }) {
+  const photos = buildHeroPhotos(settings, products);
+  const hasPhotos = photos.length > 0;
+  const shouldReduceMotion = useReducedMotion();
 
   const [currentSlideIndex, setCurrentSlideIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
-
   const touchStartXRef = useRef(0);
   const touchEndXRef = useRef(0);
 
-  // Langkah 1.1: Auto-play slider foto setiap 4 detik jika ada lebih dari 1 foto (jeda saat cursor/sentuhan aktif)
+  const safeIndex = hasPhotos ? currentSlideIndex % photos.length : 0;
+  const activePhoto = hasPhotos ? photos[safeIndex] : null;
+
+  // Langkah 2: Auto-play setiap 4 detik (berhenti saat disentuh, difokus, atau saat pengguna memilih kurangi gerak)
   useEffect(() => {
-    if (!hasSlides || slides.length <= 1 || isPaused) return;
-
+    if (photos.length <= 1 || isPaused || shouldReduceMotion) return;
     const interval = setInterval(() => {
-      setCurrentSlideIndex((prev) => (prev + 1) % slides.length);
+      setCurrentSlideIndex((prev) => (prev + 1) % photos.length);
     }, 4000);
-
     return () => clearInterval(interval);
-  }, [hasSlides, slides.length, isPaused]);
+  }, [photos.length, isPaused, shouldReduceMotion]);
 
-  // Langkah 1.2: Kontrol navigasi slide berikutnya dan sebelumnya
+  // Langkah 3: Navigasi manual slide
   function handlePrevSlide() {
-    if (!hasSlides) return;
-    setCurrentSlideIndex((prev) => (prev === 0 ? slides.length - 1 : prev - 1));
+    setCurrentSlideIndex((prev) => (prev === 0 ? photos.length - 1 : prev - 1));
   }
 
   function handleNextSlide() {
-    if (!hasSlides) return;
-    setCurrentSlideIndex((prev) => (prev + 1) % slides.length);
+    setCurrentSlideIndex((prev) => (prev + 1) % photos.length);
   }
 
-  // Langkah 1.3: Deteksi gestur swipe jempol pada layar smartphone
-  function handleTouchStart(e) {
-    if (!hasSlides) return;
-    touchStartXRef.current = e.targetTouches[0].clientX;
+  // Langkah 4: Deteksi gestur geser jempol di layar ponsel
+  function handleTouchStart(event) {
+    setIsPaused(true);
+    touchStartXRef.current = event.targetTouches[0].clientX;
+    touchEndXRef.current = event.targetTouches[0].clientX;
   }
 
-  function handleTouchMove(e) {
-    if (!hasSlides) return;
-    touchEndXRef.current = e.targetTouches[0].clientX;
+  function handleTouchMove(event) {
+    touchEndXRef.current = event.targetTouches[0].clientX;
   }
 
   function handleTouchEnd() {
-    if (!hasSlides) return;
     const delta = touchStartXRef.current - touchEndXRef.current;
-    if (delta > 45) {
-      handleNextSlide();
-    } else if (delta < -45) {
-      handlePrevSlide();
-    }
+    if (delta > 45) handleNextSlide();
+    else if (delta < -45) handlePrevSlide();
   }
 
-  const activeSlide = hasSlides ? (slides[currentSlideIndex] || slides[0]) : null;
+  const proofPoints = [
+    { icon: Truck, title: "Gratis ongkir Kota Padang", detail: "Diantar atau ambil di workshop" },
+    { icon: Palette, title: "Custom warna & inisial", detail: "Boleh bawa foto model sendiri" },
+    { icon: ShieldCheck, title: "PO cukup DP 20%", detail: "Ready stock lunas, tanpa DP" },
+  ];
 
   return (
-    <section id="hero" data-enter className="relative pt-24 pb-12 sm:pt-28 sm:pb-16 lg:pt-36 lg:pb-24 overflow-hidden">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6">
-        <div className={hasSlides ? "lg:grid lg:grid-cols-12 lg:gap-12 lg:items-center" : "max-w-3xl text-left"}>
-          {/* Kolom Teks & Proposisi Nilai (Mobile First: 1 Kolom Penuh, Desktop: 7 Kolom saat ada foto, Full saat tanpa foto) */}
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-            className={hasSlides ? "lg:col-span-7 text-left" : "text-left"}
-          >
-            {/* Indikator Status Fungsional (Bukan Badge Dekoratif Judul) */}
-            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#FBF0F2] border border-[#F3D9DE] text-[#B84A5E] text-xs font-semibold mb-4 sm:mb-5">
-              <span className="w-2 h-2 rounded-full bg-[#B84A5E] animate-pulse" />
-              <span>Studio Kriya &amp; Rajutan Handmade Kota Padang</span>
-            </div>
+    <section id="hero" className="relative pt-28 md:pt-32 lg:pt-36 overflow-hidden">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 pb-10 sm:pb-14 lg:pb-20">
+        <div className="grid grid-cols-1 lg:grid-cols-12 lg:gap-x-12 lg:items-center">
+          {/* Judul Utama (Display Headline Fraunces) */}
+          <h1 className="lg:col-span-7 lg:row-start-1 font-serif-heading text-3xl md:text-4xl lg:text-5xl font-bold tracking-tight text-[#2E2427] leading-tight text-balance">
+            {settings?.hero_headline || "Setiap Simpul Dirajut dengan Hati, Menemani Setiap Cerita"}
+          </h1>
 
-            {/* Judul Utama (Display Headline Adaptif 3-Tingkatan dengan Font Fraunces) */}
-            <h1 className="font-serif-heading text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-[#2E2427] leading-[1.18] sm:leading-tight mb-4 sm:mb-5">
-              {settings?.hero_headline || "Setiap Simpul Dirajut dengan Hati, Menemani Setiap Cerita"}
-            </h1>
-
-            {/* Subtitle / Deskripsi Pengantar */}
-            <p className="text-sm sm:text-base lg:text-lg text-[#6E6266] leading-relaxed mb-6 sm:mb-8 max-w-2xl">
-              {settings?.hero_subtitle ||
-                "Shafina Craft menghadirkan karya kriya dan rajutan handmade berkualitas tinggi khas Kota Padang. Tersedia koleksi siap kirim dengan harga pasti serta layanan pesanan custom warna benang, bordir inisial nama, hingga souvenir acara istimewa dengan komitmen DP 20% yang transparan."}
-            </p>
-
-            {/* Tombol Aksi Utama (CTAs Ergonomis: Jelajahi Koleksi & Konsultasi Custom) */}
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 mb-8 sm:mb-10">
-              <Link
-                to="/katalog"
-                className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl text-sm font-semibold text-white bg-[#B84A5E] hover:bg-[#A33D50] active:scale-[0.98] transition-all shadow-xs cursor-pointer min-h-[48px]"
+          {/* Visual Hero: foto karya asli (tampil kedua di ponsel, kolom kanan di desktop) */}
+          <div className="mt-5 lg:mt-0 lg:col-span-5 lg:col-start-8 lg:row-start-1 lg:row-span-4">
+            {isLoading && !hasPhotos ? (
+              <div className="aspect-4/3 lg:aspect-4/5 rounded-3xl bg-[#F5EDF0] animate-pulse" aria-hidden="true" />
+            ) : hasPhotos && activePhoto ? (
+              <div
+                role="region"
+                aria-roledescription="carousel"
+                aria-label="Foto karya Shafina Craft"
+                onMouseEnter={() => setIsPaused(true)}
+                onMouseLeave={() => setIsPaused(false)}
+                onFocus={() => setIsPaused(true)}
+                onBlur={() => setIsPaused(false)}
+                onTouchStart={handleTouchStart}
+                onTouchMove={handleTouchMove}
+                onTouchEnd={handleTouchEnd}
+                className="group relative rounded-3xl overflow-hidden bg-[#F5EDF0] aspect-4/3 lg:aspect-4/5 select-none shadow-[0_18px_40px_-24px_rgba(46,36,39,0.45)]"
               >
-                <span>{settings?.hero_cta_primary || "Jelajahi Koleksi"}</span>
-                <ArrowRight className="w-4 h-4" />
-              </Link>
+                <AnimatePresence initial={false}>
+                  <motion.img
+                    key={activePhoto.id}
+                    src={activePhoto.imageUrl}
+                    alt={activePhoto.altText}
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+                    className="absolute inset-0 w-full h-full object-cover"
+                    loading="eager"
+                    fetchPriority="high"
+                  />
+                </AnimatePresence>
 
-              <motion.button
-                type="button"
-                whileHover={{ scale: 1.02 }}
-                whileTap={{ scale: 0.98 }}
-                onClick={onOpenCustomModal}
-                className="inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl text-sm font-semibold text-[#2E2427] bg-white hover:bg-[#FBF0F2] active:bg-[#F4E1E5] border border-[#EFE6E9] active:scale-[0.98] transition-all cursor-pointer min-h-[48px]"
-              >
-                <Sparkles className="w-4 h-4 text-[#B84A5E]" />
-                <span>{settings?.hero_cta_secondary || "Konsultasi Desain Custom"}</span>
-              </motion.button>
-            </div>
+                {/* Label pojok dari admin (opsional) */}
+                {activePhoto.topBadge && (
+                  <span className="absolute top-3 left-3 px-3 py-1.5 rounded-full bg-white/95 text-[11px] md:text-xs font-semibold text-[#2E2427]">
+                    {activePhoto.topBadge}
+                  </span>
+                )}
 
-            {/* Butir Keunggulan Utama Studio (Mobile-First 3 Baris / Tablet 3 Kolom) */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-6 border-t border-[#EFE6E9]">
-              <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-lg bg-[#FBF0F2] text-[#B84A5E] flex items-center justify-center shrink-0">
-                  <Truck className="w-4 h-4" />
-                </div>
-                <div>
-                  <h4 className="text-xs font-bold text-[#2E2427]">Gratis Ongkir Padang</h4>
-                  <p className="text-[11px] text-[#6E6266]">Antar alamat &amp; ambil workshop</p>
-                </div>
-              </div>
+                {/* Judul karya yang sedang tampil */}
+                {activePhoto.title && (
+                  <div className="absolute inset-x-0 bottom-0 pt-16 pb-4 px-4 bg-gradient-to-t from-[#2E2427]/90 via-[#2E2427]/55 to-transparent pointer-events-none">
+                    <p className="font-serif-heading text-sm md:text-base font-semibold text-white truncate pr-24 [text-shadow:0_1px_3px_rgba(0,0,0,0.7)]">
+                      {activePhoto.title}
+                    </p>
+                  </div>
+                )}
 
-              <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-lg bg-[#FBF0F2] text-[#B84A5E] flex items-center justify-center shrink-0">
-                  <Palette className="w-4 h-4" />
-                </div>
-                <div>
-                  <h4 className="text-xs font-bold text-[#2E2427]">Custom Warna &amp; Inisial</h4>
-                  <p className="text-[11px] text-[#6E6266]">Bawa foto model sendiri</p>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-lg bg-[#FBF0F2] text-[#B84A5E] flex items-center justify-center shrink-0">
-                  <ShieldCheck className="w-4 h-4" />
-                </div>
-                <div>
-                  <h4 className="text-xs font-bold text-[#2E2427]">DP Minimal 20%</h4>
-                  <p className="text-[11px] text-[#6E6266]">Pelunasan setelah pesanan jadi</p>
-                </div>
-              </div>
-            </div>
-          </motion.div>
-
-          {/* Kolom Visual Hero: Auto-Sliding Photo Carousel (Hanya Ditampilkan Jika Admin Mengunggah Foto) */}
-          {hasSlides && activeSlide && (
-            <div className="mt-8 lg:mt-0 lg:col-span-5 relative">
-              <div className="relative mx-auto max-w-md lg:max-w-none">
-                {/* Bingkai Slider Foto Kriya Rajutan */}
-                <div
-                  onMouseEnter={() => setIsPaused(true)}
-                  onMouseLeave={() => setIsPaused(false)}
-                  onTouchStart={handleTouchStart}
-                  onTouchMove={handleTouchMove}
-                  onTouchEnd={handleTouchEnd}
-                  className="group relative rounded-3xl overflow-hidden border border-[#EFE6E9] shadow-xs bg-white aspect-4/3 sm:aspect-5/4 select-none"
-                >
-                  {/* Render Foto Slide dengan Efek Transisi Cross-Fade Halus via AnimatePresence */}
-                  <AnimatePresence mode="wait">
-                    <motion.img
-                      key={activeSlide.id || currentSlideIndex}
-                      src={activeSlide.imageUrl}
-                      alt={activeSlide.title || "Karya rajutan handmade Shafina Craft Padang"}
-                      initial={{ opacity: 0, scale: 1.04 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      exit={{ opacity: 0, scale: 0.98 }}
-                      transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-                      className="absolute inset-0 w-full h-full object-cover z-10"
-                      loading="eager"
-                    />
-                  </AnimatePresence>
-
-                  {/* Lapisan Gradient Halus di Bagian Bawah Gambar untuk Keterbacaan */}
-                  <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-black/45 via-black/10 to-transparent z-15 pointer-events-none" />
-
-                  {/* Badge Dinamis 1 (Pojok Kiri Atas - Kontekstual Sesuai Slide) */}
-                  <motion.div
-                    key={`badge-top-${currentSlideIndex}`}
-                    initial={{ opacity: 0, y: -6 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.3 }}
-                    className="absolute top-3.5 left-3.5 z-20 bg-white/95 backdrop-blur-xs px-3 py-1.5 rounded-full border border-[#EFE6E9] shadow-xs flex items-center gap-1.5 text-xs font-semibold text-[#2E2427]"
-                  >
-                    <Sparkles className="w-3.5 h-3.5 text-[#B84A5E]" />
-                    <span>{activeSlide.topBadge || "100% Jahitan Tangan"}</span>
-                  </motion.div>
-
-                  {/* Badge Dinamis 2 (Pojok Kanan Bawah - Keunggulan/Koleksi) */}
-                  <motion.div
-                    key={`badge-bot-${currentSlideIndex}`}
-                    initial={{ opacity: 0, y: 6 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.3 }}
-                    className="absolute bottom-3.5 right-3.5 z-20 bg-white/95 backdrop-blur-xs px-3 py-1.5 rounded-full border border-[#EFE6E9] shadow-xs flex items-center gap-1.5 text-xs font-semibold text-[#2E2427]"
-                  >
-                    <CheckCircle2 className="w-3.5 h-3.5 text-[#B84A5E]" />
-                    <span>{activeSlide.bottomBadge || settings?.city || "Kota Padang"}</span>
-                  </motion.div>
-
-                  {/* Judul Karya Slide Aktif (Pojok Kiri Bawah dengan Font Fraunces) */}
-                  {activeSlide.title && (
-                    <div className="absolute bottom-3.5 left-3.5 z-20 text-white drop-shadow-sm pointer-events-none">
-                      <p className="font-serif-heading text-xs sm:text-sm font-bold truncate max-w-[190px] sm:max-w-[220px]">
-                        {activeSlide.title}
-                      </p>
-                    </div>
-                  )}
-
-                  {/* Tombol Panah Navigasi Manual (Muncul Lembut saat Hover di Desktop) */}
-                  {slides.length > 1 && (
-                    <div className="absolute inset-y-0 inset-x-2 z-20 flex items-center justify-between opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none">
+                {/* Tombol panah 44px: selalu terlihat di layar sentuh, muncul saat hover/fokus di desktop */}
+                {photos.length > 1 && (
+                  <>
+                    <div className="absolute bottom-2.5 right-2.5 flex items-center gap-1.5 lg:opacity-0 lg:group-hover:opacity-100 lg:group-focus-within:opacity-100 transition-opacity duration-200">
                       <button
                         type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          handlePrevSlide();
-                        }}
-                        aria-label="Slide sebelumnya"
-                        className="w-8 h-8 rounded-full bg-white/90 hover:bg-white text-[#2E2427] shadow-sm flex items-center justify-center transition-transform hover:scale-105 active:scale-95 pointer-events-auto cursor-pointer"
+                        onClick={handlePrevSlide}
+                        aria-label="Foto sebelumnya"
+                        className="w-11 h-11 rounded-full bg-white/90 hover:bg-white text-[#2E2427] flex items-center justify-center cursor-pointer active:scale-95 transition-transform"
                       >
-                        <ChevronLeft className="w-4 h-4" />
+                        <ChevronLeft className="w-5 h-5" />
                       </button>
                       <button
                         type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          handleNextSlide();
-                        }}
-                        aria-label="Slide berikutnya"
-                        className="w-8 h-8 rounded-full bg-white/90 hover:bg-white text-[#2E2427] shadow-sm flex items-center justify-center transition-transform hover:scale-105 active:scale-95 pointer-events-auto cursor-pointer"
+                        onClick={handleNextSlide}
+                        aria-label="Foto berikutnya"
+                        className="w-11 h-11 rounded-full bg-white/90 hover:bg-white text-[#2E2427] flex items-center justify-center cursor-pointer active:scale-95 transition-transform"
                       >
-                        <ChevronRight className="w-4 h-4" />
+                        <ChevronRight className="w-5 h-5" />
                       </button>
                     </div>
-                  )}
-
-                  {/* Titik Indikator Slider (Dots Navigation di Tengah Bawah) */}
-                  {slides.length > 1 && (
-                    <div className="absolute bottom-1.5 inset-x-0 z-20 flex items-center justify-center gap-1.5 pointer-events-auto pb-1">
-                      {slides.map((_, idx) => (
-                        <button
-                          key={idx}
-                          type="button"
-                          onClick={() => setCurrentSlideIndex(idx)}
-                          aria-label={`Buka slide foto ke-${idx + 1}`}
-                          className={`h-1.5 rounded-full transition-all duration-300 cursor-pointer ${currentSlideIndex === idx
-                            ? "w-5 bg-white shadow-xs"
-                            : "w-1.5 bg-white/50 hover:bg-white/80"
-                            }`}
-                        />
-                      ))}
-                    </div>
-                  )}
-                </div>
+                    <p className="sr-only" aria-live="polite">
+                      {`Foto ${safeIndex + 1} dari ${photos.length}: ${activePhoto.title}`}
+                    </p>
+                  </>
+                )}
               </div>
-            </div>
-          )}
+            ) : null}
+          </div>
+
+          {/* Subjudul ringkas */}
+          <p className="mt-5 lg:mt-5 lg:col-span-7 lg:row-start-2 text-[15px] md:text-base lg:text-lg text-[#5E5256] leading-relaxed max-w-xl">
+            {settings?.hero_subtitle || DEFAULT_HERO_SUBTITLE}
+          </p>
+
+          {/* Tombol aksi utama */}
+          <div id="hero-actions" className="mt-6 lg:col-span-7 lg:row-start-3 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+            <Link
+              to="/katalog"
+              className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl text-sm lg:text-base font-semibold text-white bg-[#B84A5E] hover:bg-[#9A3849] active:scale-[0.98] transition-[background-color,transform] duration-200 min-h-12"
+            >
+              <span>{settings?.hero_cta_primary || "Jelajahi Koleksi"}</span>
+              <ArrowRight className="w-4 h-4" />
+            </Link>
+
+            <button
+              type="button"
+              onClick={onOpenCustomModal}
+              className="inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl text-sm lg:text-base font-semibold text-[#2E2427] bg-white hover:bg-[#FBF0F2] border border-[#E7D9DE] active:scale-[0.98] transition-[background-color,transform] duration-200 cursor-pointer min-h-12"
+            >
+              <Sparkles className="w-4 h-4 text-[#B84A5E]" />
+              <span>{settings?.hero_cta_secondary || "Konsultasi Desain Custom"}</span>
+            </button>
+          </div>
+
+          {/* Tiga keunggulan ringkas (daftar, bukan heading) */}
+          <ul className="mt-7 lg:col-span-7 lg:row-start-4 grid grid-cols-1 sm:grid-cols-3 gap-x-4 gap-y-3">
+            {proofPoints.map(({ icon: Icon, title, detail }) => (
+              <li key={title} className="flex items-start gap-2.5">
+                <Icon className="w-4 h-4 mt-0.5 shrink-0 text-[#B84A5E]" aria-hidden="true" />
+                <span className="text-xs md:text-sm leading-snug">
+                  <span className="block font-semibold text-[#2E2427]">{title}</span>
+                  <span className="block text-[#5E5256]">{detail}</span>
+                </span>
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
+
+      {/* Motif baris rajutan sebagai penutup hero */}
+      <StitchDivider />
     </section>
   );
 }

@@ -1,16 +1,7 @@
-import { useState, useEffect, useMemo, useCallback } from "react";
+import { useState, useEffect, useMemo, useCallback, useId } from "react";
 import { Link } from "react-router-dom";
-import {
-  Image as ImageIcon,
-  Sparkles,
-  X,
-  Loader2,
-  ArrowRight,
-  ChevronLeft,
-  ChevronRight,
-} from "lucide-react";
+import { Image as ImageIcon, Sparkles, X, ArrowRight, ChevronLeft, ChevronRight, RefreshCw } from "lucide-react";
 import { FaWhatsapp } from "react-icons/fa6";
-import { LazyLoadImage } from "react-lazy-load-image-component";
 import { motion, AnimatePresence } from "motion/react";
 import Navbar from "../../components/landing/Navbar";
 import CustomRequestModal from "../../components/landing/CustomRequestModal";
@@ -21,133 +12,172 @@ import { useCart } from "../../context/useCart";
 import { getBusinessSettings } from "../../lib/supabase/settings";
 import { getProducts } from "../../lib/supabase/products";
 import { getCategories } from "../../lib/supabase/categories";
-import { formatRupiah } from "../../lib/utils/whatsapp";
+import { getSubcategories } from "../../lib/supabase/subcategories";
+import { formatRupiah, buildWhatsappUrl, openWhatsappUrl, WHATSAPP_UNAVAILABLE_MESSAGE } from "../../lib/utils/whatsapp";
+import { enrichProductsWithMeta } from "../../lib/utils/productMeta";
+import { useDialogA11y } from "../../lib/hooks/useDialogA11y";
+
+// Langkah 0: Satu ubin masonry. Ruang tinggi minimum dipesan sampai foto selesai dimuat (mencegah layout melompat),
+// lalu foto tampil dengan rasio aslinya.
+function GalleryTile({ item, onOpen }) {
+  const [isLoaded, setIsLoaded] = useState(false);
+  const caption = item.portfolio_caption || item.name;
+
+  return (
+    <button
+      type="button"
+      onClick={onOpen}
+      className="group block w-full mb-3 sm:mb-5 break-inside-avoid text-left rounded-2xl overflow-hidden bg-white border border-[#EFE6E9] cursor-pointer"
+    >
+      <span className={`block overflow-hidden bg-[#F5EDF0] ${isLoaded ? "" : "min-h-48 animate-pulse motion-reduce:animate-none"}`}>
+        <img
+          src={item.image_url}
+          alt=""
+          loading="lazy"
+          decoding="async"
+          onLoad={() => setIsLoaded(true)}
+          className={`w-full h-auto block transition-[opacity,transform] duration-500 group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100 ${
+            isLoaded ? "opacity-100" : "opacity-0"
+          }`}
+        />
+      </span>
+      <span className="block px-3 py-2.5">
+        <span className="block text-sm font-semibold text-[#2E2427] line-clamp-2">{caption}</span>
+        {item.category_name && <span className="block text-xs text-[#5E5256] mt-0.5">{item.category_name}</span>}
+      </span>
+    </button>
+  );
+}
 
 /**
- * Halaman Galeri Portofolio & Inspirasi Kriya Shafina Craft
- * Menampilkan seluruh dokumentasi foto hasil karya rajutan, aksesoris, dan souvenir
- * dalam tata letak Masonry ala Pinterest (responsif multi-device) dengan filter kategori
- * serta Lightbox Modal interaktif berfitur navigasi geser (Prev/Next) dan pemesanan WhatsApp.
+ * Halaman Galeri Karya (/galeri)
+ * - Bila admin menandai produk sebagai portofolio (is_portfolio), galeri hanya menampilkan karya tersebut
+ *   beserta keterangan acaranya (portfolio_caption).
+ * - Bila belum ada yang ditandai, galeri jujur menampilkan "foto karya kami" dari katalog, tanpa mengklaim
+ *   sebagai arsip pesanan pelanggan.
  */
 export default function GalleryPage() {
+  const titleId = useId();
   const [settings, setSettings] = useState(null);
   const [categories, setCategories] = useState([]);
+  const [subcategories, setSubcategories] = useState([]);
   const [products, setProducts] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [hasError, setHasError] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
 
-  // Filter & Lightbox State
   const [selectedCategoryFilter, setSelectedCategoryFilter] = useState("all");
   const [activeLightboxIndex, setActiveLightboxIndex] = useState(null);
   const [isCustomModalOpen, setIsCustomModalOpen] = useState(false);
-
   const { isCartOpen, setIsCartOpen } = useCart();
 
-  // Langkah 1: Ambil data pengaturan, kategori, dan seluruh produk dari Supabase
+  // Langkah 1: Ambil data galeri dari Supabase
   useEffect(() => {
     let ignore = false;
 
     async function loadGalleryData() {
       try {
-        const [settingsData, categoriesData, productsData] = await Promise.all([
+        const [settingsData, categoriesData, productsData, subcategoriesData] = await Promise.all([
           getBusinessSettings(),
           getCategories({ activeOnly: true }),
           getProducts(),
+          getSubcategories({ activeOnly: true }),
         ]);
-
         if (!ignore) {
-          if (settingsData) setSettings(settingsData);
-          if (Array.isArray(categoriesData)) setCategories(categoriesData);
-          if (Array.isArray(productsData)) setProducts(productsData);
-          setIsLoading(false);
+          setSettings(settingsData || {});
+          setCategories(Array.isArray(categoriesData) ? categoriesData : []);
+          setProducts(Array.isArray(productsData) ? productsData : []);
+          setSubcategories(Array.isArray(subcategoriesData) ? subcategoriesData : []);
+          setHasError(false);
         }
       } catch (error) {
-        if (!ignore) {
-          console.error("[GalleryPage] Gagal memuat data galeri:", error);
-          setIsLoading(false);
-        }
+        console.error("[GalleryPage] Gagal memuat data galeri:", {
+          errorMessage: error?.message,
+          errorCause: error?.cause?.message,
+          errorStack: error?.stack,
+        });
+        if (!ignore) setHasError(true);
+      } finally {
+        if (!ignore) setIsLoading(false);
       }
     }
 
     loadGalleryData();
-
     return () => {
       ignore = true;
     };
-  }, []);
+  }, [reloadKey]);
 
-  const whatsappNumber = settings?.whatsapp_number || "6281234567890";
-  const cleanPhone = whatsappNumber.replace(/\D/g, "");
+  const whatsappNumber = settings?.whatsapp_number || "";
 
-  // Langkah 2: Ambil semua item yang memiliki foto produk valid
-  const galleryItems = useMemo(() => {
-    return products.filter((p) => Boolean(p.image_url));
-  }, [products]);
+  // Langkah 2: Tentukan sumber galeri (portofolio yang ditandai admin, atau semua foto karya)
+  const { galleryItems, isPortfolioMode } = useMemo(() => {
+    const withPhoto = enrichProductsWithMeta(
+      products.filter((product) => Boolean(product.image_url)),
+      { categories, subcategories, settings }
+    );
+    const portfolio = withPhoto.filter((product) => product.is_portfolio === true);
+    return portfolio.length > 0
+      ? { galleryItems: portfolio, isPortfolioMode: true }
+      : { galleryItems: withPhoto, isPortfolioMode: false };
+  }, [products, categories, subcategories, settings]);
 
-  // Langkah 3: Filter item galeri berdasarkan kategori yang dipilih
   const filteredGalleryItems = useMemo(() => {
     if (selectedCategoryFilter === "all") return galleryItems;
     return galleryItems.filter((item) => item.category === selectedCategoryFilter);
   }, [galleryItems, selectedCategoryFilter]);
 
-  // Helper nama kategori
-  function getCategoryName(catId) {
-    const found = categories.find((c) => c.id === catId);
-    return found ? found.name : catId;
-  }
+  const currentLightboxItem = activeLightboxIndex === null ? null : filteredGalleryItems[activeLightboxIndex] || null;
 
-  // Objek foto karya yang sedang aktif di dalam Lightbox
-  const currentLightboxItem = useMemo(() => {
-    if (
-      activeLightboxIndex === null ||
-      !filteredGalleryItems[activeLightboxIndex]
-    ) {
-      return null;
-    }
-    return filteredGalleryItems[activeLightboxIndex];
-  }, [activeLightboxIndex, filteredGalleryItems]);
+  const handleCloseLightbox = useCallback(() => setActiveLightboxIndex(null), []);
+  const lightboxRef = useDialogA11y(Boolean(currentLightboxItem), handleCloseLightbox);
 
-  // Handler Navigasi Foto Sebelumnya (Prev)
   const handlePrevPhoto = useCallback(() => {
-    setActiveLightboxIndex((prev) => {
-      if (prev === null) return null;
-      return prev === 0 ? filteredGalleryItems.length - 1 : prev - 1;
-    });
+    setActiveLightboxIndex((prev) => (prev === null ? null : prev === 0 ? filteredGalleryItems.length - 1 : prev - 1));
   }, [filteredGalleryItems.length]);
 
-  // Handler Navigasi Foto Selanjutnya (Next)
   const handleNextPhoto = useCallback(() => {
-    setActiveLightboxIndex((prev) => {
-      if (prev === null) return null;
-      return prev === filteredGalleryItems.length - 1 ? 0 : prev + 1;
-    });
+    setActiveLightboxIndex((prev) => (prev === null ? null : prev === filteredGalleryItems.length - 1 ? 0 : prev + 1));
   }, [filteredGalleryItems.length]);
 
-  // Listener tombol keyboard (Panah Kiri, Panah Kanan, Escape)
+  // Langkah 3: Panah kiri/kanan keyboard di lightbox (Escape & fokus ditangani useDialogA11y)
   useEffect(() => {
-    if (activeLightboxIndex === null) return;
-
-    function handleKeyDown(e) {
-      if (e.key === "ArrowLeft") handlePrevPhoto();
-      if (e.key === "ArrowRight") handleNextPhoto();
-      if (e.key === "Escape") setActiveLightboxIndex(null);
+    if (activeLightboxIndex === null) return undefined;
+    function handleKeyDown(event) {
+      if (event.key === "ArrowLeft") handlePrevPhoto();
+      if (event.key === "ArrowRight") handleNextPhoto();
     }
-
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [activeLightboxIndex, handlePrevPhoto, handleNextPhoto]);
 
-  // Handler Pemesanan dari Lightbox via WhatsApp
+  // Langkah 4: Pesan model serupa via WhatsApp (menyertakan estimasi PO bila ada)
   function handleOrderFromLightbox(item) {
     if (!item) return;
-    const categoryName = getCategoryName(item.category);
-    const message = `Halo Shafina Craft, saya tertarik memesan model kriya seperti di galeri foto: *${item.name}* (Kategori: ${categoryName}). Apakah model ini bisa dibuatkan untuk saya?`;
-    const waUrl = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(message)}`;
-    window.open(waUrl, "_blank", "noopener,noreferrer");
+    let message = `Halo Shafina Craft, saya tertarik memesan model seperti di galeri: ${item.name}`;
+    if (item.category_name) message += ` (${item.category_name})`;
+    message += ".";
+    if (item.po_duration_days) message += ` Estimasi pengerjaan yang tertera ~${item.po_duration_days} hari.`;
+    message += "\n\nApakah model ini bisa dibuatkan? Mohon info harga dan DP 20%-nya. Terima kasih!";
+    if (!openWhatsappUrl(buildWhatsappUrl(whatsappNumber, message), "GalleryPage.handleOrderFromLightbox")) {
+      window.alert(WHATSAPP_UNAVAILABLE_MESSAGE);
+    }
   }
 
+  function handleSelectCategory(categoryId) {
+    setSelectedCategoryFilter(categoryId);
+    setActiveLightboxIndex(null);
+  }
+
+  const pillClass = (isActive) =>
+    `inline-flex items-center gap-1.5 min-h-11 px-4 rounded-full text-sm font-semibold whitespace-nowrap transition-colors cursor-pointer ${
+      isActive ? "bg-[#2E2427] text-white" : "bg-white text-[#4F4347] border border-[#E3D5DA] hover:bg-[#FBF0F2]"
+    }`;
+  const countClass = (isActive) =>
+    `px-1.5 rounded-full text-[11px] md:text-xs font-bold tabular-nums ${isActive ? "bg-white/20 text-white" : "bg-[#F5EDF0] text-[#5E5256]"}`;
+
   return (
-    <div className="min-h-screen bg-[#FFF9F5] text-[#2E2427] selection:bg-[#B84A5E] selection:text-white flex flex-col">
-      {/* 1. Header Navigasi Sticky */}
+    <div className="min-h-screen bg-[#FFF9F5] text-[#2E2427] flex flex-col">
       <Navbar
         onOpenCart={() => setIsCartOpen(true)}
         onOpenCustomModal={() => setIsCustomModalOpen(true)}
@@ -155,325 +185,258 @@ export default function GalleryPage() {
         settings={settings}
       />
 
-      {/* Konten Utama Galeri */}
-      <main className="flex-1 pt-20 sm:pt-24 pb-16">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-8 sm:space-y-10">
-          {/* Header Halaman Galeri (Header Bersih Tanpa Badge Dekoratif Sesuai Aturan AGENTS.md Rule 11) */}
-          <div className="text-center max-w-2xl mx-auto space-y-2.5">
-            <h1 className="font-serif-heading text-2xl sm:text-3xl lg:text-4xl font-bold text-[#2E2427] tracking-tight">
-              Galeri Portofolio &amp; Inspirasi Kriya
+      <main className="flex-1 pt-28 md:pt-32 pb-16">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6">
+          <header className="max-w-2xl">
+            <h1 className="font-serif-heading text-3xl md:text-4xl lg:text-5xl font-bold text-[#2E2427] leading-tight text-balance">
+              {isPortfolioMode ? "Galeri Pesanan" : "Galeri Karya"}
             </h1>
-            <p className="text-xs sm:text-sm lg:text-base text-[#6E6266] leading-relaxed">
-              Dokumentasi arsip karya rajutan buatan tangan, souvenir eksklusif, dan pesanan kustom pelanggan studio Shafina Craft Padang. Klik pada foto untuk melihat detail atau memesan model serupa via WhatsApp.
+            <p className="mt-2 text-[15px] md:text-base lg:text-lg text-[#5E5256] leading-relaxed text-pretty">
+              {isPortfolioMode
+                ? "Karya yang pernah kami buat untuk pelanggan. Ketuk foto untuk melihat lebih besar atau memesan model serupa."
+                : "Foto karya buatan tangan kami. Ketuk foto untuk melihat lebih besar atau memesan model serupa."}
             </p>
-          </div>
+          </header>
 
-          {/* Baris Filter Kategori Galeri (Pills Horizontal) */}
-          <div className="flex items-center justify-center gap-2 overflow-x-auto pb-2 px-2">
-            <button
-              type="button"
-              onClick={() => {
-                setSelectedCategoryFilter("all");
-                setActiveLightboxIndex(null);
-              }}
-              className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-colors flex items-center gap-1.5 ${selectedCategoryFilter === "all"
-                  ? "bg-[#2E2427] text-white shadow-xs"
-                  : "bg-white text-[#6E6266] hover:bg-[#FAF6F7] border border-[#EFE6E9]"
-                }`}
-            >
-              <span>Semua Karya</span>
-              <span
-                className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold ${selectedCategoryFilter === "all"
-                    ? "bg-white/20 text-white"
-                    : "bg-[#FAF6F7] text-[#8C8084]"
-                  }`}
+          {categories.length > 0 && (
+            <nav aria-label="Kategori galeri" className="mt-6 -mx-4 px-4 sm:mx-0 sm:px-0 flex gap-2 overflow-x-auto pb-1">
+              <button
+                type="button"
+                aria-pressed={selectedCategoryFilter === "all"}
+                onClick={() => handleSelectCategory("all")}
+                className={pillClass(selectedCategoryFilter === "all")}
               >
-                {galleryItems.length}
-              </span>
-            </button>
-
-            {categories.map((cat) => {
-              const count = galleryItems.filter((g) => g.category === cat.id).length;
-              const isSelected = selectedCategoryFilter === cat.id;
-
-              return (
-                <button
-                  key={cat.id}
-                  type="button"
-                  onClick={() => {
-                    setSelectedCategoryFilter(cat.id);
-                    setActiveLightboxIndex(null);
-                  }}
-                  className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-colors flex items-center gap-1.5 ${isSelected
-                      ? "bg-[#B84A5E] text-white shadow-xs"
-                      : "bg-white text-[#6E6266] hover:bg-[#FAF6F7] border border-[#EFE6E9]"
-                    }`}
-                >
-                  <span>{cat.name}</span>
-                  <span
-                    className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold ${isSelected
-                        ? "bg-white/20 text-white"
-                        : "bg-[#FAF6F7] text-[#8C8084]"
-                      }`}
+                <span>Semua</span>
+                {!isLoading && <span className={countClass(selectedCategoryFilter === "all")}>{galleryItems.length}</span>}
+              </button>
+              {categories.map((category) => {
+                const isActive = selectedCategoryFilter === category.id;
+                const count = galleryItems.filter((item) => item.category === category.id).length;
+                return (
+                  <button
+                    key={category.id}
+                    type="button"
+                    aria-pressed={isActive}
+                    onClick={() => handleSelectCategory(category.id)}
+                    className={pillClass(isActive)}
                   >
-                    {count}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-
-          {/* Bilah Ringkasan Hasil Galeri */}
-          <div className="flex items-center justify-between text-xs sm:text-sm text-[#6E6266] pt-1">
-            <div>
-              <span>Menampilkan </span>
-              <strong className="text-[#2E2427] font-semibold">{filteredGalleryItems.length}</strong>
-              <span> dari </span>
-              <strong className="text-[#2E2427] font-semibold">{galleryItems.length}</strong>
-              <span> karya inspirasi kriya</span>
-            </div>
-            <span className="hidden sm:inline text-xs text-[#8C8084]">
-              Ketuk foto untuk melihat ukuran penuh
-            </span>
-          </div>
-
-          {/* Feed Masonry Foto Portofolio Galeri ala Pinterest */}
-          {isLoading ? (
-            <div className="bg-white rounded-3xl border border-[#EFE6E9] p-16 flex flex-col items-center justify-center text-center">
-              <Loader2 className="w-8 h-8 text-[#B84A5E] animate-spin mb-3" />
-              <p className="text-xs sm:text-sm text-[#8C8084]">Memuat galeri karya kriya...</p>
-            </div>
-          ) : filteredGalleryItems.length === 0 ? (
-            <div className="bg-white rounded-3xl border border-[#EFE6E9] p-16 flex flex-col items-center justify-center text-center space-y-3">
-              <div className="w-12 h-12 rounded-2xl bg-[#FBF0F2] flex items-center justify-center text-[#B84A5E]">
-                <ImageIcon className="w-6 h-6" />
-              </div>
-              <h3 className="text-sm sm:text-base font-semibold text-[#2E2427]">
-                Belum ada foto dalam kategori ini
-              </h3>
-              <p className="text-xs text-[#8C8084] max-w-xs">
-                Foto dokumentasi untuk kategori ini akan segera diperbarui oleh pengrajin kami.
-              </p>
-            </div>
-          ) : (
-            <div className="columns-2 sm:columns-3 lg:columns-4 gap-3.5 sm:gap-5 space-y-3.5 sm:space-y-5">
-              {filteredGalleryItems.map((item, index) => (
-                <motion.div
-                  key={item.id}
-                  whileHover={{ scale: 1.02 }}
-                  transition={{ type: "spring", damping: 25, stiffness: 300 }}
-                  className="break-inside-avoid group relative bg-white rounded-2xl border border-[#EFE6E9] overflow-hidden shadow-2xs hover:shadow-md cursor-pointer transition-shadow"
-                  onClick={() => setActiveLightboxIndex(index)}
-                >
-                  <LazyLoadImage
-                    src={item.image_url}
-                    alt={item.name}
-                    // effect="blur"
-                    wrapperClassName="w-full block"
-                    className="w-full h-auto object-cover group-hover:scale-105 transition-transform duration-500"
-                  />
-
-                  {/* Overlay Gradien Lembut saat Hover */}
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-3 sm:p-4 text-white">
-                    <span className="text-[10px] font-semibold text-white/80 uppercase tracking-wider">
-                      {getCategoryName(item.category)}
-                    </span>
-                    <h3 className="text-xs sm:text-sm font-bold truncate mt-0.5">
-                      {item.name}
-                    </h3>
-                    <p className="text-[11px] text-[#F9D5DC] font-medium mt-1">
-                      Ketuk untuk perbesar
-                    </p>
-                  </div>
-                </motion.div>
-              ))}
-            </div>
+                    <span>{category.name}</span>
+                    <span className={countClass(isActive)}>{count}</span>
+                  </button>
+                );
+              })}
+            </nav>
           )}
 
-          {/* Banner Ajakan Bawa Model Kustom */}
-          <div className="bg-[#FAF6F7] rounded-3xl border border-[#F3D9DE] p-6 sm:p-8 flex flex-col sm:flex-row items-center justify-between gap-6">
-            <div className="space-y-1 text-center sm:text-left">
-              <div className="inline-flex items-center gap-1.5 text-[#B84A5E] text-xs font-semibold">
-                <Sparkles className="w-4 h-4" />
-                <span>Belum Menemukan Model yang Dicari?</span>
+          <section aria-labelledby={titleId} className="mt-6">
+            <h2 id={titleId} className="sr-only">
+              Foto karya
+            </h2>
+
+            {isLoading ? (
+              <div className="columns-2 md:columns-3 lg:columns-4 gap-3 sm:gap-5" aria-hidden="true">
+                {[220, 300, 260, 200, 280, 240, 320, 210].map((height, index) => (
+                  <div
+                    key={index}
+                    style={{ height }}
+                    className="mb-3 sm:mb-5 break-inside-avoid rounded-2xl bg-[#F5EDF0] animate-pulse motion-reduce:animate-none"
+                  />
+                ))}
               </div>
-              <h3 className="text-base sm:text-lg font-bold text-[#2E2427]">
-                Pesan Model Kriya Bebas Sesuai Keinginan Anda
-              </h3>
-              <p className="text-xs sm:text-sm text-[#6E6266]">
-                Cukup bawa foto inspirasi Anda, kami wujudkan dalam rajutan atau souvenir berkualitas.
-              </p>
+            ) : hasError ? (
+              <div role="alert" className="rounded-3xl bg-white border border-[#F3D9DE] p-8 text-center">
+                <p className="text-sm md:text-[15px] font-semibold text-[#2E2427]">Maaf, galeri belum berhasil dimuat.</p>
+                <p className="mt-1 text-sm text-[#5E5256]">Periksa koneksi internet Anda, lalu coba lagi.</p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsLoading(true);
+                    setReloadKey((prev) => prev + 1);
+                  }}
+                  className="mt-4 inline-flex items-center gap-2 min-h-11 px-5 rounded-xl bg-[#B84A5E] hover:bg-[#9A3849] text-white text-sm font-semibold cursor-pointer"
+                >
+                  <RefreshCw className="w-4 h-4" />
+                  <span>Coba Lagi</span>
+                </button>
+              </div>
+            ) : filteredGalleryItems.length === 0 ? (
+              <div className="rounded-3xl bg-white border border-[#EFE6E9] p-10 text-center">
+                <ImageIcon className="w-7 h-7 text-[#B84A5E] mx-auto" aria-hidden="true" />
+                <p className="mt-3 font-semibold text-[#2E2427]">Belum ada foto di kategori ini</p>
+                <p className="mt-1 text-sm text-[#5E5256]">Foto karya baru akan ditambahkan oleh pengrajin kami.</p>
+              </div>
+            ) : (
+              <div className="columns-2 md:columns-3 lg:columns-4 gap-3 sm:gap-5">
+                {filteredGalleryItems.map((item, index) => (
+                  <GalleryTile key={item.id} item={item} onOpen={() => setActiveLightboxIndex(index)} />
+                ))}
+              </div>
+            )}
+          </section>
+
+          {/* Penutup tenang: satu ajakan */}
+          <section aria-labelledby="gallery-help" className="mt-12 pt-8 border-t border-[#E3D5DA]">
+            <h2 id="gallery-help" className="font-serif-heading text-xl md:text-[22px] lg:text-2xl font-semibold text-[#2E2427] text-balance">
+              Punya model impian sendiri?
+            </h2>
+            <p className="mt-2 text-sm md:text-[15px] lg:text-base text-[#5E5256] leading-relaxed max-w-prose text-pretty">
+              Kirim foto inspirasi Anda dan kami buatkan khusus, atau lihat karya yang siap kirim dengan harga pasti di
+              katalog.
+            </p>
+            <div className="mt-4 flex flex-col sm:flex-row gap-3">
+              <button
+                type="button"
+                onClick={() => setIsCustomModalOpen(true)}
+                className="inline-flex items-center justify-center gap-2 min-h-12 px-5 rounded-xl bg-[#B84A5E] hover:bg-[#9A3849] text-white text-sm lg:text-base font-semibold cursor-pointer"
+              >
+                <Sparkles className="w-4 h-4" />
+                <span>Kirim Foto Referensi</span>
+              </button>
+              <Link
+                to="/katalog"
+                className="inline-flex items-center justify-center gap-1.5 min-h-12 px-5 rounded-xl bg-white hover:bg-[#FBF0F2] text-[#2E2427] text-sm lg:text-base font-semibold border border-[#E3D5DA]"
+              >
+                <span>Buka Katalog</span>
+                <ArrowRight className="w-4 h-4" />
+              </Link>
             </div>
-
-            <button
-              type="button"
-              onClick={() => setIsCustomModalOpen(true)}
-              className="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-[#B84A5E] hover:bg-[#A03C4F] text-white text-xs sm:text-sm font-semibold shadow-xs shrink-0 transition-colors"
-            >
-              <Sparkles className="w-4 h-4" />
-              <span>Unggah Foto Referensi</span>
-            </button>
-          </div>
-
-          {/* Banner Jembatan Silang ke Katalog Belanja */}
-          <div className="bg-white rounded-3xl border border-[#EFE6E9] p-6 sm:p-8 shadow-xs flex flex-col sm:flex-row items-center justify-between gap-6">
-            <div className="space-y-1.5 text-center sm:text-left">
-              <span className="text-xs font-bold text-[#B84A5E] uppercase tracking-wider">
-                Etalase Siap Kirim
-              </span>
-              <h3 className="font-serif-heading text-base sm:text-lg font-bold text-[#2E2427]">
-                Mencari Produk yang Siap Dikirim Hari Ini atau Ingin Cek Harga Pasti?
-              </h3>
-              <p className="text-xs sm:text-sm text-[#6E6266]">
-                Kunjungi katalog belanja lengkap kami untuk memesan stok siap kirim atau menghitung estimasi DP 20% secara otomatis.
-              </p>
-            </div>
-
-            <Link
-              to="/katalog"
-              className="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-[#FAF6F7] hover:bg-[#F3E8EB] text-[#B84A5E] hover:text-[#A03C4F] text-xs sm:text-sm font-semibold border border-[#EFE6E9] shadow-xs shrink-0 transition-colors"
-            >
-              <span>Kunjungi Katalog Belanja</span>
-              <ArrowRight className="w-4 h-4" />
-            </Link>
-          </div>
+          </section>
         </div>
       </main>
 
-      {/* 2. Lightbox Modal Tampilan Foto Penuh dengan Navigasi Geser Prev/Next */}
+      {/* Lightbox: layar penuh gelap di ponsel, geser kiri/kanan, kontrol 44px */}
       <AnimatePresence>
         {currentLightboxItem && (
-          <div
-            className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-6 selection:bg-[#B84A5E] selection:text-white"
-            onClick={() => setActiveLightboxIndex(null)}
+          <motion.div
+            key="gallery-lightbox"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
+            className="fixed inset-0 z-50 bg-[#1A1416]/95 flex items-center justify-center sm:p-6"
+            onClick={handleCloseLightbox}
           >
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.95 }}
-              transition={{ type: "spring", damping: 25, stiffness: 300 }}
-              className="relative bg-white rounded-3xl max-w-xl w-full overflow-hidden shadow-2xl flex flex-col max-h-[92vh]"
-              onClick={(e) => e.stopPropagation()}
+            <div
+              ref={lightboxRef}
+              role="dialog"
+              aria-modal="true"
+              aria-label={`Foto ${currentLightboxItem.name}`}
+              tabIndex={-1}
+              className="relative w-full h-full sm:h-auto sm:max-w-4xl flex flex-col"
+              onClick={(event) => event.stopPropagation()}
             >
-              {/* Header Lightbox */}
-              <div className="px-5 py-3.5 border-b border-[#EFE6E9] flex items-center justify-between bg-white shrink-0">
-                <div className="flex items-center gap-2.5">
-                  <span className="px-2.5 py-0.5 rounded-md bg-[#FBF0F2] text-[#B84A5E] text-[11px] font-semibold">
-                    {getCategoryName(currentLightboxItem.category)}
-                  </span>
-                  <span className="text-xs text-[#8C8084] font-medium">
-                    Foto {activeLightboxIndex + 1} dari {filteredGalleryItems.length}
-                  </span>
-                </div>
-
+              <div className="flex items-center justify-between px-4 py-2 text-white shrink-0">
+                <span className="text-sm text-white/80 tabular-nums" aria-live="polite">
+                  {activeLightboxIndex + 1} / {filteredGalleryItems.length}
+                </span>
                 <button
                   type="button"
-                  onClick={() => setActiveLightboxIndex(null)}
-                  className="p-1.5 rounded-xl text-[#8C8084] hover:text-[#2E2427] hover:bg-[#FAF6F7] transition-colors"
+                  onClick={handleCloseLightbox}
+                  className="w-11 h-11 -mr-2 rounded-full text-white hover:bg-white/10 flex items-center justify-center cursor-pointer"
                   aria-label="Tutup foto"
                 >
-                  <X className="w-5 h-5" />
+                  <X className="w-6 h-6" />
                 </button>
               </div>
 
-              {/* Area Foto Penuh Rasio Alami dengan Navigasi Panah Kiri/Kanan */}
-              <div className="relative w-full bg-[#1A1416] flex items-center justify-center overflow-hidden min-h-[220px] max-h-[58vh]">
-                <img
+              <div className="relative flex-1 sm:flex-none flex items-center justify-center overflow-hidden">
+                <motion.img
+                  key={currentLightboxItem.id}
                   src={currentLightboxItem.image_url}
                   alt={currentLightboxItem.name}
-                  className="max-h-[58vh] w-auto max-w-full object-contain mx-auto"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ duration: 0.25 }}
+                  drag={filteredGalleryItems.length > 1 ? "x" : false}
+                  dragConstraints={{ left: 0, right: 0 }}
+                  dragElastic={0.4}
+                  onDragEnd={(_, info) => {
+                    if (info.offset.x < -60) handleNextPhoto();
+                    else if (info.offset.x > 60) handlePrevPhoto();
+                  }}
+                  className="max-h-[70vh] sm:max-h-[75vh] w-auto max-w-full object-contain select-none touch-pan-y"
                 />
 
-                {/* Tombol Panah Prev (Kiri) */}
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    handlePrevPhoto();
-                  }}
-                  className="absolute left-2.5 top-1/2 -translate-y-1/2 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-black/50 hover:bg-black/80 text-white flex items-center justify-center backdrop-blur-xs transition-colors z-10"
-                  aria-label="Foto sebelumnya"
-                >
-                  <ChevronLeft className="w-5 h-5" />
-                </button>
-
-                {/* Tombol Panah Next (Kanan) */}
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    handleNextPhoto();
-                  }}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-black/50 hover:bg-black/80 text-white flex items-center justify-center backdrop-blur-xs transition-colors z-10"
-                  aria-label="Foto berikutnya"
-                >
-                  <ChevronRight className="w-5 h-5" />
-                </button>
+                {filteredGalleryItems.length > 1 && (
+                  <>
+                    <button
+                      type="button"
+                      onClick={handlePrevPhoto}
+                      className="absolute left-2 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-black/50 hover:bg-black/70 text-white flex items-center justify-center cursor-pointer"
+                      aria-label="Foto sebelumnya"
+                    >
+                      <ChevronLeft className="w-6 h-6" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleNextPhoto}
+                      className="absolute right-2 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-black/50 hover:bg-black/70 text-white flex items-center justify-center cursor-pointer"
+                      aria-label="Foto berikutnya"
+                    >
+                      <ChevronRight className="w-6 h-6" />
+                    </button>
+                  </>
+                )}
               </div>
 
-              {/* Deskripsi & Tombol Aksi Ganda */}
-              <div className="p-5 space-y-4 shrink-0 bg-white">
-                <div>
-                  <h3 className="font-serif-heading text-base sm:text-lg font-bold text-[#2E2427]">
-                    {currentLightboxItem.name}
-                  </h3>
-                  {currentLightboxItem.description && (
-                    <p className="text-xs text-[#6E6266] mt-1 leading-relaxed">
-                      {currentLightboxItem.description}
-                    </p>
-                  )}
-                  {!currentLightboxItem.hide_price && Number(currentLightboxItem.price) > 0 && (
-                    <p className="text-sm font-bold text-[#B84A5E] mt-2">
-                      {currentLightboxItem.is_starting_price ? "Mulai dari " : ""}
-                      {formatRupiah(currentLightboxItem.price)}
-                    </p>
-                  )}
-                </div>
-
-                <div className="flex items-center gap-3 pt-2 border-t border-[#EFE6E9]">
+              {/* Keterangan & aksi di zona jempol */}
+              <div className="shrink-0 bg-white sm:rounded-b-3xl p-4 sm:p-5">
+                <h2 className="font-serif-heading text-lg md:text-xl font-semibold text-[#2E2427]">{currentLightboxItem.name}</h2>
+                {currentLightboxItem.portfolio_caption && (
+                  <p className="mt-1 text-sm text-[#5E5256]">{currentLightboxItem.portfolio_caption}</p>
+                )}
+                <p className="mt-1 text-sm text-[#5E5256]">
+                  {[
+                    currentLightboxItem.category_name,
+                    !currentLightboxItem.hide_price && Number(currentLightboxItem.price) > 0
+                      ? `${currentLightboxItem.is_starting_price ? "mulai " : ""}${formatRupiah(currentLightboxItem.price)}`
+                      : null,
+                    currentLightboxItem.po_duration_days ? `PO ~${currentLightboxItem.po_duration_days} hari, DP 20%` : null,
+                  ]
+                    .filter(Boolean)
+                    .join(" · ")}
+                </p>
+                <div className="mt-3 flex flex-col-reverse sm:flex-row gap-2.5">
                   <Link
                     to={`/katalog?kategori=${currentLightboxItem.category}`}
-                    onClick={() => setActiveLightboxIndex(null)}
-                    className="flex-1 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#FAF6F7] hover:bg-[#F3E8EB] text-[#2E2427] text-xs font-semibold transition-colors"
+                    onClick={handleCloseLightbox}
+                    className="flex-1 inline-flex items-center justify-center gap-1.5 min-h-12 px-4 rounded-xl bg-white hover:bg-[#FBF0F2] text-[#2E2427] text-sm font-semibold border border-[#E3D5DA]"
                   >
-                    <span>Buka di Katalog</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
+                    <span>Lihat di Katalog</span>
+                    <ArrowRight className="w-4 h-4" />
                   </Link>
-
                   <button
                     type="button"
                     onClick={() => handleOrderFromLightbox(currentLightboxItem)}
-                    className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#25D366] hover:bg-[#20BD5A] text-white text-xs font-semibold shadow-xs transition-colors"
+                    className="flex-1 inline-flex items-center justify-center gap-2 min-h-12 px-4 rounded-xl bg-[#B84A5E] hover:bg-[#9A3849] text-white text-sm font-semibold cursor-pointer"
                   >
-                    <FaWhatsapp className="w-4 h-4" />
+                    <FaWhatsapp className="w-5 h-5" />
                     <span>Pesan Model Ini</span>
                   </button>
                 </div>
               </div>
-            </motion.div>
-          </div>
+            </div>
+          </motion.div>
         )}
       </AnimatePresence>
 
-      {/* 3. Footer Studio */}
       <Footer settings={settings} />
 
-      {/* 4. Drawer Keranjang Belanja Slide-Over */}
       <CartDrawer
         isOpen={isCartOpen}
         onClose={() => setIsCartOpen(false)}
         onOpenCustomModal={() => setIsCustomModalOpen(true)}
         whatsappNumber={whatsappNumber}
+        settings={settings}
       />
 
-      {/* 5. Modal Konsultasi Desain Kustom Bebas */}
       <CustomRequestModal
         isOpen={isCustomModalOpen}
         onClose={() => setIsCustomModalOpen(false)}
         whatsappNumber={whatsappNumber}
+        settings={settings}
       />
 
-      {/* 6. Tombol Melayang WhatsApp FAB */}
       <FloatingWhatsapp whatsappNumber={whatsappNumber} />
     </div>
   );

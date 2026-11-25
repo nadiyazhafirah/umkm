@@ -1,153 +1,181 @@
 import { useState } from "react";
 import { MapPin, Clock, Copy, Check, ExternalLink, Navigation } from "lucide-react";
 import { FaWhatsapp } from "react-icons/fa6";
+import { buildWhatsappUrl } from "../../lib/utils/whatsapp";
 
-// Langkah 1: Komponen seksi workshop fisik Shafina Craft di Padang lengkap dengan iframe Google Maps
-export default function LocationMapSection({ settings }) {
-  const [isCopied, setIsCopied] = useState(false);
+// Langkah 0: Ambil URL dari kode embed Google Maps (admin kadang menempel tag <iframe> utuh)
+function sanitizeEmbedUrl(rawUrl) {
+  if (!rawUrl) return "";
+  const match = rawUrl.match(/src=["']([^"']+)["']/i);
+  return match ? match[1] : rawUrl.trim();
+}
 
-  // Fungsi utilitas pembersih cerdas URL embed Google Maps
-  function sanitizeEmbedUrl(rawUrl) {
-    if (!rawUrl) return "";
-    const match = rawUrl.match(/src=["']([^"']+)["']/i);
-    return match ? match[1] : rawUrl.trim();
-  }
+/**
+ * Seksi Workshop Fisik & Peta (LocationMapSection)
+ * Semua data (alamat, jam, Maps, WhatsApp) dibaca dari Pengaturan Usaha. Tidak ada nilai cadangan di kode,
+ * sehingga perubahan alamat oleh admin langsung berlaku di seluruh halaman.
+ */
+export default function LocationMapSection({ settings, isLoading = false }) {
+  const [copyState, setCopyState] = useState("idle"); // "idle" | "copied" | "failed"
 
-  const fullAddress =
-    settings?.full_address ||
-    "Jl. Asra Gg. Bakti I No.12, Dadok Tunggul Hitam, Kec. Koto Tangah, Kota Padang, Sumatera Barat 25176";
-  const workshopHours = settings?.workshop_hours || "Senin - Minggu: 09.00 - 18.00 WIB";
-  const mapsUrl = settings?.google_maps_url || "https://maps.app.goo.gl/PZNRqv3ecp9t2XKB7";
-  const mapsEmbedUrl = sanitizeEmbedUrl(
-    settings?.google_maps_embed_url ||
-    "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3989.351906491287!2d100.35888087658773!3d-0.8760946353187148!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x2fd4c742ddedda85%3A0x1bd6fb4fe597bf73!2sRajutan%20Shafina%20craft!5e0!3m2!1sid!2sid!4v1795406485891!5m2!1sid!2sid"
+  const fullAddress = settings?.full_address?.trim() || "";
+  const workshopHours = settings?.workshop_hours?.trim() || "";
+  const mapsUrl = settings?.google_maps_url?.trim() || "";
+  const mapsEmbedUrl = sanitizeEmbedUrl(settings?.google_maps_embed_url);
+  const waVisitUrl = buildWhatsappUrl(
+    settings?.whatsapp_number,
+    `Halo Shafina Craft, saya ingin berkunjung ke workshop${fullAddress ? ` di ${fullAddress}` : ""}. Kapan waktu yang pas?`
   );
 
-  const rawPhone = settings?.whatsapp_number || "6282388468668";
-  const cleanPhone = rawPhone.replace(/\D/g, "");
-  const waVisitUrl = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(
-    "Halo Shafina Craft, saya ingin berkunjung ke workshop di Dadok Tunggul Hitam, Padang."
-  )}`;
-
-  // Langkah 2: Salin alamat fisik ke clipboard satu-klik
+  // Langkah 1: Salin alamat dengan umpan balik yang jelas, termasuk saat gagal
   async function handleCopyAddress() {
     try {
       await navigator.clipboard.writeText(fullAddress);
-      setIsCopied(true);
-      setTimeout(() => setIsCopied(false), 2500);
-    } catch (err) {
-      console.error("[LocationMapSection] Gagal menyalin alamat:", err);
+      setCopyState("copied");
+    } catch (error) {
+      console.error("[LocationMapSection.handleCopyAddress] Gagal menyalin alamat:", {
+        errorMessage: error?.message,
+        errorStack: error?.stack,
+      });
+      setCopyState("failed");
+    } finally {
+      setTimeout(() => setCopyState("idle"), 2500);
     }
   }
 
   return (
-    <section id="location" className="py-12 sm:py-16 lg:py-20 bg-[#FFF9F5] border-b border-[#EFE6E9]/60">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6">
-        {/* Header Seksi Bersih (Tanpa Badge Dekoratif Judul Sesuai Aturan AGENTS.md Rule 11) */}
-        <div className="max-w-2xl mb-8 sm:mb-12">
-          <h2 className="font-serif-heading text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-[#2E2427] leading-snug mb-2 sm:mb-3">
-            Workshop Studio di Kota Padang
+    <section id="location" aria-labelledby="location-title" className="py-12 md:py-16 lg:py-20 px-4 sm:px-6 bg-[#FFF9F5]">
+      <div className="max-w-6xl mx-auto">
+        <div className="max-w-2xl mb-8">
+          <h2 id="location-title" className="font-serif-heading text-2xl md:text-3xl lg:text-4xl font-bold text-[#2E2427] leading-snug text-balance">
+            Workshop Kami di Padang
           </h2>
-          <p className="text-sm sm:text-base text-[#6E6266] leading-relaxed">
-            Kunjungi workshop kami di Kota Padang untuk melihat contoh karya rajutan, berkonsultasi langsung mengenai souvenir kustom, atau
-            mengambil pesanan Anda secara mandiri (bebas ongkir).
+          <p className="mt-2 text-sm md:text-[15px] lg:text-base text-[#5E5256] leading-relaxed text-pretty">
+            Lihat contoh karya, diskusikan souvenir acara, atau ambil pesanan sendiri.
           </p>
         </div>
 
-        {/* Layout Split 2-Kolom (Mobile-First 1 Kolom -> Desktop 2 Kolom) */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-stretch">
-          {/* Kolom Informasi Alamat & Aksi Cepat (5 Kolom Desktop) */}
-          <div className="lg:col-span-5 bg-white rounded-3xl p-6 sm:p-8 border border-[#EFE6E9] shadow-xs hover:shadow-sm hover:-translate-y-0.5 transition-all duration-200 flex flex-col justify-between">
-            <div className="space-y-6">
-              {/* Alamat Fisik */}
-              <div className="flex items-start gap-3.5">
-                <div className="w-10 h-10 rounded-xl bg-[#FBF0F2] text-[#B84A5E] flex items-center justify-center shrink-0 mt-0.5">
-                  <MapPin className="w-5 h-5" />
-                </div>
-                <div>
-                  <h3 className="text-sm font-bold text-[#2E2427] uppercase tracking-wider mb-1">
-                    Alamat Workshop
-                  </h3>
-                  <p className="text-xs sm:text-sm text-[#6E6266] leading-relaxed">{fullAddress}</p>
-                </div>
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8">
+          {/* Kolom detail & aksi */}
+          <div className="lg:col-span-5 bg-white rounded-3xl p-5 md:p-7 flex flex-col">
+            {isLoading ? (
+              <div className="space-y-3" aria-hidden="true">
+                <div className="h-4 w-1/3 rounded bg-[#F5EDF0] animate-pulse" />
+                <div className="h-4 w-full rounded bg-[#F5EDF0] animate-pulse" />
+                <div className="h-4 w-2/3 rounded bg-[#F5EDF0] animate-pulse" />
               </div>
-
-              {/* Jam Operasional */}
-              <div className="flex items-start gap-3.5">
-                <div className="w-10 h-10 rounded-xl bg-[#FBF0F2] text-[#B84A5E] flex items-center justify-center shrink-0 mt-0.5">
-                  <Clock className="w-5 h-5" />
+            ) : (
+              <dl className="space-y-5 text-sm md:text-[15px]">
+                {fullAddress && (
+                  <div className="flex gap-3">
+                    <dt className="shrink-0">
+                      <MapPin className="w-5 h-5 mt-0.5 text-[#B84A5E]" aria-hidden="true" />
+                      <span className="sr-only">Alamat workshop</span>
+                    </dt>
+                    <dd className="text-[#2E2427] leading-relaxed">{fullAddress}</dd>
+                  </div>
+                )}
+                {workshopHours && (
+                  <div className="flex gap-3">
+                    <dt className="shrink-0">
+                      <Clock className="w-5 h-5 mt-0.5 text-[#B84A5E]" aria-hidden="true" />
+                      <span className="sr-only">Jam buka</span>
+                    </dt>
+                    <dd className="text-[#2E2427] leading-relaxed">{workshopHours}</dd>
+                  </div>
+                )}
+                <div className="flex gap-3">
+                  <dt className="shrink-0">
+                    <Navigation className="w-5 h-5 mt-0.5 text-[#B84A5E]" aria-hidden="true" />
+                    <span className="sr-only">Pengambilan pesanan</span>
+                  </dt>
+                  <dd className="text-[#5E5256] leading-relaxed">
+                    Pengiriman di Kota Padang gratis, baik diantar ke alamat maupun diambil sendiri di workshop.
+                  </dd>
                 </div>
-                <div>
-                  <h3 className="text-sm font-bold text-[#2E2427] uppercase tracking-wider mb-1">
-                    Jam Buka Workshop
-                  </h3>
-                  <p className="text-xs sm:text-sm text-[#6E6266] leading-relaxed">{workshopHours}</p>
-                </div>
-              </div>
+                {!fullAddress && !workshopHours && (
+                  <p className="text-[#5E5256]">Detail alamat dan jam buka akan dikirim admin saat Anda mengatur kunjungan.</p>
+                )}
+              </dl>
+            )}
 
-              {/* Informasi Ambil Sendiri */}
-              <div className="p-3.5 rounded-2xl bg-[#FFF9F5] border border-[#EFE6E9] text-xs text-[#2E2427] flex items-start gap-2.5">
-                <Navigation className="w-4 h-4 text-[#B84A5E] shrink-0 mt-0.5" />
-                <span>
-                  Bagi pembeli di area Padang, Anda dapat memilih metode <strong>Ambil Sendiri</strong> saat konfirmasi
-                  pesanan untuk menghemat biaya pengiriman.
-                </span>
-              </div>
-            </div>
-
-            {/* 3 Tombol Aksi Terpadu (Salin Alamat, Buka Google Maps, Konfirmasi via WA) */}
-            <div className="mt-8 pt-6 border-t border-[#EFE6E9] space-y-2.5">
-              <div className="flex flex-col sm:flex-row gap-2.5">
-                <button
-                  type="button"
-                  onClick={handleCopyAddress}
-                  className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-xs font-semibold text-[#2E2427] bg-[#FFF9F5] hover:bg-[#FBF0F2] border border-[#EFE6E9] active:scale-[0.98] transition-all cursor-pointer min-h-[44px]"
+            <div className="mt-6 pt-6 border-t border-[#EFE6E9] flex flex-col gap-2.5">
+              {waVisitUrl && (
+                <a
+                  href={waVisitUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center justify-center gap-2 min-h-12 px-4 rounded-xl text-sm lg:text-base font-semibold text-white bg-[#B84A5E] hover:bg-[#9A3849] transition-colors"
                 >
-                  {isCopied ? (
-                    <>
-                      <Check className="w-4 h-4 text-[#137333]" />
-                      <span className="text-[#137333]">Alamat Tersalin!</span>
-                    </>
-                  ) : (
-                    <>
-                      <Copy className="w-4 h-4 text-[#6E6266]" />
-                      <span>Salin Alamat</span>
-                    </>
-                  )}
-                </button>
+                  <FaWhatsapp className="w-5 h-5" />
+                  <span>Atur Jadwal Kunjungan</span>
+                </a>
+              )}
+              <div className="flex flex-col sm:flex-row gap-2.5">
+                {mapsUrl && (
+                  <a
+                    href={mapsUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex-1 inline-flex items-center justify-center gap-2 min-h-12 px-4 rounded-xl text-sm font-semibold text-[#2E2427] bg-white hover:bg-[#FBF0F2] border border-[#E3D5DA] transition-colors"
+                  >
+                    <span>Buka Google Maps</span>
+                    <ExternalLink className="w-4 h-4" />
+                  </a>
+                )}
+                {fullAddress && (
+                  <button
+                    type="button"
+                    onClick={handleCopyAddress}
+                    className="flex-1 inline-flex items-center justify-center gap-2 min-h-12 px-4 rounded-xl text-sm font-semibold text-[#2E2427] bg-white hover:bg-[#FBF0F2] border border-[#E3D5DA] transition-colors cursor-pointer"
+                  >
+                    {copyState === "copied" ? (
+                      <>
+                        <Check className="w-4 h-4 text-[#256B29]" />
+                        <span>Alamat tersalin</span>
+                      </>
+                    ) : copyState === "failed" ? (
+                      <span className="text-[#9A3849]">Gagal menyalin, salin manual</span>
+                    ) : (
+                      <>
+                        <Copy className="w-4 h-4" />
+                        <span>Salin Alamat</span>
+                      </>
+                    )}
+                  </button>
+                )}
+              </div>
+              <p className="sr-only" aria-live="polite">
+                {copyState === "copied" ? "Alamat tersalin" : copyState === "failed" ? "Gagal menyalin alamat" : ""}
+              </p>
+            </div>
+          </div>
 
+          {/* Kolom peta: lapisan cadangan tetap terbaca bila iframe gagal dimuat atau diblokir */}
+          <div className="lg:col-span-7 relative rounded-3xl overflow-hidden bg-[#F5EDF0] min-h-80 md:min-h-96">
+            <div className="absolute inset-0 flex flex-col items-center justify-center text-center p-6">
+              <MapPin className="w-8 h-8 text-[#B84A5E]" aria-hidden="true" />
+              <p className="mt-2 text-sm text-[#5E5256] max-w-xs">{fullAddress || "Peta lokasi workshop"}</p>
+              {mapsUrl && (
                 <a
                   href={mapsUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-xs font-semibold text-white bg-[#B84A5E] hover:bg-[#A33D50] active:scale-[0.98] transition-all shadow-xs min-h-[44px]"
+                  className="mt-3 inline-flex items-center min-h-11 text-sm font-semibold text-[#9A3849] underline underline-offset-4"
                 >
-                  <span>Buka Google Maps</span>
-                  <ExternalLink className="w-3.5 h-3.5" />
+                  Buka di Google Maps
                 </a>
-              </div>
-
-              <a
-                href={waVisitUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-xs font-semibold text-[#1B643A] bg-[#EBF7EE] hover:bg-[#DDF2E2] border border-[#CEEAD6] active:scale-[0.98] transition-all min-h-[44px]"
-              >
-                <FaWhatsapp className="w-4 h-4 text-[#25D366]" />
-                <span>Konfirmasi Rencana Kunjungan via WhatsApp</span>
-              </a>
+              )}
             </div>
-          </div>
-
-          {/* Kolom Peta Google Maps Interaktif (7 Kolom Desktop) */}
-          <div className="lg:col-span-7 bg-white rounded-3xl border border-[#EFE6E9] shadow-xs overflow-hidden min-h-[320px] sm:min-h-[380px] lg:min-h-[420px] relative">
-            <iframe
-              src={mapsEmbedUrl}
-              title="Peta Lokasi Workshop Shafina Craft Padang"
-              className="w-full h-full min-h-[320px] sm:min-h-[380px] lg:min-h-[420px] border-0"
-              loading="lazy"
-              referrerPolicy="no-referrer-when-downgrade"
-            />
+            {mapsEmbedUrl && (
+              <iframe
+                src={mapsEmbedUrl}
+                title="Peta lokasi workshop Shafina Craft"
+                className="relative w-full h-full min-h-80 md:min-h-96 border-0"
+                loading="lazy"
+                referrerPolicy="no-referrer-when-downgrade"
+              />
+            )}
           </div>
         </div>
       </div>

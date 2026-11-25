@@ -1,4 +1,5 @@
 import { supabase } from "./client";
+import { toFriendlyDbError } from "../utils/dbErrorMessage";
 
 /**
  * Layanan Query Supabase untuk Manajemen Kategori Kriya Shafina Craft
@@ -70,8 +71,12 @@ export async function addCategory(categoryPayload) {
     if (error) throw error;
     return data;
   } catch (error) {
-    console.error("[addCategory] Gagal menambahkan kategori:", error);
-    throw new Error(error?.message || "Gagal menyimpan kategori baru. Periksa isian data Anda.", { cause: error });
+    throw toFriendlyDbError(error, {
+      sourceTag: "addCategory",
+      payload: categoryPayload,
+      fallbackMessage: "Kategori baru belum berhasil disimpan. Silakan coba lagi.",
+      duplicateMessage: "Kategori dengan nama ini sudah ada. Gunakan nama lain.",
+    });
   }
 }
 
@@ -123,8 +128,11 @@ export async function updateCategory(categoryId, updatedFields) {
     if (error) throw error;
     return data;
   } catch (error) {
-    console.error("[updateCategory] Gagal memperbarui kategori:", error);
-    throw new Error(error?.message || "Gagal memperbarui kategori.", { cause: error });
+    throw toFriendlyDbError(error, {
+      sourceTag: "updateCategory",
+      payload: { categoryId, updatedFields },
+      fallbackMessage: "Perubahan kategori belum berhasil disimpan. Silakan coba lagi.",
+    });
   }
 }
 
@@ -135,7 +143,11 @@ export async function deleteCategory(categoryId) {
     if (error) throw error;
     return true;
   } catch (error) {
-    console.error("[deleteCategory] Gagal menghapus kategori:", error);
-    throw new Error(error?.message || "Gagal menghapus kategori.", { cause: error });
+    throw toFriendlyDbError(error, {
+      sourceTag: "deleteCategory",
+      payload: { categoryId },
+      fallbackMessage: "Kategori belum berhasil dihapus. Silakan coba lagi.",
+      inUseMessage: "Kategori ini masih dipakai oleh produk atau subkategori. Pindahkan produknya dulu, lalu hapus lagi.",
+    });
   }
 }

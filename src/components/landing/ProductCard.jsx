@@ -1,177 +1,112 @@
-import { ShoppingBag, Star, Sparkles, MessageCircle } from "lucide-react";
+import { ShoppingBag, Star, Sparkles } from "lucide-react";
 import { FaWhatsapp } from "react-icons/fa6";
 import { LazyLoadImage } from "react-lazy-load-image-component";
-import { motion } from "motion/react";
 import { formatRupiah } from "../../lib/utils/whatsapp";
 
-// Langkah 1: Helper label kategori berbahasa Indonesia yang bersahabat
-function getCategoryLabel(category) {
-  switch (category) {
-    case "crochet":
-      return "Kriya Rajutan";
-    case "accessories":
-      return "Aksesoris Cantik";
-    case "souvenir":
-      return "Souvenir Handmade";
-    default:
-      return "Kriya Studio";
-  }
-}
-
 /**
- * Komponen Kartu Produk Kriya Shafina Craft
- * Mendukung Model Hybrid Adaptif (Harga Transparan vs Konsultasi Desain WhatsApp)
+ * Kartu Produk Kriya Shafina Craft (Model Katalog Hybrid Adaptif)
+ * - Harga tampil: tombol "Pesan" membuka rincian pesanan + tombol keranjang 44px.
+ * - Harga disembunyikan: tombol "Tanya Harga" langsung ke WhatsApp.
+ * Mobile-first: kartu dirancang untuk grid 2 kolom di layar 360-414px tanpa elemen terpotong.
  */
-export default function ProductCard({
-  product,
-  catalogMode = "hybrid",
-  onOrder,
-  onAddToCart,
-  onInquiry,
-}) {
+export default function ProductCard({ product, catalogMode = "hybrid", onOrder, onAddToCart, onInquiry }) {
   if (!product) return null;
 
-  // Langkah 2: Evaluasi mode tampilan harga (Hybrid Logic)
-  // Harga disembunyikan jika mode toko 'gallery', atau centang hide_price aktif, atau harga = 0
-  const isPriceHidden =
-    catalogMode === "gallery" ||
-    Boolean(product.hide_price) ||
-    Number(product.price) === 0;
-
+  // Langkah 1: Tentukan mode harga (galeri / sembunyikan harga / harga 0 = konsultasi)
+  const isPriceHidden = catalogMode === "gallery" || Boolean(product.hide_price) || Number(product.price) === 0;
   const isReady = product.status === "ready";
-  const poDays = product.po_duration_days || (product.category === "crochet" ? 30 : 14);
+
+  // Langkah 2: Durasi PO sudah diselesaikan halaman induk (productMeta.js); tanpa data, tidak mengarang angka
+  const poDays = Number(product.po_duration_days) > 0 ? Number(product.po_duration_days) : null;
+  const categoryName = product.category_name || "";
 
   return (
-    <motion.article
-      whileHover={{ y: -4 }}
-      transition={{ type: "spring", damping: 25, stiffness: 300 }}
-      className="bg-white rounded-2xl border border-[#EFE6E9] shadow-xs hover:shadow-md transition-shadow overflow-hidden flex flex-col h-full group"
-    >
-      {/* =========================================================================
-          BAGIAN 1: FOTO PRODUK DENGAN BADGE STATUS & KURASI
-          ========================================================================= */}
-      <div className="relative aspect-square w-full bg-[#FAF6F7] overflow-hidden">
+    <article className="group bg-white rounded-2xl border border-[#EFE6E9] overflow-hidden flex flex-col h-full transition-shadow duration-300 hover:shadow-[0_12px_28px_-18px_rgba(46,36,39,0.45)]">
+      {/* Foto & badge */}
+      <div className="relative aspect-square w-full bg-[#F5EDF0] overflow-hidden">
         {product.image_url ? (
           <LazyLoadImage
             src={product.image_url}
             alt={product.name}
-            // effect="blur"
-            wrapperClassName="w-full h-full"
-            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+            wrapperClassName="!block w-full h-full"
+            className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100"
           />
         ) : (
-          <div className="w-full h-full flex flex-col items-center justify-center text-[#B3A4A9] p-4 text-center">
-            <Sparkles className="w-8 h-8 mb-1 stroke-1" />
-            <span className="text-[11px]">Foto Segera Hadir</span>
+          <div className="w-full h-full flex flex-col items-center justify-center text-[#8A7C80] p-4 text-center">
+            <Sparkles className="w-7 h-7 mb-1 stroke-1" aria-hidden="true" />
+            <span className="text-xs">Foto segera hadir</span>
           </div>
         )}
 
-        {/* Badge Status Ketersediaan (Pojok Kiri Atas) */}
-        <div className="absolute top-2.5 left-2.5 flex flex-col gap-1 items-start">
-          {isReady ? (
-            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] sm:text-[11px] font-semibold bg-[#E8F5E9] text-[#2E7D32] border border-[#C8E6C9] shadow-2xs backdrop-blur-xs">
-              Ready Stock
-            </span>
-          ) : (
-            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] sm:text-[11px] font-semibold bg-[#F3E8F5] text-[#7B4D7B] border border-[#E6D4E9] shadow-2xs backdrop-blur-xs">
-              PO ~{poDays} Hari
-            </span>
-          )}
-        </div>
-
-        {/* Badge Kurasi Admin Terfavorit (Pojok Kanan Atas) */}
+        {/* Badge status (kiri atas). Terfavorit di kanan atas: ikon saja di ponsel agar tidak bertabrakan */}
+        <span
+          className={`absolute top-2 left-2 inline-flex items-center px-2 py-0.5 rounded-full text-[11px] md:text-xs font-semibold border ${
+            isReady ? "bg-[#E8F5E9] text-[#256B29] border-[#C8E6C9]" : "bg-[#F3E8F5] text-[#6A3F6A] border-[#E6D4E9]"
+          }`}
+        >
+          {isReady ? "Ready" : poDays ? `PO ~${poDays} hari` : "Pre-Order"}
+        </span>
         {product.is_featured && (
-          <div className="absolute top-2.5 right-2.5">
-            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] sm:text-[11px] font-semibold bg-white/95 text-[#B84A5E] border border-[#F3D9DE] shadow-2xs backdrop-blur-xs">
-              <Star className="w-3 h-3 fill-amber-400 text-amber-400" />
-              <span>Terfavorit</span>
-            </span>
-          </div>
+          <span className="absolute top-2 right-2 inline-flex items-center gap-1 h-6 min-w-6 justify-center px-1.5 md:px-2 rounded-full text-[11px] md:text-xs font-semibold bg-white/95 text-[#9A3849] border border-[#F3D9DE]">
+            <Star className="w-3 h-3 fill-[#B84A5E] text-[#B84A5E]" aria-hidden="true" />
+            <span className="sr-only md:not-sr-only">Terfavorit</span>
+          </span>
         )}
       </div>
 
-      {/* =========================================================================
-          BAGIAN 2: INFORMASI PRODUK & DESKRIPSI
-          ========================================================================= */}
-      <div className="flex-1 flex flex-col justify-between p-3.5 sm:p-4">
-        <div>
-          <span className="text-[11px] font-medium text-[#8C8084] block mb-1">
-            {getCategoryLabel(product.category)}
-          </span>
+      {/* Info produk */}
+      <div className="flex-1 flex flex-col p-3 md:p-4">
+        {categoryName && <span className="text-[11px] md:text-xs font-medium text-[#5E5256] mb-0.5">{categoryName}</span>}
+        <h3 className="font-serif-heading text-sm sm:text-base lg:text-lg font-semibold text-[#2E2427] leading-snug line-clamp-2">
+          {product.name}
+        </h3>
+        {product.description && (
+          <p className="hidden md:block text-sm text-[#5E5256] line-clamp-2 mt-1 leading-relaxed">{product.description}</p>
+        )}
 
-          <h3 className="font-serif-heading text-sm sm:text-base font-bold text-[#2E2427] leading-snug line-clamp-2 group-hover:text-[#B84A5E] transition-colors">
-            {product.name}
-          </h3>
-
-          {product.description && (
-            <p className="text-[11px] sm:text-xs text-[#75676B] line-clamp-2 mt-1 leading-relaxed">
-              {product.description}
-            </p>
-          )}
-        </div>
-
-        {/* =========================================================================
-            BAGIAN 3: AREA HARGA & AKSI (HYBRID ADAPTIF)
-            ========================================================================= */}
-        <div className="mt-3.5 pt-2.5 border-t border-[#F5EDF0] flex flex-col gap-2.5">
+        {/* Harga & aksi */}
+        <div className="mt-auto pt-3">
           {isPriceHidden ? (
-            /* Mode A: Harga Kustom Konsultasi (Ala Galeri Portofolio) */
-            <div className="space-y-2">
-              <div className="flex items-center justify-between">
-                <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-medium bg-[#FBF0F2] text-[#B84A5E] border border-[#F3D9DE]">
-                  Harga Kustom Konsultasi
-                </span>
-              </div>
-
+            <>
+              <p className="text-xs md:text-sm font-medium text-[#9A3849] mb-2">Harga sesuai konsultasi</p>
               <button
                 type="button"
                 onClick={() => onInquiry?.(product)}
-                className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-white bg-[#B84A5E] hover:bg-[#A33D50] active:scale-[0.98] transition-all cursor-pointer shadow-xs min-h-[38px]"
+                className="w-full inline-flex items-center justify-center gap-1.5 min-h-11 px-3 rounded-xl text-sm font-semibold text-white bg-[#B84A5E] hover:bg-[#9A3849] active:scale-[0.98] transition-[background-color,transform] duration-200 cursor-pointer"
               >
-                <FaWhatsapp className="w-3.5 h-3.5 text-[#25D366]" />
-                <span>Tanya Pengrajin di WA</span>
+                <FaWhatsapp className="w-4 h-4 shrink-0" />
+                <span>Tanya Harga</span>
               </button>
-            </div>
+            </>
           ) : (
-            /* Mode B: Harga Transparan & Keranjang (Ala Toko E-Commerce) */
-            <div>
-              <div className="mb-2">
+            <>
+              <p className="mb-2 leading-tight">
                 {product.is_starting_price && (
-                  <span className="text-[10px] text-[#8C8084] block font-medium -mb-0.5">
-                    Mulai dari
-                  </span>
+                  <span className="block text-[11px] md:text-xs text-[#5E5256] font-medium">Mulai dari</span>
                 )}
-                <span className="text-sm sm:text-base font-bold text-[#B84A5E] tabular-nums">
-                  {formatRupiah(product.price)}
-                </span>
-              </div>
-
-              <div className="grid grid-cols-5 gap-1.5 sm:gap-2">
-                {/* Tombol Pesan Langsung / Custom */}
+                <span className="text-sm sm:text-base font-bold text-[#9A3849] tabular-nums">{formatRupiah(product.price)}</span>
+              </p>
+              <div className="flex gap-1.5 sm:gap-2">
                 <button
                   type="button"
                   onClick={() => onOrder?.(product)}
-                  className="col-span-4 inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl text-xs font-semibold text-white bg-[#B84A5E] hover:bg-[#A33D50] active:scale-[0.98] transition-all cursor-pointer shadow-xs min-h-[38px]"
+                  className="flex-1 min-w-0 inline-flex items-center justify-center min-h-11 px-2 rounded-xl text-sm font-semibold text-white bg-[#B84A5E] hover:bg-[#9A3849] active:scale-[0.98] transition-[background-color,transform] duration-200 cursor-pointer"
                 >
-                  <MessageCircle className="w-3.5 h-3.5 shrink-0" />
-                  <span className="truncate">{isReady ? "Pesan Langsung" : "Pesan Custom PO"}</span>
+                  <span className="truncate">Pesan</span>
                 </button>
-
-                {/* Tombol Tambah ke Keranjang */}
                 <button
                   type="button"
                   onClick={() => onAddToCart?.(product)}
-                  title="Tambah ke Keranjang Belanja"
-                  aria-label={`Tambah ${product.name} ke keranjang belanja`}
-                  className="col-span-1 inline-flex items-center justify-center p-2 rounded-xl text-[#B84A5E] bg-[#FBF0F2] hover:bg-[#F3D9DE] border border-[#F3D9DE] active:scale-[0.98] transition-all cursor-pointer min-h-[38px]"
+                  aria-label={`Tambah ${product.name} ke keranjang`}
+                  className="shrink-0 w-11 h-11 inline-flex items-center justify-center rounded-xl text-[#9A3849] bg-[#FBF0F2] hover:bg-[#F3D9DE] border border-[#F3D9DE] active:scale-[0.98] transition-[background-color,transform] duration-200 cursor-pointer"
                 >
-                  <ShoppingBag className="w-3.5 h-3.5" />
+                  <ShoppingBag className="w-4 h-4" />
                 </button>
               </div>
-            </div>
+            </>
           )}
         </div>
       </div>
-    </motion.article>
+    </article>
   );
 }
