@@ -1,0 +1,11 @@
+{
+ "page": "dist/index.html",
+ "url": null,
+ "root": "dist",
+ "kind": "place",
+ "category": "kriya dan rajutan handmade",
+ "primary": "Konsultasi Desain Custom",
+ "rounds": 3,
+ "start": "2026-11-23T04:59:28.888Z",
+ "by": "gate.mjs --start"
+}

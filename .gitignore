@@ -27,8 +27,4 @@ dist-ssr
 *.sw?
 
 # AI Agent Skills & Local Tools
-.agents/
-.taste-skill/
-unslop/
 skills-lock.json
-.claude
