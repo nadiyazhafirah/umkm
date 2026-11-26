@@ -57,7 +57,7 @@ Sistem menerapkan arsitektur Multi-Page dengan routing deklaratif React Router:
 
 #### A. Beranda Publik (HomePage — `/`)
 Menerapkan alur Storytelling 7 Bab Kompak yang mengalir secara alami (*Compact Artisanal Storytelling Arc*):
-- **Bab 1 - Hero Section & Branding:** Headline puitis Fraunces *"Setiap Simpul Dirajut dengan Hati, Menemani Setiap Cerita"*, lalu foto karya asli langsung di bawah judul pada layar ponsel (slide unggahan admin, atau foto produk asli sebagai cadangan) dengan cross-fade halus, subjudul ringkas, tombol aksi ganda (*"Jelajahi Koleksi"* dan *"Konsultasi Desain Custom"*), tiga keunggulan ringkas, serta motif baris rajutan SVG (`StitchDivider`) sebagai penutup.
+- **Bab 1 - Hero Section & Branding:** Headline puitis Fraunces *"Setiap Simpul Dirajut dengan Hati, Menemani Setiap Cerita"*, lalu slideshow foto langsung di bawah judul pada layar ponsel dengan cross-fade halus yang hanya tampil bila admin sudah menambah slide (bila kosong, bagian foto disembunyikan sama sekali dan teks Hero memakai lebar penuh), subjudul ringkas, tombol aksi ganda (*"Jelajahi Koleksi"* dan *"Konsultasi Desain Custom"*), tiga keunggulan ringkas, serta motif baris rajutan SVG (`StitchDivider`) sebagai penutup.
 - **Bab 2 - Seksi Koleksi Pilihan Berharga Nyata (FeaturedProductsSection):** Grid 3-6 produk kurasi terbaik langsung di halaman Beranda dengan harga Rupiah pasti, status ketersediaan, serta tombol aksi ganda (Pesan Modal & Keranjang Cepat).
 - **Bab 3 - Seksi Ulasan & Kepuasan Pelanggan (Testimonials):** Carousel interaktif ulasan pembeli asli dengan auto-play 4 detik, pause on hover/touch, swipe gesture di smartphone, rating bintang SVG, nama pemesan, kota asal, serta tombol formulir input ulasan mandiri bagi customer (`CustomerReviewModal` dengan dropdown produk/ketik manual dan unggah foto WebP) yang dimoderasi oleh admin.
 - **Bab 4 - Seksi Cara Pemesanan & Alur Custom (HowToOrderSection):** Tab interaktif 2-mode:
@@ -80,8 +80,8 @@ Mengadopsi tata letak etalase langsung (*Direct Product Grid*) tanpa hambatan 2-
 - **Kondisi Memuat & Gagal:** Skeleton kartu saat memuat; pesan ramah dengan tombol *"Coba Lagi"* bila data gagal dimuat (dibedakan dari kondisi kosong).
 - **Penutup Tunggal:** Satu blok *"Tidak menemukan model yang dicari?"* berisi tombol Konsultasi Desain Custom, tautan pesanan souvenir acara (`/#souvenir-acara`), dan tautan ke `/galeri` (menggantikan dua banner terpisah dan label kecil di atas judul banner).
 
-#### C. Halaman Galeri Karya & Pesanan (GalleryPage — `/galeri`)
-- **Sumber Data Jujur (Penanda Portofolio):** Admin menandai produk sebagai karya pesanan pelanggan lewat kolom `is_portfolio` dan keterangan singkat `portfolio_caption` (misal *"Souvenir aqiqah 80 pcs, warna sage"*) di form produk admin. Bila minimal satu produk ditandai, halaman berjudul *"Galeri Pesanan"* dan hanya menampilkan karya tersebut. Bila belum ada, halaman berjudul *"Galeri Karya"* dan menampilkan foto karya dari katalog tanpa mengklaim sebagai arsip pesanan pelanggan.
+#### C. Halaman Galeri Karya (GalleryPage — `/galeri`)
+- **Sumber Data Gabungan:** Halaman berjudul *"Galeri Karya"* menampilkan (1) foto pesanan custom dari tabel `gallery_items` (judul, keterangan singkat misal *"Souvenir aqiqah 80 pcs, warna sage"*, kategori opsional; dikelola di menu Admin > Galeri) lebih dulu dengan keterangan *"Pesanan custom"*, lalu (2) seluruh foto produk katalog. Pesanan custom tidak pernah tampil di `/katalog`, sehingga tidak ikut dijual. Subjudul hanya menyebut pesanan custom pelanggan bila memang ada fotonya. Estimasi PO pesanan serupa mengikuti durasi standar kategorinya.
 - Filter pills horizontal responsif: *Semua* dan tombol kategori dinamis dari database lengkap dengan counter foto (disembunyikan selama memuat).
 - **Tata Letak Masonry Grid ala Pinterest (Multi-Device):** CSS columns responsif (2 kolom HP, 3 kolom Tablet, 4 kolom Desktop) yang mempertahankan rasio alami foto. Setiap ubin adalah `<button>` yang bisa difokus keyboard, memesan tinggi minimum dengan skeleton sampai foto termuat (mencegah layout melompat), dan menampilkan keterangan karya di bawah foto (bukan hanya saat hover).
 - **Lightbox Layar Penuh:**
@@ -241,8 +241,8 @@ Halaman khusus pengelola untuk mengontrol seluruh data operasional bisnis dan ko
 - **Tab 1: Tampilan Beranda & Seksi (`home_sections`):**
   - Teks Headline utama (font Fraunces), Sub-headline / Pengantar studio.
   - Teks tombol aksi CTA 1 ("Jelajahi Katalog") dan CTA 2 ("Konsultasi Custom").
-  - Manajemen Slideshow Foto Hero (upload WebP, judul slide, badge atas, badge bawah).
-  - Judul & Subjudul dinamis untuk seluruh seksi Beranda: Seksi Koleksi Pilihan, Cerita & Ulasan, Cara Pemesanan, Tanya Jawab (FAQ), dan Workshop Studio.
+  - Manajemen Foto Slide Beranda: foto dipilih dari katalog yang sudah ada ("Pilih dari Katalog", file disalin ke folder `hero-slides/` agar slide dan produk tidak saling bergantung) atau diunggah baru (WebP), ditambah keterangan foto (otomatis diisi nama produk bila kosong) dan satu label kecil opsional di pojok foto. Penghapusan slide wajib dikonfirmasi dan baru berlaku setelah Simpan.
+  - Judul & Subjudul dinamis (setiap isian berlabel terlihat "Judul seksi" dan "Deskripsi singkat") untuk seluruh seksi Beranda: Seksi Koleksi Pilihan, Cerita & Ulasan, Cara Pemesanan, Tanya Jawab (FAQ), dan Workshop Studio.
 - **Tab 2: Navbar & Footer (`navbar_footer`):**
   - Nama Brand studio (default: "Shafina Craft").
   - Subtitle Slogan Navbar (default: "Kriya & Rajutan Padang").
@@ -253,12 +253,13 @@ Halaman khusus pengelola untuk mengontrol seluruh data operasional bisnis dan ko
 - **Tab 3: Workshop Studio & Kontak (`workshop_contact`):**
   - Alamat Fisik Lengkap Workshop Padang (100% dinamis, nilai default: Jl. Asra Gg. Bakti I No.12, Dadok Tunggul Hitam, Kec. Koto Tangah, Kota Padang, Sumatera Barat 25176).
   - Nama Kota (default: "Kota Padang").
-  - Nomor WhatsApp Utama & Cadangan.
-  - Tautan URL Google Maps navigasi langsung dan URL Iframe Embed Google Maps.
+  - Satu Nomor WhatsApp toko yang divalidasi (format 08xx/62xx) dengan pratinjau dan tautan uji; penyimpanan diblokir bila nomor tidak valid.
+  - Tautan Google Maps (dari tombol Bagikan) dan kode "Sematkan peta"; keduanya divalidasi sebelum disimpan.
   - Jam operasional studio kriya.
 - **Tab 4: Aturan Pre-Order & Rekening (`po_rules_bank`):**
   - Pilihan Mode Tampilan Katalog Toko (Model Bisnis): *Hybrid Adaptif*, *Toko E-Commerce*, atau *Galeri Portofolio*.
-  - Persentase minimal Down Payment / DP (default: 20%).
+  - Down Payment / DP ditampilkan tetap 20% sebagai aturan usaha (tidak dapat diubah dari dashboard).
+  - Lama pengerjaan PO per kategori ditampilkan sebagai satu isian untuk setiap kategori yang dibuat admin di menu Kategori (tersimpan di `categories.default_po_days`), bukan tiga isian tetap Rajutan/Aksesoris/Souvenir.
   - Estimasi Default Durasi PO per Kategori (Rajutan ~30 hari, Aksesoris ~14 hari, Souvenir ~14 hari).
   - Cakupan wilayah Gratis Ongkir (default: "Sekitaran Kota Padang").
   - Daftar Rekening Bank Transfer resmi (Bank BCA, Mandiri, BRI, BNI, BSI, dll.) untuk pembayaran DP.
@@ -267,12 +268,12 @@ Halaman khusus pengelola untuk mengontrol seluruh data operasional bisnis dan ko
 Halaman khusus bagi pemilik usaha untuk mengelola ulasan kepuasan pelanggan yang tampil di landing page publik:
 - **Daftar Testimoni:** Melihat seluruh testimoni masuk dengan ringkasan nama pembeli, rating bintang, cuplikan ulasan, tanggal, dan status aktif.
 - **Tambah Testimoni Baru:**
-  - Form nama pelanggan dan kota asal (misal: "Padang", "Bukittinggi", "Jakarta").
+  - Form nama pelanggan dan kota asal opsional (misal: "Padang", "Bukittinggi", "Jakarta"); bila kosong, kota tidak ditampilkan (tanpa isian otomatis "Kota Padang").
   - Skor rating ulasan (skala bintang 1 sampai 5).
   - Teks ulasan / feedback kepuasan produk kriya/rajutan.
   - Keterangan produk yang dibeli (opsional).
   - Upload foto profil pembeli atau screenshot bukti kepuasan dari chat WhatsApp / media sosial ke Supabase Storage.
-- **Edit & Moderasi:** Mengoreksi teks atau memperbarui status testimoni sewaktu-waktu.
+- **Edit & Moderasi:** Mengoreksi teks atau memperbarui status testimoni sewaktu-waktu. Bila ada ulasan baru, halaman terbuka langsung di tab "Menunggu" dengan tombol utama 44px "Setujui & Tampilkan"; jumlah ulasan menunggu tampil sebagai badge di navigasi admin.
 - **Kontrol Publikasi:**
   - Switch `isActive`: Menentukan apakah ulasan tampil di landing page publik.
   - Switch `isFeatured`: Menjadikan ulasan tampil di deretan terdepan / carousel utama.
@@ -280,10 +281,26 @@ Halaman khusus bagi pemilik usaha untuk mengelola ulasan kepuasan pelanggan yang
 
 #### F. Manajemen Tanya Jawab / FAQ (FAQ Management / CRUD)
 Halaman khusus bagi pemilik usaha untuk menambah, mengedit, dan mengatur butir tanya jawab yang tampil pada accordion FAQ di landing page publik (`src/pages/admin/AdminFaqsPage.jsx`):
-- **Daftar FAQ:** Menampilkan seluruh pertanyaan dan jawaban dengan nomor urut tampilan (*display order*) dan switch status aktif.
-- **Tambah / Edit FAQ:** Form pertanyaan (`question`), jawaban lengkap (`answer`), urutan angka (`display_order`), dan status publikasi (`is_active`).
-- **Urutan Tampilan:** Memungkinkan admin menaikkan pertanyaan yang paling mendesak/sering ditanyakan ke posisi paling atas.
+- **Daftar FAQ:** Menampilkan seluruh pertanyaan, jawaban ringkas 2 baris (ketuk untuk membaca semua), penanda "Tampil di Beranda" untuk 3 FAQ aktif teratas, dan tombol Tampilkan/Sembunyikan.
+- **Tambah / Edit FAQ:** Form pertanyaan (`question`), jawaban lengkap (`answer`), dan status publikasi (`is_active`). `display_order` tidak diketik manual: FAQ baru otomatis ditempatkan di urutan terakhir.
+- **Urutan Tampilan:** Tombol naik/turun 44px; urutan dinormalkan menjadi 1..n sehingga tidak ada nomor ganda.
 - **Hapus FAQ:** Menghapus butir FAQ yang sudah usang atau tidak relevan lagi.
+
+#### F.1. Manajemen Galeri Pesanan (AdminGalleryPage — `/admin/gallery`)
+- **Daftar Foto:** Grid kartu foto (2 kolom HP, 3 tablet, 4 desktop) berisi judul, kategori, keterangan, tombol naik/turun 44px, Edit, Hapus, dan Tampilkan/Sembunyikan dengan toast Urungkan.
+- **Tambah / Edit:** Satu entri = satu foto. Foto diunggah dari galeri HP atau dipilih dari katalog ("Pilih dari Katalog", file disalin ke folder `gallery/`), lalu judul pesanan, keterangan opsional, kategori opsional, dan status tampil. Foto baru otomatis di urutan terakhir.
+- **Hapus:** Konfirmasi bernama; file foto di Storage ikut dihapus.
+- **Pindahkan Data Lama:** Bila masih ada produk berpenanda lama `is_portfolio`, halaman menampilkan tombol "Pindahkan" yang menyalin foto & keterangannya ke Galeri lalu melepas penandanya. Produk tetap ada di katalog.
+
+#### G. Pola Interaksi Seragam Dashboard Admin
+- **Perubahan Cepat dengan Urungkan:** Toggle status (Ready/PO, tampil/sembunyi, unggulan, setujui ulasan) disimpan langsung dan memunculkan toast 6 detik dengan tombol "Urungkan"; bila gagal, tampilan dikembalikan dan pesan ramah ditampilkan.
+- **Konfirmasi Hapus Bernama:** Setiap penghapusan memakai dialog yang menyebut nama item; error penghapusan tampil di dalam dialog.
+- **Perlindungan Isian Belum Disimpan:** Modal form menanyakan "Buang perubahan?" sebelum ditutup; halaman Pengaturan memperingatkan saat tab peramban ditutup sebelum menyimpan.
+- **Pengaturan dari Server Saja:** Pengaturan Usaha tidak disimpan di localStorage; status "Tersimpan ke server" atau pesan gagal selalu ditampilkan secara jujur.
+- **Notifikasi Simpan Seragam:** Hasil simpan Pengaturan (berhasil maupun gagal validasi/server) tampil sebagai toast yang sama dengan halaman Produk, Kategori, Ulasan, dan FAQ.
+- **Foto Tidak Menumpuk:** Foto yang diganti atau dihapus di formulir dihapus dari Supabase Storage setelah simpan berhasil; unggahan di formulir yang dibatalkan ikut dihapus; menghapus produk, kategori, atau ulasan ikut menghapus fotonya.
+- **Navigasi Ponsel Ringkas:** Navigasi bawah admin di HP hanya 4 tab (Produk, Galeri, Ulasan, Lainnya). Menu yang jarang dipakai (Kategori, FAQ, Pengaturan) beserta Lihat Etalase dan Keluar ada di lembar "Lainnya", sehingga label tidak perlu disingkat dan target sentuh lega.
+- **Istilah Ramah Pemilik:** Slug dibuat otomatis dan tersembunyi di "Pengaturan lanjutan"; tab Subkategori diberi label "Jenis Produk".
 
 ---
 

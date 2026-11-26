@@ -7,33 +7,20 @@ import StitchDivider from "./StitchDivider";
 const DEFAULT_HERO_SUBTITLE =
   "Rajutan, aksesoris, dan souvenir buatan tangan dari workshop kami di Padang. Pilih yang siap kirim, atau pesan custom warna dan nama.";
 
-// Langkah 1: Susun daftar foto hero.
-// Prioritas: slide yang diunggah admin, lalu foto produk asli (terfavorit lebih dulu) sebagai cadangan.
-function buildHeroPhotos(settings, products) {
+// Langkah 1: Susun daftar foto hero HANYA dari slide yang ditambahkan admin.
+// Bila admin belum menambah slide, daftar kosong dan bagian foto tidak ditampilkan sama sekali
+// (tanpa foto produk cadangan, tanpa kotak kosong).
+function buildHeroPhotos(settings) {
   const adminSlides = Array.isArray(settings?.hero_slides)
     ? settings.hero_slides.filter((slide) => slide?.imageUrl)
     : [];
-  if (adminSlides.length > 0) {
-    return adminSlides.map((slide, index) => ({
-      id: slide.id || `slide-${index}`,
-      imageUrl: slide.imageUrl,
-      title: slide.title || "",
-      // Label pojok hanya tampil bila admin benar-benar mengisinya (tanpa teks bawaan)
-      topBadge: slide.topBadge || "",
-      altText: slide.title || "Karya rajutan handmade Shafina Craft",
-    }));
-  }
-
-  const productsWithPhoto = products.filter((product) => product.image_url);
-  const featuredFirst = [
-    ...productsWithPhoto.filter((product) => product.is_featured),
-    ...productsWithPhoto.filter((product) => !product.is_featured),
-  ];
-  return featuredFirst.slice(0, 4).map((product) => ({
-    id: `product-${product.id}`,
-    imageUrl: product.image_url,
-    title: product.name,
-    altText: product.name,
+  return adminSlides.map((slide, index) => ({
+    id: slide.id || `slide-${index}`,
+    imageUrl: slide.imageUrl,
+    title: slide.title || "",
+    // Label pojok hanya tampil bila admin benar-benar mengisinya (tanpa teks bawaan)
+    topBadge: slide.topBadge || "",
+    altText: slide.title || "Karya rajutan handmade Shafina Craft",
   }));
 }
 
@@ -42,9 +29,13 @@ function buildHeroPhotos(settings, products) {
  * Urutan di ponsel: Judul -> Foto karya asli -> Subjudul -> Tombol aksi -> Tiga keunggulan ringkas.
  * Di desktop, foto berpindah ke kolom kanan.
  */
-export default function HeroSection({ onOpenCustomModal, settings, products = [], isLoading = false }) {
-  const photos = buildHeroPhotos(settings, products);
+export default function HeroSection({ onOpenCustomModal, settings, isLoading = false }) {
+  const photos = buildHeroPhotos(settings);
   const hasPhotos = photos.length > 0;
+  // Kolom foto hanya ada saat pengaturan masih dimuat (kerangka) atau admin punya slide
+  const showPhotoColumn = isLoading || hasPhotos;
+  // Tanpa foto, blok teks memakai lebar penuh (maks ~3/4 di desktop) agar tidak ada ruang kosong
+  const textColumnClass = showPhotoColumn ? "lg:col-span-7" : "lg:col-span-9";
   const shouldReduceMotion = useReducedMotion();
 
   const [currentSlideIndex, setCurrentSlideIndex] = useState(0);
@@ -101,11 +92,12 @@ export default function HeroSection({ onOpenCustomModal, settings, products = []
       <div className="max-w-6xl mx-auto px-4 sm:px-6 pb-10 sm:pb-14 lg:pb-20">
         <div className="grid grid-cols-1 lg:grid-cols-12 lg:gap-x-12 lg:items-center">
           {/* Judul Utama (Display Headline Fraunces) */}
-          <h1 className="lg:col-span-7 lg:row-start-1 font-serif-heading text-3xl md:text-4xl lg:text-5xl font-bold tracking-tight text-[#2E2427] leading-tight text-balance">
+          <h1 className={`${textColumnClass} lg:row-start-1 font-serif-heading text-3xl md:text-4xl lg:text-5xl font-bold tracking-tight text-[#2E2427] leading-tight text-balance`}>
             {settings?.hero_headline || "Setiap Simpul Dirajut dengan Hati, Menemani Setiap Cerita"}
           </h1>
 
           {/* Visual Hero: foto karya asli (tampil kedua di ponsel, kolom kanan di desktop) */}
+          {showPhotoColumn && (
           <div className="mt-5 lg:mt-0 lg:col-span-5 lg:col-start-8 lg:row-start-1 lg:row-span-4">
             {isLoading && !hasPhotos ? (
               <div className="aspect-4/3 lg:aspect-4/5 rounded-3xl bg-[#F5EDF0] animate-pulse" aria-hidden="true" />
@@ -183,14 +175,15 @@ export default function HeroSection({ onOpenCustomModal, settings, products = []
               </div>
             ) : null}
           </div>
+          )}
 
           {/* Subjudul ringkas */}
-          <p className="mt-5 lg:mt-5 lg:col-span-7 lg:row-start-2 text-[15px] md:text-base lg:text-lg text-[#5E5256] leading-relaxed max-w-xl">
+          <p className={`mt-5 lg:mt-5 ${textColumnClass} lg:row-start-2 text-[15px] md:text-base lg:text-lg text-[#5E5256] leading-relaxed max-w-xl`}>
             {settings?.hero_subtitle || DEFAULT_HERO_SUBTITLE}
           </p>
 
           {/* Tombol aksi utama */}
-          <div id="hero-actions" className="mt-6 lg:col-span-7 lg:row-start-3 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+          <div id="hero-actions" className={`mt-6 ${textColumnClass} lg:row-start-3 flex flex-col sm:flex-row items-stretch sm:items-center gap-3`}>
             <Link
               to="/katalog"
               className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl text-sm lg:text-base font-semibold text-white bg-[#B84A5E] hover:bg-[#9A3849] active:scale-[0.98] transition-[background-color,transform] duration-200 min-h-12"
@@ -210,7 +203,7 @@ export default function HeroSection({ onOpenCustomModal, settings, products = []
           </div>
 
           {/* Tiga keunggulan ringkas (daftar, bukan heading) */}
-          <ul className="mt-7 lg:col-span-7 lg:row-start-4 grid grid-cols-1 sm:grid-cols-3 gap-x-4 gap-y-3">
+          <ul className={`mt-7 ${textColumnClass} lg:row-start-4 grid grid-cols-1 sm:grid-cols-3 gap-x-4 gap-y-3`}>
             {proofPoints.map(({ icon: Icon, title, detail }) => (
               <li key={title} className="flex items-start gap-2.5">
                 <Icon className="w-4 h-4 mt-0.5 shrink-0 text-[#B84A5E]" aria-hidden="true" />

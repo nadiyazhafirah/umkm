@@ -28,3 +28,4 @@ dist-ssr
 
 # AI Agent Skills & Local Tools
 skills-lock.json
+/unslop/

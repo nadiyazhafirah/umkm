@@ -11,6 +11,7 @@ import Footer from "../../components/landing/Footer";
 import { useCart } from "../../context/useCart";
 import { getBusinessSettings } from "../../lib/supabase/settings";
 import { getProducts } from "../../lib/supabase/products";
+import { getGalleryItems } from "../../lib/supabase/gallery";
 import { getCategories } from "../../lib/supabase/categories";
 import { getSubcategories } from "../../lib/supabase/subcategories";
 import { formatRupiah, buildWhatsappUrl, openWhatsappUrl, WHATSAPP_UNAVAILABLE_MESSAGE } from "../../lib/utils/whatsapp";
@@ -21,7 +22,7 @@ import { useDialogA11y } from "../../lib/hooks/useDialogA11y";
 // lalu foto tampil dengan rasio aslinya.
 function GalleryTile({ item, onOpen }) {
   const [isLoaded, setIsLoaded] = useState(false);
-  const caption = item.portfolio_caption || item.name;
+  const caption = item.displayTitle;
 
   return (
     <button
@@ -43,7 +44,7 @@ function GalleryTile({ item, onOpen }) {
       </span>
       <span className="block px-3 py-2.5">
         <span className="block text-sm font-semibold text-[#2E2427] line-clamp-2">{caption}</span>
-        {item.category_name && <span className="block text-xs text-[#5E5256] mt-0.5">{item.category_name}</span>}
+        {item.metaLine && <span className="block text-xs text-[#5E5256] mt-0.5">{item.metaLine}</span>}
       </span>
     </button>
   );
@@ -51,10 +52,14 @@ function GalleryTile({ item, onOpen }) {
 
 /**
  * Halaman Galeri Karya (/galeri)
- * - Bila admin menandai produk sebagai portofolio (is_portfolio), galeri hanya menampilkan karya tersebut
- *   beserta keterangan acaranya (portfolio_caption).
- * - Bila belum ada yang ditandai, galeri jujur menampilkan "foto karya kami" dari katalog, tanpa mengklaim
- *   sebagai arsip pesanan pelanggan.
+ * Menampilkan GABUNGAN dua sumber:
+ * 1. Foto pesanan custom dari tabel gallery_items (dikelola di Admin > Galeri, tidak dijual di Katalog),
+ *    tampil lebih dulu dengan keterangan "Pesanan custom".
+ * 2. Foto semua produk katalog yang punya foto.
+ * Halaman /katalog tetap hanya berisi produk reguler (pesanan custom tidak ikut).
+ *
+ * Setiap ubin dinormalkan ke bentuk yang sama: { id, image_url, displayTitle, caption, metaLine, category,
+ * category_name, po_duration_days, source: "order" | "catalog", ...data harga produk bila dari katalog }.
  */
 export default function GalleryPage() {
   const titleId = useId();
@@ -62,6 +67,7 @@ export default function GalleryPage() {
   const [categories, setCategories] = useState([]);
   const [subcategories, setSubcategories] = useState([]);
   const [products, setProducts] = useState([]);
+  const [galleryOrders, setGalleryOrders] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [hasError, setHasError] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
@@ -77,17 +83,23 @@ export default function GalleryPage() {
 
     async function loadGalleryData() {
       try {
-        const [settingsData, categoriesData, productsData, subcategoriesData] = await Promise.all([
+        const [settingsData, categoriesData, productsData, subcategoriesData, galleryData] = await Promise.all([
           getBusinessSettings(),
           getCategories({ activeOnly: true }),
           getProducts(),
           getSubcategories({ activeOnly: true }),
+          // Galeri pesanan gagal dimuat -> tetap tampilkan foto katalog sebagai cadangan
+          getGalleryItems(true).catch((error) => {
+            console.warn("[GalleryPage] Galeri pesanan tidak tersedia, memakai foto katalog:", error?.message);
+            return [];
+          }),
         ]);
         if (!ignore) {
           setSettings(settingsData || {});
           setCategories(Array.isArray(categoriesData) ? categoriesData : []);
           setProducts(Array.isArray(productsData) ? productsData : []);
           setSubcategories(Array.isArray(subcategoriesData) ? subcategoriesData : []);
+          setGalleryOrders(Array.isArray(galleryData) ? galleryData : []);
           setHasError(false);
         }
       } catch (error) {
@@ -110,17 +122,40 @@ export default function GalleryPage() {
 
   const whatsappNumber = settings?.whatsapp_number || "";
 
-  // Langkah 2: Tentukan sumber galeri (portofolio yang ditandai admin, atau semua foto karya)
-  const { galleryItems, isPortfolioMode } = useMemo(() => {
-    const withPhoto = enrichProductsWithMeta(
+  // Langkah 2: Gabungkan foto pesanan custom (lebih dulu) dan foto katalog dalam satu galeri
+  const { galleryItems, hasCustomOrders } = useMemo(() => {
+    const categoryById = Object.fromEntries(categories.map((category) => [category.id, category]));
+    const orderItems = galleryOrders
+        .filter((order) => Boolean(order.image_url))
+        .map((order) => {
+          const category = order.category_id ? categoryById[order.category_id] : null;
+          return {
+            id: `order-${order.id}`,
+            source: "order",
+            image_url: order.image_url,
+            displayTitle: order.title,
+            caption: order.caption || "",
+            category: category ? category.id : "",
+            category_name: category ? category.name : "",
+            // Keterangan sumber yang fungsional (bukan badge dekoratif)
+            metaLine: ["Pesanan custom", category ? category.name : ""].filter(Boolean).join(" · "),
+            // Estimasi PO untuk pesanan serupa mengikuti durasi standar kategorinya
+            po_duration_days: category ? Number(category.defaultPoDays) || 0 : 0,
+          };
+        });
+
+    const catalogItems = enrichProductsWithMeta(
       products.filter((product) => Boolean(product.image_url)),
       { categories, subcategories, settings }
-    );
-    const portfolio = withPhoto.filter((product) => product.is_portfolio === true);
-    return portfolio.length > 0
-      ? { galleryItems: portfolio, isPortfolioMode: true }
-      : { galleryItems: withPhoto, isPortfolioMode: false };
-  }, [products, categories, subcategories, settings]);
+    ).map((product) => ({
+      ...product,
+      source: "catalog",
+      displayTitle: product.name,
+      caption: "",
+      metaLine: product.category_name || "",
+    }));
+    return { galleryItems: [...orderItems, ...catalogItems], hasCustomOrders: orderItems.length > 0 };
+  }, [galleryOrders, products, categories, subcategories, settings]);
 
   const filteredGalleryItems = useMemo(() => {
     if (selectedCategoryFilter === "all") return galleryItems;
@@ -154,9 +189,13 @@ export default function GalleryPage() {
   // Langkah 4: Pesan model serupa via WhatsApp (menyertakan estimasi PO bila ada)
   function handleOrderFromLightbox(item) {
     if (!item) return;
-    let message = `Halo Shafina Craft, saya tertarik memesan model seperti di galeri: ${item.name}`;
+    let message =
+      item.source === "order"
+        ? `Halo Shafina Craft, saya tertarik memesan model seperti pesanan di galeri: ${item.displayTitle}`
+        : `Halo Shafina Craft, saya tertarik memesan model seperti di galeri: ${item.displayTitle}`;
     if (item.category_name) message += ` (${item.category_name})`;
     message += ".";
+    if (item.caption) message += `\nKeterangan di galeri: ${item.caption}.`;
     if (item.po_duration_days) message += ` Estimasi pengerjaan yang tertera ~${item.po_duration_days} hari.`;
     message += "\n\nApakah model ini bisa dibuatkan? Mohon info harga dan DP 20%-nya. Terima kasih!";
     if (!openWhatsappUrl(buildWhatsappUrl(whatsappNumber, message), "GalleryPage.handleOrderFromLightbox")) {
@@ -189,11 +228,12 @@ export default function GalleryPage() {
         <div className="max-w-6xl mx-auto px-4 sm:px-6">
           <header className="max-w-2xl">
             <h1 className="font-serif-heading text-3xl md:text-4xl lg:text-5xl font-bold text-[#2E2427] leading-tight text-balance">
-              {isPortfolioMode ? "Galeri Pesanan" : "Galeri Karya"}
+              Galeri Karya
             </h1>
             <p className="mt-2 text-[15px] md:text-base lg:text-lg text-[#5E5256] leading-relaxed text-pretty">
-              {isPortfolioMode
-                ? "Karya yang pernah kami buat untuk pelanggan. Ketuk foto untuk melihat lebih besar atau memesan model serupa."
+              {/* Subjudul jujur: frasa "pesanan custom" hanya muncul bila memang ada fotonya */}
+              {hasCustomOrders
+                ? "Karya buatan tangan kami: koleksi katalog dan pesanan custom pelanggan. Ketuk foto untuk melihat lebih besar atau memesan model serupa."
                 : "Foto karya buatan tangan kami. Ketuk foto untuk melihat lebih besar atau memesan model serupa."}
             </p>
           </header>
@@ -320,7 +360,7 @@ export default function GalleryPage() {
               ref={lightboxRef}
               role="dialog"
               aria-modal="true"
-              aria-label={`Foto ${currentLightboxItem.name}`}
+              aria-label={`Foto ${currentLightboxItem.displayTitle}`}
               tabIndex={-1}
               className="relative w-full h-full sm:h-auto sm:max-w-4xl flex flex-col"
               onClick={(event) => event.stopPropagation()}
@@ -343,7 +383,7 @@ export default function GalleryPage() {
                 <motion.img
                   key={currentLightboxItem.id}
                   src={currentLightboxItem.image_url}
-                  alt={currentLightboxItem.name}
+                  alt={currentLightboxItem.displayTitle}
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   transition={{ duration: 0.25 }}
@@ -381,13 +421,13 @@ export default function GalleryPage() {
 
               {/* Keterangan & aksi di zona jempol */}
               <div className="shrink-0 bg-white sm:rounded-b-3xl p-4 sm:p-5">
-                <h2 className="font-serif-heading text-lg md:text-xl font-semibold text-[#2E2427]">{currentLightboxItem.name}</h2>
-                {currentLightboxItem.portfolio_caption && (
-                  <p className="mt-1 text-sm text-[#5E5256]">{currentLightboxItem.portfolio_caption}</p>
+                <h2 className="font-serif-heading text-lg md:text-xl font-semibold text-[#2E2427]">{currentLightboxItem.displayTitle}</h2>
+                {currentLightboxItem.caption && (
+                  <p className="mt-1 text-sm text-[#5E5256]">{currentLightboxItem.caption}</p>
                 )}
                 <p className="mt-1 text-sm text-[#5E5256]">
                   {[
-                    currentLightboxItem.category_name,
+                    currentLightboxItem.metaLine,
                     !currentLightboxItem.hide_price && Number(currentLightboxItem.price) > 0
                       ? `${currentLightboxItem.is_starting_price ? "mulai " : ""}${formatRupiah(currentLightboxItem.price)}`
                       : null,
@@ -398,7 +438,7 @@ export default function GalleryPage() {
                 </p>
                 <div className="mt-3 flex flex-col-reverse sm:flex-row gap-2.5">
                   <Link
-                    to={`/katalog?kategori=${currentLightboxItem.category}`}
+                    to={currentLightboxItem.category ? `/katalog?kategori=${currentLightboxItem.category}` : "/katalog"}
                     onClick={handleCloseLightbox}
                     className="flex-1 inline-flex items-center justify-center gap-1.5 min-h-12 px-4 rounded-xl bg-white hover:bg-[#FBF0F2] text-[#2E2427] text-sm font-semibold border border-[#E3D5DA]"
                   >

@@ -109,3 +109,21 @@ export async function submitCustomerReview(payload) {
     throw new Error("Maaf, terjadi kendala saat mengirimkan ulasan. Silakan coba beberapa saat lagi.", { cause: error });
   }
 }
+
+// Langkah 6: Menghitung jumlah ulasan pembeli yang menunggu moderasi (untuk badge navigasi admin)
+export async function countPendingTestimonials() {
+  try {
+    const { count, error } = await supabase
+      .from("testimonials")
+      .select("id", { count: "exact", head: true })
+      .eq("is_active", false);
+    if (error) throw error;
+    return count || 0;
+  } catch (error) {
+    console.error("[countPendingTestimonials] Gagal menghitung ulasan menunggu moderasi:", {
+      errorCode: error?.code,
+      errorMessage: error?.message,
+    });
+    return 0;
+  }
+}

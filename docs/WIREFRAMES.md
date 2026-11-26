@@ -570,7 +570,7 @@ Pada tablet, modal tampil melayang di tengah layar (*centered dialog*) berlatar 
 
 ---
 
-### 2.5. Skematik Wireframe Halaman Galeri Portofolio (/galeri) - Masonry Feed & Lightbox Interaktif
+### 2.5. Skematik Wireframe Halaman Galeri Karya (/galeri) - Masonry Feed & Lightbox Interaktif
 
 ```text
 +-------------------------------------------------------------+
@@ -578,9 +578,11 @@ Pada tablet, modal tampil melayang di tengah layar (*centered dialog*) berlatar 
 +-------------------------------------------------------------+
 |                                                             |
 | HEADER HALAMAN (py-6 px-4, Header Bersih Tanpa Badge Redundan)|
-| [H1: Galeri Portofolio & Inspirasi Kriya]                   |
-| [Sub: Arsip dokumentasi kreasi rajutan tangan, souvenir,    |
-|  dan pesanan kustom pelanggan studio Shafina Craft Padang]  |
+| [H1: Galeri Karya]                                          |
+| [Sub: Karya buatan tangan kami: koleksi katalog dan pesanan |
+|  custom pelanggan...]                                       |
+| Isi = foto pesanan custom (gallery_items) lebih dulu, ubin  |
+| berketerangan "Pesanan custom · Kategori", lalu foto katalog|
 |                                                             |
 | FILTER PILLS KATEGORI HORIZONTAL:                           |
 | [ (o) Semua Karya (18) ] [ Rajutan (8) ] [ Aksesoris (6) ]  |
@@ -793,10 +795,8 @@ Halaman masuk admin privat (`/admin/login`) dirancang terpusat (*centered card*)
 
 ```text
 +-------------------------------------------------------------+
-| [LOGO Admin Shafina]                 [Halo, Admin] [Keluar] |
-+-------------------------------------------------------------+
-| Menu Tab Cepat:                                             |
-| [ Produk ]   [ Testimoni ]   [ FAQ ]   [ Pengaturan Toko ]  |
+| Shafina Craft                                               |
+| Katalog Produk   (nama halaman aktif; tanpa tombol Keluar)  |
 +-------------------------------------------------------------+
 | Ringkasan Usaha:                                            |
 | [Total: 18 Produk]  [Ready: 8]  [PO: 10]  [Testimoni: 12]   |
@@ -815,6 +815,25 @@ Halaman masuk admin privat (`/admin/login`) dirancang terpusat (*centered card*)
 | | [ Edit Harga ]    [ Toggle Ready/PO ]    [ Hapus ]      | |
 | +---------------------------------------------------------+ |
 +-------------------------------------------------------------+
+| NAVIGASI BAWAH (4 tab, min-h-14, label utuh text-xs):       |
+| [Produk]   [Galeri]   [Ulasan (2)]   [Lainnya]              |
++-------------------------------------------------------------+
+
+Ketuk "Lainnya" -> lembar bawah (AdminMoreSheet, rounded-t-3xl):
++-------------------------------------------------------------+
+|                     ---- (pegangan)                         |
+| Menu lainnya                                          [X]   |
+| [ikon] Kategori Produk                                 >    |
+|        Kategori, jenis produk & lama PO                     |
+| [ikon] Tanya Jawab FAQ                                 >    |
+| [ikon] Pengaturan Usaha                                >    |
+| ----------------------------------------------------------- |
+| [ikon] Lihat Etalase                            tab baru    |
+| [ikon] Keluar   (merah)                                     |
+| Masuk sebagai admin@email.com                               |
++-------------------------------------------------------------+
+Tab "Lainnya" tampil aktif bila halaman saat ini Kategori/FAQ/Pengaturan.
+Tablet & desktop tetap menampilkan 6 menu (strip tab / sidebar).
 ```
 
 ---
@@ -898,63 +917,56 @@ Pada tablet, dashboard menyajikan ringkasan metrik dalam 4 kartu horizontal dan 
 #### A. Tampilan Mobile (< 768px):
 ```text
 +-------------------------------------------------------------+
-| [LOGO Admin]                                       [Keluar] |
+| FAQ                                  [Muat ulang] [+ Tambah FAQ] |
+| 3 FAQ aktif teratas tampil di Beranda; semuanya di Ketentuan |
 +-------------------------------------------------------------+
-| Menu Tab: [Produk]  [Testimoni]  [FAQ (Aktif)]  [Pengaturan]|
+| [Cari pertanyaan atau jawaban                             ] |
 +-------------------------------------------------------------+
-| [ + Tombol: Tambah Pertanyaan FAQ ] (h-12, thumb-friendly)  |
+| +---------------------------------------------------------+ |
+| | [Tampil di Beranda]                                     | |
+| | Berapa lama estimasi pengerjaan rajutan custom?         | |
+| | Pengerjaan rajutan handmade membutuhkan waktu sesuai    | |
+| | jenis produk... (2 baris)  > Baca jawaban lengkap       | |
+| | [Naik][Turun]        [Sembunyikan] [Edit] [Hapus]       | |
+| +---------------------------------------------------------+ |
+| +---------------------------------------------------------+ |
+| | [Disembunyikan]   (latar abu lembut)                    | |
+| | Bagaimana ketentuan Down Payment (DP) 20%?              | |
+| | [Naik][Turun]          [Tampilkan] [Edit] [Hapus]       | |
+| +---------------------------------------------------------+ |
+| Semua tombol min 44x44px. Urutan tidak diketik manual.      |
+| Tombol Naik/Turun nonaktif selama pencarian.                |
 +-------------------------------------------------------------+
-| Daftar FAQ (Card Layout):                                   |
-| +---------------------------------------------------------+ |
-| | [DragHandle] Urutan: 1  |  Status: [Aktif / Switch On]  | |
-| | T: Berapa lama estimasi pengerjaan rajutan custom?      | |
-| | J: Pengerjaan rajutan handmade membutuhkan waktu 30 hr..| |
-| | [ Edit FAQ ]                       [ Hapus FAQ ]        | |
-| +---------------------------------------------------------+ |
-| +---------------------------------------------------------+ |
-| | [DragHandle] Urutan: 2  |  Status: [Aktif / Switch On]  | |
-| | T: Bagaimana ketentuan Down Payment (DP) 20%?           | |
-| | J: Untuk pesanan Pre-Order / kustomisasi wajib DP 20%.. | |
-| | [ Edit FAQ ]                       [ Hapus FAQ ]        | |
-| +---------------------------------------------------------+ |
+| [Toast] FAQ disembunyikan dari situs.        [Urungkan] [X] |
 +-------------------------------------------------------------+
 ```
 
 #### B. Tampilan Tablet & Desktop (>= 768px):
 ```text
 +---------------------------------------------------------------------------------------+
-| SIDEBAR / MENU: [Katalog]  [Testimoni]  [FAQ (Aktif)]  [Pengaturan]                   |
+| SIDEBAR (lg) / NAV BERTUMPUK (md) : Produk  Kategori  Ulasan [2]  FAQ  Pengaturan     |
 +---------------------------------------------------------------------------------------+
-| HEADER: Manajemen Tanya Jawab (FAQ)                 [ + Tambah FAQ Baru ]             |
-| Kelola daftar pertanyaan yang sering diajukan pembeli pada landing page               |
+| FAQ                                                   [Muat ulang] [ + Tambah FAQ ]   |
 +---------------------------------------------------------------------------------------+
-| TABEL FAQ (md:block):                                                                 |
-| +--------+------------------------------------+-------------------+---------+-------+ |
-| | Urutan | Pertanyaan                         | Kategori / Topik  | Status  | Aksi  | |
-| +--------+------------------------------------+-------------------+---------+-------+ |
-| |   1    | Berapa lama estimasi pengerjaan?   | Durasi PO         | [Aktif] |[E] [X]| |
-| |   2    | Bagaimana ketentuan DP 20%?        | Pembayaran        | [Aktif] |[E] [X]| |
-| |   3    | Apakah Padang benar-benar gratis?  | Pengiriman        | [Aktif] |[E] [X]| |
-| |   4    | Bisakah pesan model Pinterest?     | Kustom Bebas      | [Aktif] |[E] [X]| |
-| +--------+------------------------------------+-------------------+---------+-------+ |
+| Daftar kartu satu kolom yang sama dengan mobile (lebih lebar), tanpa kolom nomor urut. |
 +---------------------------------------------------------------------------------------+
 ```
 
 #### C. Modal Form Tambah / Edit FAQ (FaqModal.jsx):
 ```text
 +-------------------------------------------------------------+
-| [Tutup X]               Tambah / Edit Pertanyaan FAQ        |
+| Tambah FAQ                                         [Tutup X] |
 +-------------------------------------------------------------+
-| Pertanyaan (Question):                                      |
-| [ Misal: Berapa lama estimasi pengerjaan rajutan custom?  ] |
-|                                                             |
-| Jawaban (Answer):                                           |
-| [ Jelaskan secara ramah, jelas, dan transparan...         ] |
-|                                                             |
-| Nomor Urut Tampil : [ 1 ]                                   |
-| Status Publikasi  : [x] Tampilkan di Landing Page (Aktif)   |
+| Pertanyaan                                                  |
+| [ Contoh: Berapa DP untuk pesanan custom?                 ] |
+| Jawaban                                                     |
+| [ Tulis jawaban singkat dan ramah.                        ] |
+| [x] Tampilkan di situs                                      |
 +-------------------------------------------------------------+
-| [ Batal ]                          [ Simpan Pertanyaan ]    |
+| (menempel di bawah)                       [ Simpan FAQ ]    |
++-------------------------------------------------------------+
+| FAQ baru otomatis diletakkan di urutan terakhir.            |
+| Menutup modal dengan isian berubah -> "Buang perubahan?"    |
 +-------------------------------------------------------------+
 ```
 
@@ -963,16 +975,20 @@ Pada tablet, dashboard menyajikan ringkasan metrik dalam 4 kartu horizontal dan 
 ### 3.7. Pengaturan Usaha & Landing Page 4-Tab (AdminSettingsPage.jsx)
 ```text
 +---------------------------------------------------------------------------------------+
-| HEADER: Pengaturan Usaha & Landing Page                     [ Simpan Perubahan ]      |
+| HEADER: Pengaturan Usaha & Landing Page                                               |
 +---------------------------------------------------------------------------------------+
 | TAB MENU: [1. Beranda & Seksi] [2. Navbar & Footer] [3. Workshop & Kontak] [4. Aturan]|
 +---------------------------------------------------------------------------------------+
 | TAB 1: HERO & SEKSI BERANDA                                                           |
-| Headline Hero       : [ Setiap Simpul Dirajut dengan Hati, Menemani Setiap Cerita   ] |
-| Sub-headline        : [ Studio kerajinan tangan khas Kota Padang...                 ] |
-| Tombol CTA 1        : [ Jelajahi Katalog   ]   Tombol CTA 2 : [ Konsultasi Custom   ] |
-| Slideshow Foto Hero : [ + Tambah Slide ] -> Upload WebP, Judul, Badge Atas & Bawah    |
+| Judul utama         : [ Setiap Simpul Dirajut dengan Hati, Menemani Setiap Cerita   ] |
+| Kalimat pengantar   : [ Studio kerajinan tangan khas Kota Padang...                 ] |
+| Teks tombol 1 & 2   : [ Jelajahi Koleksi   ]   [ Konsultasi Desain Custom            ] |
+| Foto slide          : [ + Tambah Slide ] -> [Pilih dari Katalog] [Unggah Foto],        |
+|                       Keterangan foto, Label pojok (opsional)                          |
+|                       Pilih dari Katalog -> dialog cari + grid foto produk (2/3/4 kolom) |
+|                       Hapus slide -> dialog konfirmasi, berlaku setelah Simpan         |
 | Judul Seksi-Seksi   : Koleksi Pilihan, Ulasan Pelanggan, Cara Pesan, FAQ, Workshop    |
+|                       tiap seksi: label "Judul seksi" [input] + "Deskripsi singkat" [3 baris] |
 +---------------------------------------------------------------------------------------+
 | TAB 2: NAVBAR & FOOTER                                                                |
 | Brand & Slogan      : [ Shafina Craft               ] [ Kriya & Rajutan Padang      ] |
@@ -980,35 +996,75 @@ Pada tablet, dashboard menyajikan ringkasan metrik dalam 4 kartu horizontal dan 
 | Medsos Resmi        : [ Instagram URL ] [ TikTok URL ] [ Facebook URL ]               |
 +---------------------------------------------------------------------------------------+
 | TAB 3: WORKSHOP & KONTAK PADANG (100% DINAMIS)                                        |
-| Alamat Lengkap      : [ Jl. Asra Gg. Bakti I No.12, Dadok Tunggul Hitam, Kec. Koto Tangah, Kota Padang, Sumatera Barat 25176   ] |
-| Google Maps         : [ Direct Maps URL ]  [ Iframe Embed URL                       ] |
+| Alamat Lengkap      : [ Jl. Asra Gg. Bakti I No.12, Dadok Tunggul Hitam, ...         ] |
+| Nomor WhatsApp      : [ 0812-xxxx-xxxx ]  Pratinjau: +62 812-...  [Uji tautan]        |
+| Google Maps         : [ Tautan Bagikan Maps ]  [ Kode "Sematkan peta" ] (divalidasi)  |
 +---------------------------------------------------------------------------------------+
 | TAB 4: ATURAN PRE-ORDER & REKENING BANK                                               |
-| DP Minimal (%)      : [ 20% ]  Durasi PO: Rajutan [ 30 hr ] Aksesoris [ 14 hr ]       |
-| Rekening Transfer   : [ + Tambah Rekening ] -> BCA, Mandiri, BRI, BNI (Salin Cepat)   |
+| Mode katalog        : ( Campuran ) ( Toko ) ( Galeri )  + penjelasan singkat tiap mode |
+| DP Pre-Order        : 20% (aturan tetap usaha, tidak dapat diubah)                    |
+| PO per kategori     : satu isian per kategori dari menu Kategori, misal               |
+|                       Rajutan [ 30 hari ]  Aksesoris [ 14 hari ]  Bros [ 7 hari ] ... |
+| Rekening Transfer   : [ + Tambah Rekening ] -> Bank, Nomor, Atas Nama, [Hapus 44px]   |
++---------------------------------------------------------------------------------------+
+| BAR SIMPAN MENEMPEL (di atas bottom nav HP): status "Tersimpan ke server 10.24" /      |
+| "Ada perubahan belum disimpan"                              [ Simpan Perubahan ]      |
+| Hasil simpan / kesalahan isian tampil sebagai toast admin (bukan banner di atas).      |
+| Menutup tab peramban saat ada perubahan -> peringatan bawaan peramban.                 |
 +---------------------------------------------------------------------------------------+
 ```
 
 ---
 
-### 3.8. Manajemen Kategori & Subkategori Multi-Induk (AdminCategoriesPage.jsx)
+### 3.8. Manajemen Kategori & Jenis Produk Multi-Induk (AdminCategoriesPage.jsx)
 ```text
 +---------------------------------------------------------------------------------------+
-| HEADER: Manajemen Kategori & Subkategori                   [ + Tambah Kategori Baru ] |
+| HEADER: Kategori                                              [ + Tambah Kategori ]   |
 +---------------------------------------------------------------------------------------+
-| TAB PILIHAN: [ Kategori Utama (4) ]   [ Subkategori Multi-Induk (7) ]                 |
+| TAB PILIHAN: [ Kategori (4) ]   [ Jenis Produk (7) ]                                  |
 +---------------------------------------------------------------------------------------+
-| DAFTAR SUBKATEGORI (Card Grid):                                                       |
+| DAFTAR JENIS PRODUK (Card):                                                           |
 | +-----------------------------------------------------------------------------------+ |
-| | [Tags] Bros Rajutan (/bros-rajutan)                               Urutan: #2      | |
-| | Kategori Induk Terhubung: [ Bros ] [ Rajutan ]                                    | |
-| | Status: [Aktif di Etalase]                                  [ Edit ] [ Hapus ]    | |
+| | Bros Rajutan                          PO ~7 hari  ·  dipakai 5 produk             | |
+| | Kategori: [ Bros ] [ Rajutan ]                                                    | |
+| | [Naik][Turun]                       [Sembunyikan] [Edit] [Hapus]  (semua 44px)    | |
 | +-----------------------------------------------------------------------------------+ |
-| | [Tags] Bros Akrilik (/bros-akrilik)                               Urutan: #1      | |
-| | Kategori Induk Terhubung: [ Bros ] [ Aksesoris ]                                  | |
-| | Status: [Aktif di Etalase]                                  [ Edit ] [ Hapus ]    | |
-| +-----------------------------------------------------------------------------------+ |
+| Slug (/bros-rajutan) & nomor urut tidak ditampilkan; slug dibuat otomatis dari nama   |
+| dan hanya bisa diubah di "Pengaturan lanjutan" pada modal.                             |
 +---------------------------------------------------------------------------------------+
+```
+
+---
+
+### 3.9. Galeri Pesanan Admin (AdminGalleryPage.jsx) - Mobile-First
+```text
++-------------------------------------------------------------+
+| Galeri Pesanan                  [Muat ulang] [+ Tambah Foto]|
+| Tampil di /galeri bersama foto katalog, tidak di /katalog.  |
++-------------------------------------------------------------+
+| (kuning) Ada 3 produk yang dulu dicentang "portofolio".     |
+|          Pindahkan fotonya ke Galeri?        [ Pindahkan ]  |
++-------------------------------------------------------------+
+| +--------------------------+  +--------------------------+  |
+| | [Foto 1:1]               |  | [Foto 1:1] [Disembunyikan]| |
+| | Souvenir nikah Rina&Andi |  | Bros wisuda 40 pcs       |  |
+| | Souvenir                 |  | Bros                     |  |
+| | [Naik][Turun]            |  | [Naik][Turun]            |  |
+| |          [Edit] [Hapus]  |  |          [Edit] [Hapus]  |  |
+| | [     Sembunyikan      ] |  | [      Tampilkan       ] |  |
+| +--------------------------+  +--------------------------+  |
++-------------------------------------------------------------+
+| MODAL TAMBAH/EDIT: Foto [Unggah] [Pilih dari Katalog],      |
+| Judul pesanan, Keterangan (3 baris), Kategori (opsional),   |
+| [x] Tampilkan di halaman Galeri        [ Simpan Foto ]      |
++-------------------------------------------------------------+
+```
+
+### 3.10. Hero Beranda Tanpa Slide (Kondisi Kosong)
+```text
+Mobile: Judul -> Subjudul -> Tombol -> 3 keunggulan (tanpa kotak foto).
+Desktop: blok teks lebar penuh rata kiri (lg:col-span-9), kolom foto kanan tidak dirender.
+Kotak abu-abu hanya tampil selama Pengaturan masih dimuat.
 ```
 
 ---

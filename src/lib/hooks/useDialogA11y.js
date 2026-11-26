@@ -1,5 +1,9 @@
 import { useEffect, useRef } from "react";
 
+// Tumpukan dialog yang sedang terbuka. Hanya dialog teratas yang merespons Escape & Tab,
+// sehingga dialog di atas dialog lain (misal pemilih foto di atas form) tidak ikut menutup induknya.
+const openDialogStack = [];
+
 const FOCUSABLE_SELECTOR =
   'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
@@ -29,7 +33,9 @@ export function useDialogA11y(isOpen, onClose) {
   useEffect(() => {
     if (!isOpen) return undefined;
 
-    // Langkah 1: Ingat elemen pemicu dialog
+    // Langkah 1: Ingat elemen pemicu dialog & daftarkan dialog ini ke tumpukan
+    const stackToken = {};
+    openDialogStack.push(stackToken);
     const previouslyFocused = document.activeElement;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
@@ -44,6 +50,8 @@ export function useDialogA11y(isOpen, onClose) {
 
     // Langkah 3 & 4: Escape untuk menutup, Tab berputar di dalam dialog
     function handleKeyDown(event) {
+      // Hanya dialog paling atas yang menangani keyboard
+      if (openDialogStack[openDialogStack.length - 1] !== stackToken) return;
       if (event.key === "Escape") {
         event.stopPropagation();
         onCloseRef.current?.();
@@ -73,6 +81,8 @@ export function useDialogA11y(isOpen, onClose) {
     return () => {
       window.clearTimeout(focusTimer);
       document.removeEventListener("keydown", handleKeyDown);
+      const stackIndex = openDialogStack.indexOf(stackToken);
+      if (stackIndex !== -1) openDialogStack.splice(stackIndex, 1);
       document.body.style.overflow = previousOverflow;
       if (previouslyFocused && typeof previouslyFocused.focus === "function") {
         previouslyFocused.focus({ preventScroll: true });

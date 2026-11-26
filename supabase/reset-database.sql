@@ -18,6 +18,7 @@
 DROP TABLE IF EXISTS public.products CASCADE;
 DROP TABLE IF EXISTS public.testimonials CASCADE;
 DROP TABLE IF EXISTS public.faqs CASCADE;
+DROP TABLE IF EXISTS public.gallery_items CASCADE;
 DROP TABLE IF EXISTS public.subcategories CASCADE;
 DROP TABLE IF EXISTS public.categories CASCADE;
 DROP TABLE IF EXISTS public.business_settings CASCADE;

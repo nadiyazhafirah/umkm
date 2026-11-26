@@ -1,14 +1,23 @@
-import { useState, useEffect } from "react";
-import { X, Loader2, Save, Tags } from "lucide-react";
-import { motion, AnimatePresence } from "motion/react";
+import { useMemo, useState } from "react";
+import { Loader2, Save, Check } from "lucide-react";
+import AdminDialog from "./AdminDialog";
 import { addSubcategory, updateSubcategory } from "../../lib/supabase/subcategories";
-import { getCategories } from "../../lib/supabase/categories";
-import { PRODUCT_CATEGORIES } from "../../constants/categories";
+import { toUniqueSlug } from "../../lib/utils/slug";
+
+const FIELD_CLASS =
+  "w-full min-h-11 px-3.5 rounded-xl bg-white border border-[#E0D4D8] text-base md:text-sm text-[#2E2427] placeholder:text-[#75676B] focus:outline-none focus:border-[#B84A5E] focus:ring-2 focus:ring-[#B84A5E]/15";
+const LABEL_CLASS = "block font-semibold text-[#2E2427] mb-1.5";
 
 /**
- * Modal Tambah & Edit Subkategori Kriya Shafina Craft
- * Mendukung relasi multi-induk (multi-parent) di mana sebuah subkategori
- * dapat dihubungkan ke lebih dari satu kategori utama sekaligus.
+ * Modal Tambah & Edit Jenis Produk / Subkategori (SubcategoryModal)
+ * Durasi Pre-Order diatur SEKALI di sini dan otomatis berlaku untuk semua produk berjenis ini
+ * (AGENTS.md aturan bisnis 1). Satu jenis boleh terhubung ke beberapa kategori.
+ *
+ * @param {Object} props
+ * @param {Array} props.availableCategories
+ * @param {string[]} [props.existingIds]
+ * @param {number} [props.nextDisplayOrder]
+ * @param {Object<string, number>} [props.productCountById] - Jumlah produk per jenis
  */
 export default function SubcategoryModal({
   isOpen,
@@ -16,355 +25,224 @@ export default function SubcategoryModal({
   onSuccess,
   subcategoryToEdit = null,
   availableCategories = [],
+  existingIds = [],
+  nextDisplayOrder = 1,
+  productCountById = {},
 }) {
-  return (
-    <AnimatePresence>
-      {isOpen && (
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.2 }}
-          className="fixed inset-0 z-50 overflow-y-auto bg-black/40 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 selection:bg-[#B84A5E] selection:text-white"
-          onClick={onClose}
-        >
-          <SubcategoryModalContent
-            key={subcategoryToEdit?.id || "new-subcategory"}
-            onClose={onClose}
-            onSuccess={onSuccess}
-            subcategoryToEdit={subcategoryToEdit}
-            availableCategories={availableCategories}
-          />
-        </motion.div>
-      )}
-    </AnimatePresence>
-  );
+  return isOpen ? (
+    <SubcategoryModalContent
+      key={subcategoryToEdit?.id || "new-subcategory"}
+      onClose={onClose}
+      onSuccess={onSuccess}
+      subcategoryToEdit={subcategoryToEdit}
+      availableCategories={availableCategories}
+      existingIds={existingIds}
+      nextDisplayOrder={nextDisplayOrder}
+      productCount={subcategoryToEdit ? productCountById[subcategoryToEdit.id] || 0 : 0}
+    />
+  ) : null;
 }
 
-function SubcategoryModalContent({ onClose, onSuccess, subcategoryToEdit, availableCategories }) {
+function SubcategoryModalContent({
+  onClose,
+  onSuccess,
+  subcategoryToEdit,
+  availableCategories,
+  existingIds,
+  nextDisplayOrder,
+  productCount,
+}) {
   const isEditing = Boolean(subcategoryToEdit);
-
-  // Langkah 1: Inisialisasi formulir state
-  const [categoriesList, setCategoriesList] = useState(
-    Array.isArray(availableCategories) && availableCategories.length > 0 ? availableCategories : []
+  const initialValues = useMemo(
+    () => ({
+      name: subcategoryToEdit?.name || "",
+      categoryIds: Array.isArray(subcategoryToEdit?.categoryIds) ? subcategoryToEdit.categoryIds : [],
+      poDurationDays: String(subcategoryToEdit?.poDurationDays || 14),
+      isActive: subcategoryToEdit?.isActive !== false,
+    }),
+    [subcategoryToEdit]
   );
-  const [subcategoryId, setSubcategoryId] = useState(subcategoryToEdit?.id || "");
-  const [name, setName] = useState(subcategoryToEdit?.name || "");
-  const [selectedCategoryIds, setSelectedCategoryIds] = useState(
-    Array.isArray(subcategoryToEdit?.categoryIds) ? subcategoryToEdit.categoryIds : []
-  );
-  const [poDurationDays, setPoDurationDays] = useState(subcategoryToEdit?.poDurationDays || 14);
-  const [displayOrder, setDisplayOrder] = useState(subcategoryToEdit?.displayOrder || 1);
-  const [isActive, setIsActive] = useState(subcategoryToEdit?.isActive !== false);
-
+  const [form, setForm] = useState(initialValues);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
+  const isDirty = JSON.stringify(form) !== JSON.stringify(initialValues);
+  const slugPreview = isEditing ? subcategoryToEdit.id : toUniqueSlug(form.name, existingIds);
 
-  // Ambil data kategori induk segar dari Supabase jika belum tersedia
-  useEffect(() => {
-    let ignore = false;
-    if (!availableCategories || availableCategories.length === 0) {
-      getCategories({ activeOnly: false }).then((data) => {
-        if (!ignore && Array.isArray(data) && data.length > 0) {
-          setCategoriesList(data);
-        }
-      });
-    }
-    return () => {
-      ignore = true;
-    };
-  }, [availableCategories]);
-
-  // Langkah 2: Helper slug generator untuk ID subkategori baru
-  function handleNameChange(newName) {
-    setName(newName);
-    if (!isEditing && !subcategoryId) {
-      const generatedSlug = newName
-        .toLowerCase()
-        .trim()
-        .replace(/[^a-z0-9]+/g, "-")
-        .replace(/^-+|-+$/g, "");
-      setSubcategoryId(generatedSlug);
-    }
+  function updateField(field, value) {
+    setForm((prev) => ({ ...prev, [field]: value }));
   }
 
-  // Langkah 3: Toggle pilihan kategori induk (Multi-Parent)
-  function handleToggleParentCategory(catId) {
-    setSelectedCategoryIds((prev) =>
-      prev.includes(catId) ? prev.filter((id) => id !== catId) : [...prev, catId]
-    );
+  function toggleParentCategory(categoryId) {
+    setForm((prev) => ({
+      ...prev,
+      categoryIds: prev.categoryIds.includes(categoryId)
+        ? prev.categoryIds.filter((id) => id !== categoryId)
+        : [...prev.categoryIds, categoryId],
+    }));
   }
 
-  // Langkah 4: Handler simpan subkategori
-  async function handleSubmit(e) {
-    e.preventDefault();
-
-    if (!subcategoryId.trim()) {
-      setErrorMessage("Mohon tentukan ID unik subkategori (huruf kecil tanpa spasi).");
+  // Langkah 1: Simpan jenis produk
+  async function handleSubmit(event) {
+    event.preventDefault();
+    if (!form.name.trim()) {
+      setErrorMessage("Mohon isi nama jenis produk.");
       return;
     }
-
-    if (!name.trim()) {
-      setErrorMessage("Mohon masukkan nama subkategori.");
+    if (form.categoryIds.length === 0) {
+      setErrorMessage("Pilih minimal satu kategori untuk jenis ini.");
       return;
     }
-
-    if (selectedCategoryIds.length === 0) {
-      setErrorMessage("Mohon hubungkan ke minimal 1 Kategori Utama.");
+    const poDays = Number(form.poDurationDays);
+    if (!Number.isFinite(poDays) || poDays < 1) {
+      setErrorMessage("Mohon isi lama pengerjaan minimal 1 hari.");
       return;
     }
 
     try {
       setIsSubmitting(true);
       setErrorMessage("");
-
       const payload = {
-        id: subcategoryId.trim().toLowerCase(),
-        name: name.trim(),
-        categoryIds: selectedCategoryIds,
-        poDurationDays: Number(poDurationDays) > 0 ? Number(poDurationDays) : 14,
-        displayOrder: Number(displayOrder) || 1,
-        isActive,
+        id: slugPreview,
+        name: form.name.trim(),
+        categoryIds: form.categoryIds,
+        poDurationDays: Math.round(poDays),
+        isActive: form.isActive,
+        ...(isEditing ? {} : { displayOrder: nextDisplayOrder }),
       };
 
-      if (isEditing) {
-        await updateSubcategory(subcategoryToEdit.id, payload);
-      } else {
-        await addSubcategory(payload);
-      }
+      if (isEditing) await updateSubcategory(subcategoryToEdit.id, payload);
+      else await addSubcategory(payload);
 
-      onSuccess();
+      onSuccess?.(isEditing ? "Perubahan jenis produk tersimpan." : `Jenis "${payload.name}" ditambahkan.`);
       onClose();
     } catch (error) {
-      console.error("[SubcategoryModal] Gagal menyimpan subkategori:", error);
-      setErrorMessage(error?.message || "Gagal menyimpan subkategori.");
+      setErrorMessage(error?.message || "Jenis produk belum berhasil disimpan. Silakan coba lagi.");
     } finally {
       setIsSubmitting(false);
     }
   }
 
-  // Saring kategori utama yang valid (selain 'all'), fallback ke PRODUCT_CATEGORIES jika Supabase belum ada kategori kustom
-  const validParentCategories =
-    categoriesList && categoriesList.length > 0
-      ? categoriesList.filter((c) => c.id !== "all")
-      : PRODUCT_CATEGORIES.filter((c) => c.id !== "all");
-
   return (
-    <motion.div
-      initial={{ scale: 0.95, opacity: 0, y: 16 }}
-      animate={{ scale: 1, opacity: 1, y: 0 }}
-      exit={{ scale: 0.95, opacity: 0, y: 16 }}
-      transition={{ type: "spring", damping: 25, stiffness: 300 }}
-      className="w-full max-w-lg bg-white rounded-2xl border border-[#EFE6E9] shadow-xl overflow-hidden flex flex-col max-h-[90vh] my-auto"
-      onClick={(e) => e.stopPropagation()}
-    >
-      {/* Header Modal */}
-      <div className="px-5 py-4 border-b border-[#EFE6E9] flex items-center justify-between bg-white shrink-0">
-        <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-lg bg-[#FBF0F2] text-[#B84A5E] flex items-center justify-center">
-            <Tags className="w-4 h-4" />
-          </div>
-          <div>
-            <h2 className="text-base font-bold text-[#2E2427] leading-tight">
-              {isEditing ? "Edit Subkategori" : "Tambah Subkategori Baru"}
-            </h2>
-            <p className="text-xs text-[#75676B]">
-              Atur sub-klasifikasi kriya dan hubungkan ke 1 atau lebih kategori induk.
-            </p>
-          </div>
-        </div>
-
-        <button
-          type="button"
-          onClick={onClose}
-          className="p-1.5 rounded-lg text-[#8C8084] hover:text-[#2E2427] hover:bg-[#FAF6F7] transition-colors"
-        >
-          <X className="w-4 h-4" />
-        </button>
-      </div>
-
-      {/* Form Content */}
-      <form onSubmit={handleSubmit} className="p-5 overflow-y-auto space-y-4 text-xs">
-        {errorMessage && (
-          <div className="p-3 rounded-xl bg-[#FDF4F5] border border-[#F5D5D8] text-[#8F2939] leading-relaxed">
-            {errorMessage}
-          </div>
-        )}
-
-        {/* Nama Subkategori */}
-        <div className="space-y-1.5">
-          <label className="font-semibold text-[#2E2427]">
-            Nama Subkategori <span className="text-[#B84A5E]">*</span>
-          </label>
-          <input
-            type="text"
-            value={name}
-            onChange={(e) => handleNameChange(e.target.value)}
-            placeholder="Contoh: Bros Rajutan, Bros Akrilik, Tas Rajut"
-            className="w-full h-10 px-3.5 rounded-xl bg-[#FAF6F7] border border-[#E0D4D8] text-[#2E2427] placeholder:text-[#A89CA0] focus:outline-hidden focus:border-[#B84A5E] focus:bg-white transition-colors"
-          />
-        </div>
-
-        {/* ID Unik (Slug) */}
-        <div className="space-y-1.5">
-          <label className="font-semibold text-[#2E2427]">
-            ID Unik / Slug <span className="text-[#B84A5E]">*</span>
-          </label>
-          <input
-            type="text"
-            value={subcategoryId}
-            onChange={(e) => setSubcategoryId(e.target.value.toLowerCase().replace(/\s+/g, "-"))}
-            disabled={isEditing}
-            placeholder="contoh: bros-rajutan"
-            className={`w-full h-10 px-3.5 rounded-xl border text-[#2E2427] placeholder:text-[#A89CA0] focus:outline-hidden transition-colors ${
-              isEditing
-                ? "bg-[#F5EFF1] border-[#E0D4D8] text-[#8C8084] cursor-not-allowed"
-                : "bg-[#FAF6F7] border-[#E0D4D8] focus:border-[#B84A5E] focus:bg-white"
-            }`}
-          />
-          <p className="text-[11px] text-[#8C8084]">
-            Digunakan sebagai pengenal unik dalam sistem URL dan filter.
-          </p>
-        </div>
-
-        {/* Kategori Induk Terhubung (Multi-Parent) */}
-        <div className="space-y-2 pt-1">
-          <div className="flex items-center justify-between">
-            <label className="font-semibold text-[#2E2427]">
-              Hubungkan ke Kategori Utama <span className="text-[#B84A5E]">*</span>
-            </label>
-            <span className="text-[11px] text-[#B84A5E] font-medium">Bisa pilih lebih dari satu</span>
-          </div>
-          <p className="text-[11px] text-[#6E6266] leading-relaxed">
-            Pilih kategori mana saja yang menampung subkategori ini. Misalnya subkategori{" "}
-            <strong>Bros Rajutan</strong> dapat dicentang pada kategori <strong>Bros</strong> sekaligus{" "}
-            <strong>Rajutan</strong>.
-          </p>
-
-          <div className="grid grid-cols-2 gap-2 pt-1">
-            {validParentCategories.map((cat) => {
-              const isChecked = selectedCategoryIds.includes(cat.id);
-              return (
-                <button
-                  key={cat.id}
-                  type="button"
-                  onClick={() => handleToggleParentCategory(cat.id)}
-                  className={`p-3 rounded-xl border text-left flex items-center justify-between transition-all ${
-                    isChecked
-                      ? "border-[#B84A5E] bg-[#FBF0F2] text-[#B84A5E] shadow-2xs font-semibold"
-                      : "border-[#EFE6E9] bg-[#FAF6F7] text-[#4A3E42] hover:bg-white hover:border-[#F3D9DE]"
-                  }`}
-                >
-                  <span className="text-xs">{cat.name || cat.label}</span>
-                  <div
-                    className={`w-4 h-4 rounded-md border flex items-center justify-center transition-colors ${
-                      isChecked ? "border-[#B84A5E] bg-[#B84A5E] text-white" : "border-[#D0C2C6] bg-white"
-                    }`}
-                  >
-                    {isChecked && (
-                      <svg className="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3">
-                        <polyline points="20 6 9 17 4 12" />
-                      </svg>
-                    )}
-                  </div>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* Baris Durasi PO & Urutan Tampilan */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-[#EFE6E9]">
-          <div className="space-y-1.5 p-3 rounded-xl bg-[#FAF6F7] border border-[#F3D9DE]">
-            <div className="flex items-center justify-between">
-              <label className="font-semibold text-xs text-[#2E2427]">
-                Estimasi PO (Hari) <span className="text-[#B84A5E]">*</span>
-              </label>
-              <span className="text-[10px] text-[#B84A5E] font-medium">Bawaan Produk</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <input
-                type="number"
-                min="1"
-                max="120"
-                value={poDurationDays}
-                onChange={(e) => setPoDurationDays(e.target.value)}
-                required
-                className="w-20 h-9 px-3 rounded-lg bg-white border border-[#E0D4D8] text-xs text-[#2E2427] font-semibold tabular-nums focus:outline-hidden focus:border-[#B84A5E]"
-              />
-              <span className="text-[11px] text-[#6E6266] leading-tight">
-                Hari kerja pengerjaan.
-              </span>
-            </div>
-            <p className="text-[10px] text-[#8C8084] leading-tight pt-0.5">
-              Semua produk berkatalog ini otomatis memakai durasi ini.
-            </p>
-          </div>
-
-          <div className="space-y-1.5">
-            <label className="font-semibold text-[#2E2427]">Urutan Tampilan</label>
-            <input
-              type="number"
-              min="1"
-              value={displayOrder}
-              onChange={(e) => setDisplayOrder(e.target.value)}
-              className="w-full h-10 px-3.5 rounded-xl bg-[#FAF6F7] border border-[#E0D4D8] text-[#2E2427] focus:outline-hidden focus:border-[#B84A5E] focus:bg-white transition-colors"
-            />
-          </div>
-        </div>
-
-        {/* Status Tampil Publik */}
-        <div className="space-y-1.5 pt-1">
-          <label className="font-semibold text-[#2E2427]">Status Tampil Publik</label>
-          <div className="flex items-center gap-2 h-10">
-            <button
-              type="button"
-              onClick={() => setIsActive(!isActive)}
-              className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
-                isActive ? "bg-[#B84A5E]" : "bg-[#D8CACE]"
-              }`}
-            >
-              <span
-                className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
-                  isActive ? "translate-x-6" : "translate-x-1"
-                }`}
-              />
-            </button>
-            <span className="text-xs text-[#6E6266]">
-              {isActive ? "Aktif di Etalase" : "Disembunyikan"}
-            </span>
-          </div>
-        </div>
-
-        {/* Footer Tombol Aksi */}
-        <div className="pt-4 border-t border-[#EFE6E9] flex items-center justify-end gap-2.5">
-          <button
-            type="button"
-            onClick={onClose}
-            disabled={isSubmitting}
-            className="px-4 py-2 rounded-xl border border-[#EFE6E9] text-[#6E6266] hover:bg-[#FAF6F7] transition-colors font-medium"
-          >
-            Batal
-          </button>
+    <AdminDialog
+      isOpen
+      onClose={onClose}
+      title={isEditing ? "Edit Jenis Produk" : "Tambah Jenis Produk"}
+      description="Contoh jenis: Tas Rajut, Bros, Gantungan Kunci."
+      isDirty={isDirty}
+      isBusy={isSubmitting}
+      footer={
+        <div className="flex justify-end">
           <button
             type="submit"
+            form="subcategory-form"
             disabled={isSubmitting}
-            className="inline-flex items-center gap-2 px-5 py-2 rounded-xl bg-[#B84A5E] hover:bg-[#A33D50] text-white font-medium shadow-xs transition-colors disabled:opacity-50"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 min-h-12 px-5 rounded-xl bg-[#B84A5E] hover:bg-[#9A3849] text-white text-sm font-semibold disabled:opacity-60 cursor-pointer"
           >
-            {isSubmitting ? (
-              <>
-                <Loader2 className="w-4 h-4 animate-spin" />
-                <span>Menyimpan...</span>
-              </>
-            ) : (
-              <>
-                <Save className="w-4 h-4" />
-                <span>{isEditing ? "Simpan Perubahan" : "Tambah Subkategori"}</span>
-              </>
-            )}
+            {isSubmitting ? <Loader2 className="w-4 h-4 animate-spin motion-reduce:animate-none" /> : <Save className="w-4 h-4" />}
+            <span>{isSubmitting ? "Menyimpan..." : "Simpan Jenis"}</span>
           </button>
         </div>
+      }
+    >
+      <form id="subcategory-form" onSubmit={handleSubmit} noValidate className="space-y-5">
+        {errorMessage && (
+          <p role="alert" className="p-3 rounded-xl bg-[#FDF4F5] text-[#8F2939] text-sm">
+            {errorMessage}
+          </p>
+        )}
+
+        <div>
+          <label htmlFor="subcategory-name" className={LABEL_CLASS}>
+            Nama jenis
+          </label>
+          <input
+            id="subcategory-name"
+            type="text"
+            value={form.name}
+            onChange={(event) => updateField("name", event.target.value)}
+            placeholder="Contoh: Tas Rajut"
+            className={FIELD_CLASS}
+          />
+        </div>
+
+        <div>
+          <label htmlFor="subcategory-po-days" className={LABEL_CLASS}>
+            Lama pengerjaan Pre-Order (hari)
+          </label>
+          <input
+            id="subcategory-po-days"
+            type="text"
+            inputMode="numeric"
+            value={form.poDurationDays}
+            onChange={(event) => updateField("poDurationDays", event.target.value.replace(/\D/g, ""))}
+            aria-describedby="subcategory-po-hint"
+            className={`${FIELD_CLASS} max-w-40 tabular-nums`}
+          />
+          <p id="subcategory-po-hint" className="mt-1.5 text-xs md:text-sm text-[#5E5256]">
+            Hari kalender. Langsung berlaku untuk{" "}
+            {isEditing ? <strong>{productCount} produk</strong> : "semua produk"} berjenis ini di katalog.
+          </p>
+        </div>
+
+        <fieldset>
+          <legend className={LABEL_CLASS}>Masuk ke kategori</legend>
+          <p className="-mt-1 mb-2 text-xs md:text-sm text-[#5E5256]">
+            Boleh lebih dari satu. Misal "Bros Rajut" bisa masuk Bros dan Rajutan.
+          </p>
+          {availableCategories.length === 0 ? (
+            <p className="text-sm text-[#5E5256]">Belum ada kategori. Buat kategori dulu.</p>
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              {availableCategories.map((category) => {
+                const isChecked = form.categoryIds.includes(category.id);
+                return (
+                  <label
+                    key={category.id}
+                    className={`flex items-center gap-3 min-h-11 px-3 rounded-xl border cursor-pointer ${
+                      isChecked ? "border-[#B84A5E] bg-[#FBF0F2]" : "border-[#E3D5DA] bg-white"
+                    }`}
+                  >
+                    <input
+                      type="checkbox"
+                      checked={isChecked}
+                      onChange={() => toggleParentCategory(category.id)}
+                      className="sr-only"
+                    />
+                    <span
+                      aria-hidden="true"
+                      className={`w-5 h-5 rounded-md border flex items-center justify-center shrink-0 ${
+                        isChecked ? "bg-[#B84A5E] border-[#B84A5E] text-white" : "border-[#C9B8BE]"
+                      }`}
+                    >
+                      {isChecked && <Check className="w-3.5 h-3.5" />}
+                    </span>
+                    <span className="text-sm font-medium text-[#2E2427]">{category.name}</span>
+                  </label>
+                );
+              })}
+            </div>
+          )}
+        </fieldset>
+
+        <label className="flex items-start gap-3 min-h-11 py-2 cursor-pointer">
+          <input
+            type="checkbox"
+            checked={form.isActive}
+            onChange={(event) => updateField("isActive", event.target.checked)}
+            className="w-5 h-5 mt-0.5 accent-[#B84A5E] shrink-0"
+          />
+          <span>Tampilkan jenis ini sebagai pilihan di katalog</span>
+        </label>
+
+        <details className="rounded-xl bg-[#FAF6F7] px-3.5 py-2">
+          <summary className="min-h-11 flex items-center cursor-pointer text-sm font-semibold text-[#4F4347]">
+            Pengaturan lanjutan
+          </summary>
+          <p className="pb-2 text-sm text-[#5E5256]">
+            Kode tautan: <span className="font-medium text-[#2E2427]">{slugPreview || "(diisi otomatis dari nama)"}</span>
+          </p>
+        </details>
       </form>
-    </motion.div>
+    </AdminDialog>
   );
 }

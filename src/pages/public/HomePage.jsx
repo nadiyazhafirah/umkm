@@ -154,12 +154,11 @@ export default function HomePage() {
       />
 
       <main className="flex-1">
-        {/* Bab 1: Hero dengan foto karya asli di layar pertama ponsel */}
+        {/* Bab 1: Hero. Foto slide hanya tampil bila admin sudah menambah slide di Pengaturan */}
         <HeroSection
           onOpenCustomModal={() => setIsCustomModalOpen(true)}
           settings={settings}
-          products={enrichedProducts}
-          isLoading={isSettingsLoading || isProductsLoading}
+          isLoading={isSettingsLoading}
         />
 
         {/* Bab 2: Koleksi Pilihan Berharga Nyata */}

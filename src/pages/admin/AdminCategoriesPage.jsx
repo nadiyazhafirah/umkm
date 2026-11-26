@@ -1,696 +1,418 @@
-import { useState, useEffect } from "react";
-import {
-  Plus,
-  Search,
-  Edit2,
-  Trash2,
-  FolderTree,
-  Loader2,
-  AlertCircle,
-  RefreshCw,
-  Eye,
-  EyeOff,
-  Clock,
-  Tags,
-  Layers,
-} from "lucide-react";
+import { useState, useEffect, useMemo, useCallback } from "react";
+import { Plus, Pencil, Trash2, FolderTree, RefreshCw, Eye, EyeOff } from "lucide-react";
 import CategoryModal from "../../components/admin/CategoryModal";
 import SubcategoryModal from "../../components/admin/SubcategoryModal";
+import ConfirmDialog from "../../components/admin/ConfirmDialog";
+import ReorderButtons from "../../components/admin/ReorderButtons";
 import { getCategories, updateCategory, deleteCategory } from "../../lib/supabase/categories";
-import {
-  getSubcategories,
-  updateSubcategory,
-  deleteSubcategory,
-} from "../../lib/supabase/subcategories";
+import { getSubcategories, updateSubcategory, deleteSubcategory } from "../../lib/supabase/subcategories";
+import { getProducts } from "../../lib/supabase/products";
+import { deleteImageByPublicUrl } from "../../lib/supabase/storage";
+import { useAdminToast } from "../../context/useAdminToast";
+
+const TABS = [
+  { id: "categories", label: "Kategori" },
+  { id: "subcategories", label: "Jenis Produk" },
+];
+
+// Urutkan berdasarkan nomor urut tampil (displayOrder), nama sebagai penentu bila sama
+function sortByDisplayOrder(items) {
+  return [...items].sort(
+    (a, b) => (Number(a.displayOrder) || 0) - (Number(b.displayOrder) || 0) || String(a.name).localeCompare(String(b.name))
+  );
+}
 
 /**
- * Halaman Manajemen Kategori & Subkategori Kriya Studio di Dashboard Pengelola
- * Memungkinkan admin mengelola Kategori Utama dan Subkategori Multi-Induk (Cross-Category).
+ * Halaman Kategori & Jenis Produk (subkategori) di dashboard admin.
+ * - Tanpa istilah teknis (kode slug ada di "Pengaturan lanjutan" pada formulir).
+ * - Urutan tampil diatur dengan tombol naik/turun 44px.
+ * - Sembunyikan/tampilkan berlabel jelas, dengan toast + Urungkan.
  */
 export default function AdminCategoriesPage() {
-  // Tab aktif: 'categories' (Kategori Utama) atau 'subcategories' (Subkategori)
+  const { showToast } = useAdminToast();
   const [activeTab, setActiveTab] = useState("categories");
-
-  // State data kategori utama
   const [categories, setCategories] = useState([]);
-  const [isLoadingCategories, setIsLoadingCategories] = useState(true);
-
-  // State data subkategori
   const [subcategories, setSubcategories] = useState([]);
-  const [isLoadingSubcategories, setIsLoadingSubcategories] = useState(true);
+  const [products, setProducts] = useState([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [isRefreshing, setIsRefreshing] = useState(false);
+  const [loadError, setLoadError] = useState("");
+  const [isReordering, setIsReordering] = useState(false);
 
-  const [errorMessage, setErrorMessage] = useState("");
-  const [refreshIndex, setRefreshIndex] = useState(0);
-  const [searchQuery, setSearchQuery] = useState("");
-
-  // Modal state untuk Kategori Utama
-  const [isCategoryModalOpen, setIsCategoryModalOpen] = useState(false);
-  const [categoryToEdit, setCategoryToEdit] = useState(null);
-
-  // Modal state untuk Subkategori
-  const [isSubcategoryModalOpen, setIsSubcategoryModalOpen] = useState(false);
-  const [subcategoryToEdit, setSubcategoryToEdit] = useState(null);
-
-  // Deletion dialog states
-  const [deletingCategoryTarget, setDeletingCategoryTarget] = useState(null);
-  const [deletingSubcategoryTarget, setDeletingSubcategoryTarget] = useState(null);
+  const [categoryModal, setCategoryModal] = useState({ isOpen: false, item: null });
+  const [subcategoryModal, setSubcategoryModal] = useState({ isOpen: false, item: null });
+  const [deleteTarget, setDeleteTarget] = useState(null); // { type: "category" | "subcategory", item }
   const [isDeleting, setIsDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState("");
 
-  // Langkah 1: Ambil data Kategori Utama & Subkategori secara asinkron
+  // Langkah 1: Ambil kategori, jenis, dan produk (untuk jumlah produk per item)
+  const loadData = useCallback(async ({ isBackground = false } = {}) => {
+    try {
+      const [categoryData, subcategoryData, productData] = await Promise.all([
+        getCategories({ activeOnly: false }),
+        getSubcategories({ activeOnly: false }),
+        getProducts({ category: "all", status: "all" }),
+      ]);
+      setCategories(sortByDisplayOrder(categoryData || []));
+      setSubcategories(sortByDisplayOrder(subcategoryData || []));
+      setProducts(Array.isArray(productData) ? productData : []);
+      setLoadError("");
+    } catch (error) {
+      console.error("[AdminCategoriesPage.loadData] Gagal memuat kategori:", { errorMessage: error?.message });
+      if (isBackground) showToast({ tone: "error", message: "Daftar belum berhasil diperbarui. Periksa koneksi." });
+      else setLoadError("Kategori belum berhasil dimuat. Periksa koneksi internet Anda, lalu coba lagi.");
+    } finally {
+      setIsLoading(false);
+      setIsRefreshing(false);
+    }
+  }, [showToast]);
+
+  // Muat ulang di latar: indikator dinyalakan di sini (bukan di dalam efek) lalu data diambil ulang
+  function refreshInBackground() {
+    setIsRefreshing(true);
+    loadData({ isBackground: true });
+  }
+
+  // Langkah 1.1: Muat awal saat halaman dibuka (setState hanya di dalam callback promise)
   useEffect(() => {
     let ignore = false;
-
-    async function loadData() {
-      try {
-        setIsLoadingCategories(true);
-        setIsLoadingSubcategories(true);
-
-        const [catData, subData] = await Promise.all([
-          getCategories({ activeOnly: false }),
-          getSubcategories({ activeOnly: false }),
-        ]);
-
-        if (!ignore) {
-          setCategories(catData || []);
-          setSubcategories(subData || []);
-          setIsLoadingCategories(false);
-          setIsLoadingSubcategories(false);
-        }
-      } catch (error) {
-        if (!ignore) {
-          console.error("[AdminCategoriesPage] Gagal memuat data kategori:", error);
-          setErrorMessage("Gagal memuat kategori. Periksa koneksi internet Anda.");
-          setIsLoadingCategories(false);
-          setIsLoadingSubcategories(false);
-        }
-      }
-    }
-
-    loadData();
-
+    Promise.all([
+      getCategories({ activeOnly: false }),
+      getSubcategories({ activeOnly: false }),
+      getProducts({ category: "all", status: "all" }),
+    ])
+      .then(([categoryData, subcategoryData, productData]) => {
+        if (ignore) return;
+        setCategories(sortByDisplayOrder(categoryData || []));
+        setSubcategories(sortByDisplayOrder(subcategoryData || []));
+        setProducts(Array.isArray(productData) ? productData : []);
+      })
+      .catch((error) => {
+        console.error("[AdminCategoriesPage] Gagal memuat kategori:", { errorMessage: error?.message });
+        if (!ignore) setLoadError("Kategori belum berhasil dimuat. Periksa koneksi internet Anda, lalu coba lagi.");
+      })
+      .finally(() => {
+        if (!ignore) setIsLoading(false);
+      });
     return () => {
       ignore = true;
     };
-  }, [refreshIndex]);
+  }, []);
 
-  // Handler muat ulang data secara manual
-  function handleReload() {
-    setRefreshIndex((prev) => prev + 1);
-  }
+  // Langkah 2: Jumlah produk per kategori & per jenis
+  const productCountByCategory = useMemo(() => {
+    const counts = {};
+    products.forEach((product) => {
+      counts[product.category] = (counts[product.category] || 0) + 1;
+    });
+    return counts;
+  }, [products]);
 
-  // =========================================================================
-  // HANDLER KATEGORI UTAMA
-  // =========================================================================
-  const filteredCategories = categories.filter((item) => {
-    const q = searchQuery.toLowerCase();
-    const nameMatch = (item.name || item.label || "").toLowerCase().includes(q);
-    const idMatch = (item.id || "").toLowerCase().includes(q);
-    const descMatch = (item.description || "").toLowerCase().includes(q);
-    return nameMatch || idMatch || descMatch;
-  });
+  const productCountBySubcategory = useMemo(() => {
+    const counts = {};
+    products.forEach((product) => {
+      if (product.subcategory) counts[product.subcategory] = (counts[product.subcategory] || 0) + 1;
+    });
+    return counts;
+  }, [products]);
 
-  async function handleToggleCategoryActive(item) {
-    const nextActive = !item.isActive;
+  // Langkah 3: Pindahkan urutan (tukar posisi dengan tetangga, lalu simpan nomor urut yang berubah)
+  async function handleMove(type, index, direction) {
+    const list = type === "category" ? categories : subcategories;
+    const setList = type === "category" ? setCategories : setSubcategories;
+    const updateFn = type === "category" ? updateCategory : updateSubcategory;
+    const targetIndex = index + direction;
+    if (targetIndex < 0 || targetIndex >= list.length) return;
+
+    const reordered = [...list];
+    [reordered[index], reordered[targetIndex]] = [reordered[targetIndex], reordered[index]];
+    // Nomor urut dinormalkan 1..n agar tidak ada nomor ganda
+    const normalized = reordered.map((item, position) => ({ ...item, displayOrder: position + 1 }));
+    const changed = normalized.filter((item, position) => Number(list.find((old) => old.id === item.id)?.displayOrder) !== position + 1);
+
+    const previousList = list;
+    setList(normalized);
+    setIsReordering(true);
     try {
-      setCategories((prev) =>
-        prev.map((c) => (c.id === item.id ? { ...c, isActive: nextActive } : c))
-      );
-      await updateCategory(item.id, { isActive: nextActive });
+      await Promise.all(changed.map((item) => updateFn(item.id, { displayOrder: item.displayOrder })));
     } catch (error) {
-      console.error("[AdminCategoriesPage] Gagal toggle status kategori:", error);
-      handleReload();
+      console.error("[AdminCategoriesPage.handleMove] Gagal menyimpan urutan:", { type, errorMessage: error?.message });
+      setList(previousList);
+      showToast({ tone: "error", message: "Urutan belum tersimpan. Periksa koneksi, lalu coba lagi." });
+    } finally {
+      setIsReordering(false);
     }
   }
 
-  async function handleConfirmDeleteCategory() {
-    if (!deletingCategoryTarget) return;
+  // Langkah 4: Sembunyikan/tampilkan dengan toast + Urungkan
+  async function handleToggleActive(type, item) {
+    const setList = type === "category" ? setCategories : setSubcategories;
+    const updateFn = type === "category" ? updateCategory : updateSubcategory;
+    const nextActive = !item.isActive;
+    const patch = (value) => setList((prev) => prev.map((row) => (row.id === item.id ? { ...row, isActive: value } : row)));
+
+    patch(nextActive);
+    try {
+      await updateFn(item.id, { isActive: nextActive });
+      showToast({
+        message: nextActive ? `"${item.name}" ditampilkan di katalog.` : `"${item.name}" disembunyikan dari katalog.`,
+        actionLabel: "Urungkan",
+        onAction: async () => {
+          patch(item.isActive);
+          try {
+            await updateFn(item.id, { isActive: item.isActive });
+          } catch {
+            patch(nextActive);
+            showToast({ tone: "error", message: "Gagal mengurungkan. Periksa koneksi, lalu coba lagi." });
+          }
+        },
+      });
+    } catch (error) {
+      patch(item.isActive);
+      showToast({ tone: "error", message: error?.message || "Perubahan belum tersimpan. Silakan coba lagi." });
+    }
+  }
+
+  // Langkah 5: Hapus (pesan error tampil di dalam dialog)
+  async function handleConfirmDelete() {
+    if (!deleteTarget) return;
+    const { type, item } = deleteTarget;
     try {
       setIsDeleting(true);
-      await deleteCategory(deletingCategoryTarget.id);
-      setCategories((prev) => prev.filter((c) => c.id !== deletingCategoryTarget.id));
-      setDeletingCategoryTarget(null);
+      setDeleteError("");
+      if (type === "category") {
+        await deleteCategory(item.id);
+        // Foto sampul kategori ikut dihapus dari Storage
+        deleteImageByPublicUrl(item.coverImageUrl);
+        setCategories((prev) => prev.filter((row) => row.id !== item.id));
+      } else {
+        await deleteSubcategory(item.id);
+        setSubcategories((prev) => prev.filter((row) => row.id !== item.id));
+      }
+      showToast({ message: `"${item.name}" dihapus.` });
+      setDeleteTarget(null);
     } catch (error) {
-      console.error("[AdminCategoriesPage] Gagal menghapus kategori:", error);
-      setErrorMessage(error?.message || "Gagal menghapus kategori.");
+      setDeleteError(error?.message || "Belum berhasil dihapus. Silakan coba lagi.");
     } finally {
       setIsDeleting(false);
     }
   }
 
-  // =========================================================================
-  // HANDLER SUBKATEGORI (MULTI-PARENT)
-  // =========================================================================
-  const filteredSubcategories = subcategories.filter((item) => {
-    const q = searchQuery.toLowerCase();
-    const nameMatch = (item.name || "").toLowerCase().includes(q);
-    const idMatch = (item.id || "").toLowerCase().includes(q);
-    const parentMatch = Array.isArray(item.categoryIds)
-      ? item.categoryIds.some((cid) => cid.toLowerCase().includes(q))
-      : false;
-    return nameMatch || idMatch || parentMatch;
-  });
-
-  async function handleToggleSubcategoryActive(item) {
-    const nextActive = !item.isActive;
-    try {
-      setSubcategories((prev) =>
-        prev.map((s) => (s.id === item.id ? { ...s, isActive: nextActive } : s))
-      );
-      await updateSubcategory(item.id, { isActive: nextActive });
-    } catch (error) {
-      console.error("[AdminCategoriesPage] Gagal toggle status subkategori:", error);
-      handleReload();
-    }
+  function getCategoryName(categoryId) {
+    return categories.find((cat) => cat.id === categoryId)?.name || "Kategori terhapus";
   }
 
-  async function handleConfirmDeleteSubcategory() {
-    if (!deletingSubcategoryTarget) return;
-    try {
-      setIsDeleting(true);
-      await deleteSubcategory(deletingSubcategoryTarget.id);
-      setSubcategories((prev) => prev.filter((s) => s.id !== deletingSubcategoryTarget.id));
-      setDeletingSubcategoryTarget(null);
-    } catch (error) {
-      console.error("[AdminCategoriesPage] Gagal menghapus subkategori:", error);
-      setErrorMessage(error?.message || "Gagal menghapus subkategori.");
-    } finally {
-      setIsDeleting(false);
-    }
-  }
+  const isCategoryTab = activeTab === "categories";
+  const activeList = isCategoryTab ? categories : subcategories;
+  const nextDisplayOrder = (activeList.reduce((max, item) => Math.max(max, Number(item.displayOrder) || 0), 0) || 0) + 1;
 
-  // Helper untuk mendapatkan nama kategori induk dari ID
-  function getParentName(categoryId) {
-    const match = categories.find((c) => c.id === categoryId);
-    return match ? match.name || match.label : categoryId;
-  }
+  const iconButtonClass = "w-11 h-11 rounded-xl flex items-center justify-center cursor-pointer";
 
   return (
-    <div className="space-y-6">
-      {/* =========================================================================
-          HEADER HALAMAN (Judul & Tombol Tambah Dinamis Sesuai Tab)
-          ========================================================================= */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+    <div className="space-y-5">
+      <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
         <div>
-          <h1 className="text-xl sm:text-2xl font-bold text-[#2E2427] leading-tight">
-            Manajemen Kategori &amp; Subkategori
-          </h1>
-          <p className="text-xs sm:text-sm text-[#75676B] mt-0.5">
-            Atur kelompok kriya utama dan subkategori multi-induk (cross-category) untuk etalase.
+          <h1 className="font-serif-heading text-2xl md:text-3xl font-bold text-[#2E2427] leading-tight">Kategori</h1>
+          <p className="text-sm text-[#5E5256] mt-1">Kelompok produk dan lama pengerjaan Pre-Order per jenis.</p>
+        </div>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={refreshInBackground}
+            disabled={isRefreshing}
+            aria-label="Muat ulang"
+            className="w-11 h-11 rounded-xl bg-white border border-[#E3D5DA] hover:bg-[#FAF6F7] text-[#4F4347] flex items-center justify-center cursor-pointer"
+          >
+            <RefreshCw className={`w-4 h-4 ${isRefreshing ? "animate-spin motion-reduce:animate-none" : ""}`} />
+          </button>
+          <button
+            type="button"
+            onClick={() =>
+              isCategoryTab ? setCategoryModal({ isOpen: true, item: null }) : setSubcategoryModal({ isOpen: true, item: null })
+            }
+            className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 min-h-11 px-4 rounded-xl bg-[#B84A5E] hover:bg-[#9A3849] text-white text-sm font-semibold cursor-pointer"
+          >
+            <Plus className="w-4 h-4" />
+            <span>{isCategoryTab ? "Tambah Kategori" : "Tambah Jenis"}</span>
+          </button>
+        </div>
+      </div>
+
+      {/* Tab */}
+      <div role="tablist" aria-label="Kategori atau jenis produk" className="grid grid-cols-2 gap-1 p-1 rounded-2xl bg-white border border-[#EFE6E9] sm:inline-grid">
+        {TABS.map((tab) => {
+          const isActive = activeTab === tab.id;
+          const count = tab.id === "categories" ? categories.length : subcategories.length;
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              role="tab"
+              aria-selected={isActive}
+              onClick={() => setActiveTab(tab.id)}
+              className={`min-h-11 px-4 rounded-xl text-sm font-semibold cursor-pointer ${
+                isActive ? "bg-[#FBF0F2] text-[#9A3849]" : "text-[#4F4347] hover:bg-[#FAF6F7]"
+              }`}
+            >
+              {tab.label} <span className="tabular-nums font-normal">({count})</span>
+            </button>
+          );
+        })}
+      </div>
+
+      {!isCategoryTab && (
+        <p className="text-sm text-[#5E5256] max-w-prose">
+          Jenis produk menentukan lama pengerjaan Pre-Order. Ubah harinya di sini, dan semua produk berjenis itu ikut berubah.
+        </p>
+      )}
+
+      {isLoading ? (
+        <div className="space-y-3" aria-hidden="true">
+          {[1, 2, 3].map((n) => (
+            <div key={n} className="h-20 rounded-2xl bg-white border border-[#EFE6E9] animate-pulse motion-reduce:animate-none" />
+          ))}
+        </div>
+      ) : loadError ? (
+        <div role="alert" className="p-8 text-center bg-white rounded-2xl border border-[#F5D5D8]">
+          <p className="text-sm md:text-[15px] font-semibold text-[#2E2427]">{loadError}</p>
+          <button
+            type="button"
+            onClick={() => {
+              setIsLoading(true);
+              loadData();
+            }}
+            className="mt-4 min-h-11 px-5 rounded-xl bg-[#B84A5E] hover:bg-[#9A3849] text-white text-sm font-semibold cursor-pointer"
+          >
+            Coba Lagi
+          </button>
+        </div>
+      ) : activeList.length === 0 ? (
+        <div className="p-10 text-center bg-white rounded-2xl border border-[#EFE6E9]">
+          <FolderTree className="w-7 h-7 text-[#B84A5E] mx-auto" aria-hidden="true" />
+          <p className="mt-2 font-semibold text-[#2E2427]">{isCategoryTab ? "Belum ada kategori" : "Belum ada jenis produk"}</p>
+          <p className="mt-1 text-sm text-[#5E5256]">
+            {isCategoryTab ? "Contoh kategori: Rajutan, Aksesoris, Souvenir." : "Contoh jenis: Tas Rajut, Bros, Gantungan Kunci."}
           </p>
         </div>
-
-        <div className="flex items-center gap-2 self-start sm:self-auto">
-          {activeTab === "categories" ? (
-            <button
-              onClick={() => {
-                setCategoryToEdit(null);
-                setIsCategoryModalOpen(true);
-              }}
-              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#B84A5E] hover:bg-[#A03C4F] text-white text-xs sm:text-sm font-semibold shadow-xs transition-colors"
-            >
-              <Plus className="w-4 h-4" />
-              <span>Tambah Kategori Utama</span>
-            </button>
-          ) : (
-            <button
-              onClick={() => {
-                setSubcategoryToEdit(null);
-                setIsSubcategoryModalOpen(true);
-              }}
-              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#B84A5E] hover:bg-[#A03C4F] text-white text-xs sm:text-sm font-semibold shadow-xs transition-colors"
-            >
-              <Plus className="w-4 h-4" />
-              <span>Tambah Subkategori Baru</span>
-            </button>
-          )}
-        </div>
-      </div>
-
-      {/* =========================================================================
-          TAB NAVIGASI: KATEGORI UTAMA VS SUBKATEGORI
-          ========================================================================= */}
-      <div className="flex items-center gap-2 p-1.5 bg-[#FAF6F7] rounded-2xl border border-[#EFE6E9] w-fit">
-        <button
-          type="button"
-          onClick={() => {
-            setActiveTab("categories");
-            setSearchQuery("");
-          }}
-          className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all ${
-            activeTab === "categories"
-              ? "bg-white text-[#B84A5E] shadow-2xs border border-[#F3D9DE]"
-              : "text-[#6E6266] hover:text-[#2E2427] hover:bg-white/50"
-          }`}
-        >
-          <FolderTree className="w-4 h-4" />
-          <span>Kategori Utama ({categories.length})</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => {
-            setActiveTab("subcategories");
-            setSearchQuery("");
-          }}
-          className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all ${
-            activeTab === "subcategories"
-              ? "bg-white text-[#B84A5E] shadow-2xs border border-[#F3D9DE]"
-              : "text-[#6E6266] hover:text-[#2E2427] hover:bg-white/50"
-          }`}
-        >
-          <Tags className="w-4 h-4" />
-          <span>Subkategori Multi-Induk ({subcategories.length})</span>
-        </button>
-      </div>
-
-      {/* Banner Pesan Error jika ada */}
-      {errorMessage && (
-        <div className="p-4 rounded-xl bg-[#FDF4F5] border border-[#F5D5D8] flex items-start justify-between gap-3 text-xs text-[#8F2939]">
-          <div className="flex items-start gap-2.5">
-            <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
-            <p className="leading-relaxed">{errorMessage}</p>
-          </div>
-          <button
-            onClick={handleReload}
-            className="inline-flex items-center gap-1.5 font-medium underline hover:text-[#B84A5E] shrink-0"
-          >
-            <RefreshCw className="w-3.5 h-3.5" />
-            <span>Coba Lagi</span>
-          </button>
-        </div>
-      )}
-
-      {/* =========================================================================
-          BAR PENCARIAN
-          ========================================================================= */}
-      <div className="bg-white p-3.5 sm:p-4 rounded-2xl border border-[#EFE6E9] shadow-xs flex flex-col sm:flex-row items-center justify-between gap-3">
-        <div className="relative w-full sm:max-w-xs">
-          <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#8C8084]" />
-          <input
-            type="text"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder={
-              activeTab === "categories"
-                ? "Cari nama atau slug kategori..."
-                : "Cari nama subkategori atau kategori induk..."
-            }
-            className="w-full h-9 pl-9 pr-3.5 rounded-xl bg-[#FAF6F7] border border-[#E0D4D8] text-xs text-[#2E2427] placeholder:text-[#A89CA0] focus:outline-hidden focus:border-[#B84A5E] focus:bg-white transition-colors"
-          />
-        </div>
-
-        <div className="flex items-center gap-3 text-xs text-[#8C8084] w-full sm:w-auto justify-between sm:justify-end">
-          <span>
-            Menampilkan:{" "}
-            <strong className="text-[#2E2427] font-semibold">
-              {activeTab === "categories" ? filteredCategories.length : filteredSubcategories.length}
-            </strong>{" "}
-            data
-          </span>
-          <button
-            onClick={handleReload}
-            className="p-1.5 rounded-lg hover:bg-[#FAF6F7] text-[#8C8084] hover:text-[#2E2427] transition-colors"
-            title="Muat ulang data"
-          >
-            <RefreshCw
-              className={`w-3.5 h-3.5 ${
-                isLoadingCategories || isLoadingSubcategories ? "animate-spin" : ""
-              }`}
-            />
-          </button>
-        </div>
-      </div>
-
-      {/* =========================================================================
-          KONTEN TAB 1: KATEGORI UTAMA
-          ========================================================================= */}
-      {activeTab === "categories" && (
-        <>
-          {isLoadingCategories ? (
-            <div className="bg-white rounded-2xl border border-[#EFE6E9] p-12 flex flex-col items-center justify-center text-center">
-              <Loader2 className="w-6 h-6 text-[#B84A5E] animate-spin mb-3" />
-              <p className="text-xs text-[#8C8084]">Memuat daftar kategori studio...</p>
-            </div>
-          ) : filteredCategories.length === 0 ? (
-            <div className="bg-white rounded-2xl border border-[#EFE6E9] p-12 flex flex-col items-center justify-center text-center">
-              <div className="w-12 h-12 rounded-2xl bg-[#FBF0F2] flex items-center justify-center text-[#B84A5E] mb-3">
-                <FolderTree className="w-6 h-6" />
-              </div>
-              <h3 className="text-sm font-semibold text-[#2E2427]">Tidak ada kategori ditemukan</h3>
-              <p className="text-xs text-[#8C8084] max-w-xs mt-1">
-                {searchQuery
-                  ? "Tidak ada kategori yang cocok dengan pencarian."
-                  : "Belum ada kategori yang ditambahkan. Buat kategori pertama Anda sekarang."}
-              </p>
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {filteredCategories.map((item) => (
-                <div
-                  key={item.id}
-                  className={`bg-white rounded-2xl border transition-all duration-200 overflow-hidden flex flex-col ${
-                    item.isActive ? "border-[#EFE6E9] shadow-xs" : "border-[#E0D4D8] opacity-70 bg-[#FAF6F7]"
-                  }`}
-                >
-                  {/* Foto Sampul Kategori */}
-                  <div className="relative h-36 bg-[#FBF0F2] overflow-hidden">
-                    {item.coverImageUrl ? (
-                      <img
-                        src={item.coverImageUrl}
-                        alt={item.name || item.label}
-                        className="w-full h-full object-cover"
-                      />
-                    ) : (
-                      <div className="w-full h-full flex flex-col items-center justify-center text-[#B84A5E]/40">
-                        <FolderTree className="w-10 h-10 mb-1" />
-                        <span className="text-[11px] font-medium text-[#8C8084]">Belum ada foto sampul</span>
-                      </div>
-                    )}
-
-                    {/* Badge Status Aktif */}
-                    <div className="absolute top-3 left-3">
-                      <span
-                        className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[10px] font-semibold border backdrop-blur-md ${
-                          item.isActive
-                            ? "bg-white/90 text-[#3C6E47] border-[#CFDFD3]"
-                            : "bg-white/90 text-[#8C8084] border-[#E0D4D8]"
-                        }`}
-                      >
-                        {item.isActive ? <Eye className="w-3 h-3" /> : <EyeOff className="w-3 h-3" />}
-                        <span>{item.isActive ? "Aktif di Etalase" : "Disembunyikan"}</span>
-                      </span>
+      ) : (
+        <ul className="space-y-2">
+          {activeList.map((item, index) => {
+            const productCount = isCategoryTab ? productCountByCategory[item.id] || 0 : productCountBySubcategory[item.id] || 0;
+            const type = isCategoryTab ? "category" : "subcategory";
+            return (
+              <li
+                key={item.id}
+                className={`bg-white rounded-2xl border border-[#EFE6E9] p-3 flex flex-col sm:flex-row sm:items-center gap-3 ${
+                  item.isActive ? "" : "bg-[#FAF6F7]"
+                }`}
+              >
+                <div className="flex items-center gap-3 flex-1 min-w-0">
+                  {isCategoryTab && (
+                    <div className="w-12 h-12 rounded-xl bg-[#F5EDF0] overflow-hidden shrink-0">
+                      {item.coverImageUrl && <img src={item.coverImageUrl} alt="" className="w-full h-full object-cover" />}
                     </div>
-
-                    {/* Badge ID Slug */}
-                    <div className="absolute top-3 right-3">
-                      <span className="px-2 py-0.5 rounded-md bg-black/60 text-white text-[10px] font-mono">
-                        /{item.id}
-                      </span>
-                    </div>
-                  </div>
-
-                  {/* Konten Kartu Kategori */}
-                  <div className="p-4 flex-1 flex flex-col justify-between space-y-3">
-                    <div>
-                      <div className="flex items-center justify-between gap-2 mb-1">
-                        <h3 className="text-sm font-bold text-[#2E2427] truncate">
-                          {item.name || item.label}
-                        </h3>
-                        <span className="text-[10px] font-mono text-[#8C8084] shrink-0" title="Urutan Tampilan">
-                          #{item.displayOrder}
-                        </span>
-                      </div>
-
-                      <p className="text-xs text-[#6E6266] line-clamp-2 min-h-[32px] leading-relaxed">
-                        {item.description || "Tidak ada deskripsi kategori."}
-                      </p>
-                    </div>
-
-                    {/* Info Durasi PO Bawaan */}
-                    <div className="pt-2 border-t border-[#F3E8EB] flex items-center justify-between text-xs text-[#8C8084]">
-                      <div className="flex items-center gap-1.5 text-[#B84A5E] font-medium">
-                        <Clock className="w-3.5 h-3.5" />
-                        <span>PO Standar: {item.defaultPoText}</span>
-                      </div>
-                    </div>
-
-                    {/* Tombol Aksi Bawah */}
-                    <div className="pt-3 border-t border-[#EFE6E9] flex items-center justify-between gap-2">
-                      <button
-                        onClick={() => handleToggleCategoryActive(item)}
-                        className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium text-[#6E6266] hover:text-[#2E2427] hover:bg-[#FAF6F7] transition-colors"
-                        title={item.isActive ? "Sembunyikan dari publik" : "Tampilkan ke publik"}
-                      >
-                        {item.isActive ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
-                        <span className="hidden sm:inline">{item.isActive ? "Nonaktifkan" : "Aktifkan"}</span>
-                      </button>
-
-                      <div className="flex items-center gap-1.5">
-                        <button
-                          onClick={() => {
-                            setCategoryToEdit(item);
-                            setIsCategoryModalOpen(true);
-                          }}
-                          className="p-1.5 rounded-lg text-[#6E6266] hover:text-[#B84A5E] hover:bg-[#FAF6F7] transition-colors"
-                          title="Edit kategori"
-                        >
-                          <Edit2 className="w-4 h-4" />
-                        </button>
-
-                        <button
-                          onClick={() => setDeletingCategoryTarget(item)}
-                          className="p-1.5 rounded-lg text-[#6E6266] hover:text-[#8F2939] hover:bg-[#FDF4F5] transition-colors"
-                          title="Hapus kategori"
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </button>
-                      </div>
-                    </div>
+                  )}
+                  <div className="min-w-0">
+                    <p className="font-semibold text-[15px] text-[#2E2427] leading-snug">
+                      {item.name}
+                      {!item.isActive && <span className="ml-2 text-xs md:text-sm font-medium text-[#9A3849]">Disembunyikan</span>}
+                    </p>
+                    <p className="text-sm text-[#5E5256]">
+                      {productCount} produk · PO ~{isCategoryTab ? item.defaultPoDays : item.poDurationDays} hari
+                      {!isCategoryTab && Array.isArray(item.categoryIds) && item.categoryIds.length > 0 && (
+                        <> · {item.categoryIds.map(getCategoryName).join(", ")}</>
+                      )}
+                    </p>
                   </div>
                 </div>
-              ))}
-            </div>
-          )}
-        </>
-      )}
 
-      {/* =========================================================================
-          KONTEN TAB 2: SUBKATEGORI (MULTI-PARENT)
-          ========================================================================= */}
-      {activeTab === "subcategories" && (
-        <>
-          {isLoadingSubcategories ? (
-            <div className="bg-white rounded-2xl border border-[#EFE6E9] p-12 flex flex-col items-center justify-center text-center">
-              <Loader2 className="w-6 h-6 text-[#B84A5E] animate-spin mb-3" />
-              <p className="text-xs text-[#8C8084]">Memuat daftar subkategori...</p>
-            </div>
-          ) : filteredSubcategories.length === 0 ? (
-            <div className="bg-white rounded-2xl border border-[#EFE6E9] p-12 flex flex-col items-center justify-center text-center">
-              <div className="w-12 h-12 rounded-2xl bg-[#FBF0F2] flex items-center justify-center text-[#B84A5E] mb-3">
-                <Tags className="w-6 h-6" />
-              </div>
-              <h3 className="text-sm font-semibold text-[#2E2427]">Tidak ada subkategori ditemukan</h3>
-              <p className="text-xs text-[#8C8084] max-w-xs mt-1">
-                {searchQuery
-                  ? "Tidak ada subkategori yang cocok dengan pencarian."
-                  : "Belum ada subkategori kriya. Tambahkan subkategori pertama seperti 'Bros Rajutan' atau 'Bros Akrilik'."}
-              </p>
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {filteredSubcategories.map((sub) => (
-                <div
-                  key={sub.id}
-                  className={`bg-white rounded-2xl p-4 sm:p-5 border transition-all duration-200 flex flex-col justify-between space-y-3.5 ${
-                    sub.isActive ? "border-[#EFE6E9] shadow-xs" : "border-[#E0D4D8] opacity-70 bg-[#FAF6F7]"
-                  }`}
-                >
-                  <div>
-                    {/* Header Kartu Subkategori */}
-                    <div className="flex items-start justify-between gap-2 mb-2">
-                      <div className="flex items-center gap-2">
-                        <div className="w-8 h-8 rounded-lg bg-[#FAF6F7] border border-[#F3D9DE] text-[#B84A5E] flex items-center justify-center shrink-0">
-                          <Tags className="w-4 h-4" />
-                        </div>
-                        <div>
-                          <h3 className="text-sm font-bold text-[#2E2427] leading-snug">
-                            {sub.name}
-                          </h3>
-                          <span className="text-[10px] font-mono text-[#8C8084]">
-                            /{sub.id}
-                          </span>
-                        </div>
-                      </div>
-
-                      <span className="text-[10px] font-mono text-[#8C8084] shrink-0" title="Urutan Tampilan">
-                        #{sub.displayOrder}
-                      </span>
-                    </div>
-
-                    {/* Kategori Induk Terhubung & Estimasi PO */}
-                    <div className="space-y-2 pt-2 border-t border-[#F3E8EB]">
-                      <div className="flex items-center justify-between gap-1">
-                        <div className="flex items-center gap-1 text-[11px] font-medium text-[#75676B]">
-                          <Layers className="w-3.5 h-3.5 text-[#B84A5E]" />
-                          <span>Kategori Induk:</span>
-                        </div>
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#FFF9F5] border border-[#F3D9DE] text-[#B84A5E] text-[11px] font-bold">
-                          <Clock className="w-3 h-3 text-[#B84A5E]" />
-                          PO ~{sub.poDurationDays || 14} Hari
-                        </span>
-                      </div>
-                      <div className="flex flex-wrap gap-1.5 pt-0.5">
-                        {Array.isArray(sub.categoryIds) && sub.categoryIds.length > 0 ? (
-                          sub.categoryIds.map((cid) => (
-                            <span
-                              key={cid}
-                              className="px-2 py-0.5 rounded-md bg-[#FBF0F2] text-[#B84A5E] border border-[#F3D9DE] text-[11px] font-medium"
-                            >
-                              {getParentName(cid)}
-                            </span>
-                          ))
-                        ) : (
-                          <span className="text-[11px] text-[#A89CA0] italic">
-                            Belum terhubung ke kategori
-                          </span>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Tombol Aksi Bawah */}
-                  <div className="pt-3 border-t border-[#EFE6E9] flex items-center justify-between gap-2">
+                <div className="flex items-center justify-between sm:justify-end gap-1">
+                  <ReorderButtons
+                    itemLabel={item.name}
+                    isFirst={index === 0}
+                    isLast={index === activeList.length - 1}
+                    disabled={isReordering}
+                    onMoveUp={() => handleMove(type, index, -1)}
+                    onMoveDown={() => handleMove(type, index, 1)}
+                  />
+                  <div className="flex items-center gap-1">
                     <button
-                      onClick={() => handleToggleSubcategoryActive(sub)}
-                      className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium text-[#6E6266] hover:text-[#2E2427] hover:bg-[#FAF6F7] transition-colors"
-                      title={sub.isActive ? "Sembunyikan dari publik" : "Tampilkan ke publik"}
+                      type="button"
+                      onClick={() => handleToggleActive(type, item)}
+                      aria-label={item.isActive ? `Sembunyikan ${item.name}` : `Tampilkan ${item.name}`}
+                      title={item.isActive ? "Sembunyikan" : "Tampilkan"}
+                      className={`${iconButtonClass} text-[#4F4347] hover:bg-[#FAF6F7]`}
                     >
-                      {sub.isActive ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
-                      <span className="hidden sm:inline">{sub.isActive ? "Nonaktifkan" : "Aktifkan"}</span>
+                      {item.isActive ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
                     </button>
-
-                    <div className="flex items-center gap-1.5">
-                      <button
-                        onClick={() => {
-                          setSubcategoryToEdit(sub);
-                          setIsSubcategoryModalOpen(true);
-                        }}
-                        className="p-1.5 rounded-lg text-[#6E6266] hover:text-[#B84A5E] hover:bg-[#FAF6F7] transition-colors"
-                        title="Edit subkategori"
-                      >
-                        <Edit2 className="w-4 h-4" />
-                      </button>
-
-                      <button
-                        onClick={() => setDeletingSubcategoryTarget(sub)}
-                        className="p-1.5 rounded-lg text-[#6E6266] hover:text-[#8F2939] hover:bg-[#FDF4F5] transition-colors"
-                        title="Hapus subkategori"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </button>
-                    </div>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        isCategoryTab ? setCategoryModal({ isOpen: true, item }) : setSubcategoryModal({ isOpen: true, item })
+                      }
+                      aria-label={`Edit ${item.name}`}
+                      className={`${iconButtonClass} text-[#4F4347] hover:bg-[#FAF6F7]`}
+                    >
+                      <Pencil className="w-4 h-4" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setDeleteError("");
+                        setDeleteTarget({ type, item });
+                      }}
+                      aria-label={`Hapus ${item.name}`}
+                      className={`${iconButtonClass} text-[#9A3849] hover:bg-[#FDF4F5]`}
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
                   </div>
                 </div>
-              ))}
-            </div>
-          )}
-        </>
+              </li>
+            );
+          })}
+        </ul>
       )}
 
-      {/* =========================================================================
-          MODAL KATEGORI UTAMA
-          ========================================================================= */}
       <CategoryModal
-        isOpen={isCategoryModalOpen}
-        onClose={() => setIsCategoryModalOpen(false)}
-        onSuccess={handleReload}
-        categoryToEdit={categoryToEdit}
+        isOpen={categoryModal.isOpen}
+        onClose={() => setCategoryModal({ isOpen: false, item: null })}
+        onSuccess={(message) => {
+          showToast({ message });
+          refreshInBackground();
+        }}
+        categoryToEdit={categoryModal.item}
+        existingIds={categories.map((cat) => cat.id)}
+        nextDisplayOrder={nextDisplayOrder}
       />
 
-      {/* =========================================================================
-          MODAL SUBKATEGORI MULTI-PARENT
-          ========================================================================= */}
       <SubcategoryModal
-        isOpen={isSubcategoryModalOpen}
-        onClose={() => setIsSubcategoryModalOpen(false)}
-        onSuccess={handleReload}
-        subcategoryToEdit={subcategoryToEdit}
+        isOpen={subcategoryModal.isOpen}
+        onClose={() => setSubcategoryModal({ isOpen: false, item: null })}
+        onSuccess={(message) => {
+          showToast({ message });
+          refreshInBackground();
+        }}
+        subcategoryToEdit={subcategoryModal.item}
         availableCategories={categories}
+        existingIds={subcategories.map((sub) => sub.id)}
+        nextDisplayOrder={nextDisplayOrder}
+        productCountById={productCountBySubcategory}
       />
 
-      {/* =========================================================================
-          MODAL KONFIRMASI HAPUS KATEGORI UTAMA
-          ========================================================================= */}
-      {deletingCategoryTarget && (
-        <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl max-w-sm w-full p-5 border border-[#EFE6E9] shadow-xl text-center space-y-4">
-            <div className="w-10 h-10 rounded-full bg-[#FDF4F5] text-[#8F2939] flex items-center justify-center mx-auto">
-              <Trash2 className="w-5 h-5" />
-            </div>
-
-            <div>
-              <h3 className="text-sm font-bold text-[#2E2427]">Hapus Kategori Utama?</h3>
-              <p className="text-xs text-[#8C8084] mt-1 leading-relaxed">
-                Kategori <span className="font-mono font-semibold">/{deletingCategoryTarget.id}</span> akan dihapus permanen. Produk yang terhubung tidak akan terhapus, namun kategori ini tidak akan muncul di etalase.
-              </p>
-            </div>
-
-            <div className="flex items-center justify-center gap-2.5 pt-2">
-              <button
-                type="button"
-                onClick={() => setDeletingCategoryTarget(null)}
-                disabled={isDeleting}
-                className="px-4 py-2 rounded-xl text-xs font-medium text-[#6E6266] hover:bg-[#FAF6F7] transition-colors"
-              >
-                Batal
-              </button>
-
-              <button
-                type="button"
-                onClick={handleConfirmDeleteCategory}
-                disabled={isDeleting}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#8F2939] hover:bg-[#78222F] text-white text-xs font-semibold shadow-xs transition-colors disabled:opacity-50"
-              >
-                {isDeleting ? (
-                  <>
-                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                    <span>Menghapus...</span>
-                  </>
-                ) : (
-                  <span>Hapus Kategori</span>
-                )}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* =========================================================================
-          MODAL KONFIRMASI HAPUS SUBKATEGORI
-          ========================================================================= */}
-      {deletingSubcategoryTarget && (
-        <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl max-w-sm w-full p-5 border border-[#EFE6E9] shadow-xl text-center space-y-4">
-            <div className="w-10 h-10 rounded-full bg-[#FDF4F5] text-[#8F2939] flex items-center justify-center mx-auto">
-              <Trash2 className="w-5 h-5" />
-            </div>
-
-            <div>
-              <h3 className="text-sm font-bold text-[#2E2427]">Hapus Subkategori?</h3>
-              <p className="text-xs text-[#8C8084] mt-1 leading-relaxed">
-                Subkategori <strong>{deletingSubcategoryTarget.name}</strong> akan dihapus permanen dari sistem.
-              </p>
-            </div>
-
-            <div className="flex items-center justify-center gap-2.5 pt-2">
-              <button
-                type="button"
-                onClick={() => setDeletingSubcategoryTarget(null)}
-                disabled={isDeleting}
-                className="px-4 py-2 rounded-xl text-xs font-medium text-[#6E6266] hover:bg-[#FAF6F7] transition-colors"
-              >
-                Batal
-              </button>
-
-              <button
-                type="button"
-                onClick={handleConfirmDeleteSubcategory}
-                disabled={isDeleting}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#8F2939] hover:bg-[#78222F] text-white text-xs font-semibold shadow-xs transition-colors disabled:opacity-50"
-              >
-                {isDeleting ? (
-                  <>
-                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                    <span>Menghapus...</span>
-                  </>
-                ) : (
-                  <span>Hapus Subkategori</span>
-                )}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      <ConfirmDialog
+        isOpen={Boolean(deleteTarget)}
+        onClose={() => setDeleteTarget(null)}
+        onConfirm={handleConfirmDelete}
+        title={deleteTarget ? `Hapus "${deleteTarget.item.name}"?` : ""}
+        description={
+          deleteTarget?.type === "category"
+            ? "Kategori akan hilang dari katalog. Produk di dalamnya tidak ikut terhapus, tetapi perlu dipindah ke kategori lain."
+            : "Jenis ini akan dihapus. Produk berjenis ini tidak ikut terhapus dan akan memakai lama pengerjaan dari kategorinya."
+        }
+        isWorking={isDeleting}
+        errorMessage={deleteError}
+      />
     </div>
   );
 }

@@ -342,12 +342,17 @@ Merujuk pada cetak biru visual di [docs/WIREFRAMES.md](file:///d:/NADIYA%20ZHAFI
 
 ---
 
-### 5.12. Antarmuka Pengelolaan FAQ Admin (`FaqTable` & `FaqModal`)
-- **Tabel Pengelolaan FAQ (`FaqTable`):**
-  - Kolom: Urutan (`display_order`), Pertanyaan (`question`), Cuplikan Jawaban (`answer`), Switch Toggle Status (`is_active`), dan Tombol Aksi (`Edit` & `Hapus`).
-  - Responsif: Berbentuk deret kartu kompak di layar smartphone, berbentuk tabel penuh di tablet dan desktop.
-- **Modal Tambah / Edit FAQ (`FaqModal`):**
-  - Form dialog dengan input pertanyaan teks, textarea jawaban edukatif, input angka urutan tampil, dan toggle publikasi aktif.
+### 5.12. Antarmuka Pengelolaan FAQ Admin (`AdminFaqsPage` & `FaqModal`)
+- **Daftar Kartu FAQ (semua ukuran layar):** Kartu `rounded-2xl` berisi badge `Tampil di Beranda` (3 FAQ aktif teratas) atau `Disembunyikan` (latar `#FAF6F7`), pertanyaan `text-[15px] font-semibold`, jawaban `line-clamp-2` dengan tombol "Baca jawaban lengkap", lalu baris aksi: `ReorderButtons` (naik/turun 44px) di kiri, tombol Tampilkan/Sembunyikan, Edit, dan Hapus 44px di kanan. Tidak ada kolom atau input nomor urut.
+- **Modal Tambah / Edit FAQ (`FaqModal`):** Dibangun di atas `AdminDialog`; input pertanyaan, textarea jawaban, dan checkbox "Tampilkan di situs". FAQ baru otomatis di urutan terakhir.
+
+### 5.12.1. Pola Dasar Dialog, Konfirmasi & Toast Admin
+- **`AdminDialog`:** Bottom sheet `rounded-t-3xl` di ponsel, dialog tengah di tablet/desktop; tombol simpan menempel di kaki dialog (`form="<id>"`), dan dialog "Buang perubahan?" bila isian sudah berubah.
+- **`ConfirmDialog`:** Judul menyebut nama item ("Hapus ulasan Rina?"), tombol utama "Ya, hapus" berwarna `#8F2939`, error ditampilkan di dalam dialog (bukan di halaman).
+- **Toast Admin (`AdminToastProvider`):** Satu pesan sekaligus, 6 detik, `bottom-[88px] md:bottom-6` (di atas bottom nav ponsel), tombol aksi opsional "Urungkan" dan tombol tutup 44px; nada `error` memakai latar `#FDF4F5` teks `#8F2939`.
+- **Pemilih Foto Katalog (`ProductPhotoPicker`):** Dibangun di atas `AdminDialog`; kolom cari 44px, grid ubin foto `aspect-square rounded-2xl` 2/3/4 kolom (HP/tablet/desktop) dengan nama produk `line-clamp-2` di bawah foto; ubin yang dipilih menampilkan lapisan "Menyiapkan foto..." selama file disalin. Di kartu slide, tombol "Pilih dari Katalog" sejajar dengan tombol unggah/ganti/hapus (`ImageUploader` prop `extraActions`).
+- **Navigasi Admin Ponsel:** Bawah layar hanya 4 tab `flex-1 min-h-14` (Produk, Galeri, Ulasan dengan `PendingBadge`, Lainnya), ikon dalam pil `px-4 py-1 rounded-full` berlatar `#FBF0F2` saat aktif, label `text-xs` utuh. "Lainnya" membuka `AdminMoreSheet`: lembar `rounded-t-3xl` naik dengan spring (damping 25, stiffness 300), latar `#2E2427/40`, baris menu `min-h-14` dengan ikon dalam kotak 36px, keterangan `text-xs`, lalu Lihat Etalase dan Keluar (`#9A3849`). Tanpa gerak bila pengguna memilih kurangi gerak.
+- **Kontras Teks Admin:** Teks sekunder `#5E5256`, placeholder `#75676B`; `#8C8084` dan `#A89CA0` tidak lagi dipakai di admin. Ukuran teks terkecil `text-[11px]` (badge), input `text-base md:text-sm` agar iOS tidak memperbesar layar.
 
 ---
 
@@ -366,16 +371,17 @@ Merujuk pada cetak biru visual di [docs/WIREFRAMES.md](file:///d:/NADIYA%20ZHAFI
 
 ---
 
-### 5.14. Komponen Portofolio Galeri & Lightbox Modal (`GalleryPage` & `GalleryPreviewSection`)
-- **Grid Foto Portofolio:** Grid 2 kolom mobile, 3 kolom tablet, 4 kolom desktop (`grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3.5 sm:gap-5`).
-- **Kartu Foto Interaktif:** `aspect-square bg-white rounded-2xl border border-[#EFE6E9] overflow-hidden group`. Overlay teks muncul lembut pada hover (`opacity-0 group-hover:opacity-100 transition-opacity duration-300`).
-- **Lightbox Modal:** Backdrop gelap transparan `bg-black/80 backdrop-blur-sm`, modal kontainer `bg-white rounded-3xl max-w-lg w-full overflow-hidden shadow-2xl`, gambar penuh aspect 1:1, judul produk, info harga/konsultasi, serta tombol aksi *"Pesan Model Ini"* hijau WhatsApp resmi `bg-[#25D366] hover:bg-[#20BD5A]`.
+### 5.14. Komponen Galeri Pesanan & Lightbox (`GalleryPage`, `AdminGalleryPage`, `GalleryItemModal`)
+- **Sumber Data:** Gabungan foto pesanan custom (`gallery_items`, lebih dulu) dan foto katalog, judul "Galeri Karya". Baris keterangan kecil di bawah judul ubin dan di lightbox: "Pesanan custom · Kategori" untuk foto pesanan, "Kategori" untuk foto katalog (teks biasa, bukan badge dekoratif).
+- **Masonry Publik:** CSS columns `columns-2 md:columns-3 lg:columns-4 gap-3 sm:gap-5`, ubin `<button>` `rounded-2xl border border-[#EFE6E9]` dengan rasio foto alami, tinggi minimum skeleton saat memuat, dan judul + kategori terlihat di bawah foto.
+- **Lightbox:** Latar `bg-[#1A1416]/95` layar penuh di ponsel, foto `max-h-[70vh]`, panah & tutup 44px, gestur geser; panel putih berisi judul pesanan (Fraunces), keterangan, kategori, estimasi PO + DP 20%, tombol *"Pesan Model Ini"* (`#B84A5E` + `FaWhatsapp`) dan *"Lihat di Katalog"*.
+- **Kartu Admin Galeri:** Grid `grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3`, foto `aspect-square`, badge `Disembunyikan` di pojok, judul `line-clamp-2`, baris aksi `flex-wrap` (naik/turun, Edit, Hapus 44px) dan tombol lebar penuh Tampilkan/Sembunyikan. Banner kuning `#FFF8E6` untuk tombol "Pindahkan" data portofolio lama.
 
 ---
 
 ### 5.15. Komponen Manajemen Kategori Admin (`AdminCategoriesPage` & `CategoryModal`)
-- **Kartu Kategori Admin:** Grid responsif 1-3 kolom dengan foto sampul WebP, badge ID slug mono, status aktif/tersembunyi (`Eye`/`EyeOff`), durasi PO standar, dan tombol Edit/Hapus.
-- **Modal Kategori:** Dialog berpegas `CategoryModalContent` dengan input ID slug unik, nama kategori, deskripsi, estimasi hari PO, label teks PO, foto sampul via `ImageUploader`, urutan tampilan, dan toggle publikasi.
+- **Kartu Kategori & Jenis Produk Admin:** Foto sampul WebP, nama, durasi PO dalam "hari", jumlah produk yang memakai, tombol `ReorderButtons` naik/turun 44px, serta tombol Tampilkan/Sembunyikan (`Eye`/`EyeOff` dengan `aria-label` bernama), Edit, dan Hapus 44px. Slug dan nomor urut tidak ditampilkan.
+- **Modal Kategori:** Dibangun di atas `AdminDialog`: nama kategori, durasi PO standar (hari kalender), deskripsi, foto sampul via `ImageUploader`, dan toggle publikasi. Slug dibuat otomatis dari nama (`toUniqueSlug`) dan hanya bisa diubah di `<details>` "Pengaturan lanjutan". Kategori baru otomatis di urutan terakhir.
 
 ---
 

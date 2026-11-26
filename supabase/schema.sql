@@ -102,6 +102,20 @@ CREATE TABLE IF NOT EXISTS public.faqs (
     updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
 );
 
+-- 1.5.1. Tabel Galeri Pesanan Custom (gallery_items)
+-- Foto hasil pesanan custom yang TIDAK dijual di katalog; dikelola di AdminGalleryPage.jsx
+CREATE TABLE IF NOT EXISTS public.gallery_items (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    image_url TEXT NOT NULL,
+    title VARCHAR(120) NOT NULL,
+    caption TEXT,
+    category_id VARCHAR(50) REFERENCES public.categories(id) ON DELETE SET NULL,
+    display_order INTEGER NOT NULL DEFAULT 0,
+    is_active BOOLEAN NOT NULL DEFAULT true,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+
 -- 1.6. Tabel Pengaturan Usaha & Landing Page Terpadu (business_settings)
 -- Mendukung seluruh konfigurasi 4-Tab pada AdminSettingsPage.jsx
 CREATE TABLE IF NOT EXISTS public.business_settings (
@@ -173,6 +187,7 @@ ALTER TABLE public.subcategories ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.products ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.testimonials ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.faqs ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.gallery_items ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.business_settings ENABLE ROW LEVEL SECURITY;
 
 -- 2.2. Bersihkan kebijakan lama jika ada sebelumnya
@@ -181,6 +196,7 @@ DROP POLICY IF EXISTS "Public Read Subcategories" ON public.subcategories;
 DROP POLICY IF EXISTS "Public Read Products" ON public.products;
 DROP POLICY IF EXISTS "Public Read Testimonials" ON public.testimonials;
 DROP POLICY IF EXISTS "Public Read FAQs" ON public.faqs;
+DROP POLICY IF EXISTS "Public Read Gallery Items" ON public.gallery_items;
 DROP POLICY IF EXISTS "Public Read Business Settings" ON public.business_settings;
 
 DROP POLICY IF EXISTS "Admin Full Access Categories" ON public.categories;
@@ -188,6 +204,7 @@ DROP POLICY IF EXISTS "Admin Full Access Subcategories" ON public.subcategories;
 DROP POLICY IF EXISTS "Admin Full Access Products" ON public.products;
 DROP POLICY IF EXISTS "Admin Full Access Testimonials" ON public.testimonials;
 DROP POLICY IF EXISTS "Admin Full Access FAQs" ON public.faqs;
+DROP POLICY IF EXISTS "Admin Full Access Gallery Items" ON public.gallery_items;
 DROP POLICY IF EXISTS "Admin Full Access Settings" ON public.business_settings;
 
 -- 2.3. Kebijakan Baca Publik (SELECT)
@@ -196,6 +213,7 @@ CREATE POLICY "Public Read Subcategories" ON public.subcategories FOR SELECT USI
 CREATE POLICY "Public Read Products" ON public.products FOR SELECT USING (true);
 CREATE POLICY "Public Read Testimonials" ON public.testimonials FOR SELECT USING (is_active = true);
 CREATE POLICY "Public Read FAQs" ON public.faqs FOR SELECT USING (is_active = true);
+CREATE POLICY "Public Read Gallery Items" ON public.gallery_items FOR SELECT USING (is_active = true);
 CREATE POLICY "Public Read Business Settings" ON public.business_settings FOR SELECT USING (true);
 
 -- 2.4. Kebijakan Akses Penuh Admin Terautentikasi (CRUD)
@@ -204,6 +222,7 @@ CREATE POLICY "Admin Full Access Subcategories" ON public.subcategories FOR ALL 
 CREATE POLICY "Admin Full Access Products" ON public.products FOR ALL TO authenticated USING (true) WITH CHECK (true);
 CREATE POLICY "Admin Full Access Testimonials" ON public.testimonials FOR ALL TO authenticated USING (true) WITH CHECK (true);
 CREATE POLICY "Admin Full Access FAQs" ON public.faqs FOR ALL TO authenticated USING (true) WITH CHECK (true);
+CREATE POLICY "Admin Full Access Gallery Items" ON public.gallery_items FOR ALL TO authenticated USING (true) WITH CHECK (true);
 CREATE POLICY "Admin Full Access Settings" ON public.business_settings FOR ALL TO authenticated USING (true) WITH CHECK (true);
 
 -- 2.5. Hak Akses Skema & Tabel (GRANT Privileges)

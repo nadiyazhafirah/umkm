@@ -1,137 +1,173 @@
 import { useState, useEffect } from "react";
-import {
-  Plus,
-  Search,
-  Edit2,
-  Trash2,
-  HelpCircle,
-  Loader2,
-  AlertCircle,
-  RefreshCw,
-  Eye,
-  EyeOff,
-  ArrowUpDown,
-} from "lucide-react";
+import { Plus, Search, Pencil, Trash2, HelpCircle, RefreshCw } from "lucide-react";
 import FaqModal from "../../components/admin/FaqModal";
+import ConfirmDialog from "../../components/admin/ConfirmDialog";
+import ReorderButtons from "../../components/admin/ReorderButtons";
 import { getFaqs, updateFaq, deleteFaq } from "../../lib/supabase/faqs";
+import { useAdminToast } from "../../context/useAdminToast";
 
-// Langkah 1: Komponen halaman manajemen FAQ di dashboard pengelola
+// Jumlah FAQ teratas yang tampil di Beranda (HomeFaqSection)
+const HOME_FAQ_LIMIT = 3;
+
+function sortByDisplayOrder(items) {
+  return [...items].sort(
+    (a, b) => (Number(a.display_order) || 0) - (Number(b.display_order) || 0) || new Date(a.created_at || 0) - new Date(b.created_at || 0)
+  );
+}
+
+/**
+ * Halaman FAQ (AdminFaqsPage)
+ * - Urutan diatur dengan tombol naik/turun (tanpa mengetik nomor, tanpa nomor ganda).
+ * - Penanda "Tampil di Beranda" untuk 3 FAQ aktif teratas.
+ * - Jawaban panjang diringkas 2 baris, ketuk untuk membaca semua.
+ */
 export default function AdminFaqsPage() {
+  const { showToast } = useAdminToast();
   const [faqs, setFaqs] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [errorMessage, setErrorMessage] = useState("");
-  const [refreshIndex, setRefreshIndex] = useState(0);
+  const [isRefreshing, setIsRefreshing] = useState(false);
+  const [loadError, setLoadError] = useState("");
+  const [reloadKey, setReloadKey] = useState(0);
+  const [isReordering, setIsReordering] = useState(false);
+  const [expandedId, setExpandedId] = useState(null);
 
   const [searchQuery, setSearchQuery] = useState("");
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  const [faqToEdit, setFaqToEdit] = useState(null);
-
-  const [deletingId, setDeletingId] = useState(null);
+  const [modalState, setModalState] = useState({ isOpen: false, item: null });
+  const [itemToDelete, setItemToDelete] = useState(null);
   const [isDeleting, setIsDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState("");
 
-  // Langkah 2: Ambil seluruh daftar FAQ (baik aktif maupun nonaktif) secara asinkron
+  // Langkah 1: Ambil semua FAQ (aktif & tersembunyi)
   useEffect(() => {
     let ignore = false;
-
-    async function fetchFaqs() {
-      try {
-        const data = await getFaqs(false);
+    getFaqs(false)
+      .then((data) => {
+        if (ignore) return;
+        setFaqs(sortByDisplayOrder(Array.isArray(data) ? data : []));
+        setLoadError("");
+      })
+      .catch((error) => {
+        console.error("[AdminFaqsPage] Gagal memuat FAQ:", { errorMessage: error?.message });
+        if (ignore) return;
+        if (reloadKey > 0) showToast({ tone: "error", message: "Daftar belum berhasil diperbarui. Periksa koneksi." });
+        else setLoadError("FAQ belum berhasil dimuat. Periksa koneksi internet Anda, lalu coba lagi.");
+      })
+      .finally(() => {
         if (!ignore) {
-          setFaqs(data);
           setIsLoading(false);
+          setIsRefreshing(false);
         }
-      } catch (error) {
-        if (!ignore) {
-          console.error("[AdminFaqsPage] Gagal memuat daftar FAQ:", error);
-          setErrorMessage("Gagal memuat pertanyaan FAQ.");
-          setIsLoading(false);
-        }
-      }
-    }
-
-    fetchFaqs();
-
+      });
     return () => {
       ignore = true;
     };
-  }, [refreshIndex]);
+  }, [reloadKey, showToast]);
 
-  // Langkah 2.1: Handler muat ulang data secara manual
-  function handleReload() {
-    setIsLoading(true);
-    setRefreshIndex((prev) => prev + 1);
+  function refreshInBackground() {
+    setIsRefreshing(true);
+    setReloadKey((prev) => prev + 1);
   }
 
-  // Langkah 3: Filter FAQ secara real-time
-  const filteredFaqs = faqs.filter((item) => {
-    const q = searchQuery.toLowerCase();
-    return (
-      item.question.toLowerCase().includes(q) ||
-      item.answer.toLowerCase().includes(q)
-    );
-  });
+  // Langkah 2: Tandai 3 FAQ aktif teratas yang tampil di Beranda
+  const homeFaqIds = new Set(faqs.filter((faq) => faq.is_active).slice(0, HOME_FAQ_LIMIT).map((faq) => faq.id));
+  const keyword = searchQuery.trim().toLowerCase();
+  const isSearching = Boolean(keyword);
+  const visibleFaqs = isSearching
+    ? faqs.filter((faq) => `${faq.question} ${faq.answer}`.toLowerCase().includes(keyword))
+    : faqs;
 
-  // Langkah 4: Toggle status tampil publik (is_active)
-  async function handleToggleActive(item) {
-    const nextActive = !item.is_active;
+  // Langkah 3: Pindahkan urutan (nomor dinormalkan 1..n, hanya yang berubah disimpan)
+  async function handleMove(index, direction) {
+    const targetIndex = index + direction;
+    if (targetIndex < 0 || targetIndex >= faqs.length) return;
+    const reordered = [...faqs];
+    [reordered[index], reordered[targetIndex]] = [reordered[targetIndex], reordered[index]];
+    const normalized = reordered.map((faq, position) => ({ ...faq, display_order: position + 1 }));
+    const changed = normalized.filter((faq) => Number(faqs.find((old) => old.id === faq.id)?.display_order) !== faq.display_order);
 
+    const previous = faqs;
+    setFaqs(normalized);
+    setIsReordering(true);
     try {
-      setFaqs((prev) =>
-        prev.map((f) => (f.id === item.id ? { ...f, is_active: nextActive } : f))
-      );
-      await updateFaq(item.id, { is_active: nextActive });
+      await Promise.all(changed.map((faq) => updateFaq(faq.id, { display_order: faq.display_order })));
     } catch (error) {
-      console.error("[AdminFaqsPage] Gagal toggle status aktif FAQ:", error);
-      handleReload();
+      console.error("[AdminFaqsPage.handleMove] Gagal menyimpan urutan:", { errorMessage: error?.message });
+      setFaqs(previous);
+      showToast({ tone: "error", message: "Urutan belum tersimpan. Periksa koneksi, lalu coba lagi." });
+    } finally {
+      setIsReordering(false);
     }
   }
 
-  // Langkah 5: Hapus butir FAQ
-  async function handleConfirmDelete() {
-    if (!deletingId) return;
+  // Langkah 4: Tampilkan/sembunyikan dengan toast + Urungkan
+  async function handleToggleActive(faq) {
+    const nextActive = !faq.is_active;
+    const patch = (value) => setFaqs((prev) => prev.map((row) => (row.id === faq.id ? { ...row, is_active: value } : row)));
+    patch(nextActive);
+    try {
+      await updateFaq(faq.id, { is_active: nextActive });
+      showToast({
+        message: nextActive ? "FAQ ditampilkan di situs." : "FAQ disembunyikan dari situs.",
+        actionLabel: "Urungkan",
+        onAction: async () => {
+          patch(faq.is_active);
+          try {
+            await updateFaq(faq.id, { is_active: faq.is_active });
+          } catch {
+            patch(nextActive);
+            showToast({ tone: "error", message: "Gagal mengurungkan. Periksa koneksi, lalu coba lagi." });
+          }
+        },
+      });
+    } catch (error) {
+      console.error("[AdminFaqsPage.handleToggleActive] Gagal memperbarui FAQ:", { errorMessage: error?.message });
+      patch(faq.is_active);
+      showToast({ tone: "error", message: "Perubahan belum tersimpan. Periksa koneksi, lalu coba lagi." });
+    }
+  }
 
+  async function handleConfirmDelete() {
+    if (!itemToDelete) return;
     try {
       setIsDeleting(true);
-      await deleteFaq(deletingId);
-      setFaqs((prev) => prev.filter((f) => f.id !== deletingId));
-      setDeletingId(null);
+      setDeleteError("");
+      await deleteFaq(itemToDelete.id);
+      setFaqs((prev) => prev.filter((row) => row.id !== itemToDelete.id));
+      showToast({ message: "FAQ dihapus." });
+      setItemToDelete(null);
     } catch (error) {
-      console.error("[AdminFaqsPage] Gagal menghapus FAQ:", error);
-      setErrorMessage("Gagal menghapus pertanyaan FAQ.");
+      console.error("[AdminFaqsPage.handleConfirmDelete] Gagal menghapus FAQ:", { errorMessage: error?.message });
+      setDeleteError("FAQ belum berhasil dihapus. Periksa koneksi, lalu coba lagi.");
     } finally {
       setIsDeleting(false);
     }
   }
 
+  const nextDisplayOrder = faqs.reduce((max, faq) => Math.max(max, Number(faq.display_order) || 0), 0) + 1;
+
   return (
-    <div className="space-y-6">
-      {/* Header Halaman */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+    <div className="space-y-5">
+      <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
         <div>
-          <h1 className="text-xl sm:text-2xl font-bold text-[#2E2427] leading-tight">
-            Tanya Jawab Umum (FAQ)
-          </h1>
-          <p className="text-xs sm:text-sm text-[#75676B] mt-0.5">
-            Kelola daftar pertanyaan, jawaban edukatif seputar DP &amp; PO, dan urutan tampil di web.
+          <h1 className="font-serif-heading text-2xl md:text-3xl font-bold text-[#2E2427] leading-tight">FAQ</h1>
+          <p className="text-sm text-[#5E5256] mt-1">
+            {HOME_FAQ_LIMIT} FAQ aktif teratas tampil di Beranda; semuanya tampil di halaman Ketentuan.
           </p>
         </div>
-
         <div className="flex items-center gap-2">
           <button
-            onClick={handleReload}
-            disabled={isLoading}
-            className="p-2.5 rounded-xl bg-white border border-[#EFE6E9] hover:bg-[#FAF6F7] text-[#6E6266] transition-colors"
-            title="Muat ulang FAQ"
+            type="button"
+            onClick={refreshInBackground}
+            disabled={isRefreshing}
+            aria-label="Muat ulang FAQ"
+            className="w-11 h-11 rounded-xl bg-white border border-[#E3D5DA] hover:bg-[#FAF6F7] text-[#4F4347] flex items-center justify-center cursor-pointer"
           >
-            <RefreshCw className={`w-4 h-4 ${isLoading ? "animate-spin" : ""}`} />
+            <RefreshCw className={`w-4 h-4 ${isRefreshing ? "animate-spin motion-reduce:animate-none" : ""}`} />
           </button>
-
           <button
-            onClick={() => {
-              setFaqToEdit(null);
-              setIsModalOpen(true);
-            }}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#B84A5E] hover:bg-[#A33D50] text-white text-xs sm:text-sm font-medium transition-colors shadow-xs"
+            type="button"
+            onClick={() => setModalState({ isOpen: true, item: null })}
+            className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 min-h-11 px-4 rounded-xl bg-[#B84A5E] hover:bg-[#9A3849] text-white text-sm font-semibold cursor-pointer"
           >
             <Plus className="w-4 h-4" />
             <span>Tambah FAQ</span>
@@ -139,171 +175,148 @@ export default function AdminFaqsPage() {
         </div>
       </div>
 
-      {/* Baris Pencarian */}
-      <div className="bg-white rounded-2xl p-4 border border-[#EFE6E9] shadow-xs">
-        <div className="relative">
-          <Search className="w-4 h-4 text-[#8C8084] absolute inset-y-0 left-3 my-auto pointer-events-none" />
-          <input
-            type="text"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Cari kata kunci pertanyaan atau jawaban FAQ..."
-            className="w-full h-10 pl-9 pr-3.5 rounded-xl bg-[#FAF6F7] border border-[#E0D4D8] text-xs text-[#2E2427] placeholder:text-[#A89CA0] focus:outline-hidden focus:border-[#B84A5E] focus:bg-white transition-colors"
-          />
-        </div>
+      <div className="relative">
+        <Search className="w-4 h-4 text-[#5E5256] absolute inset-y-0 left-3.5 my-auto pointer-events-none" aria-hidden="true" />
+        <label htmlFor="admin-faq-search" className="sr-only">
+          Cari FAQ
+        </label>
+        <input
+          id="admin-faq-search"
+          type="search"
+          value={searchQuery}
+          onChange={(event) => setSearchQuery(event.target.value)}
+          placeholder="Cari pertanyaan atau jawaban"
+          className="w-full min-h-11 pl-10 pr-3.5 rounded-xl bg-white border border-[#E3D5DA] text-base md:text-sm text-[#2E2427] placeholder:text-[#75676B] focus:outline-none focus:border-[#B84A5E]"
+        />
       </div>
+      {isSearching && <p className="text-sm text-[#5E5256]">Tombol urutan dinonaktifkan selama pencarian.</p>}
 
-      {/* Banner Error */}
-      {errorMessage && (
-        <div className="p-3.5 rounded-xl bg-[#FDF4F5] border border-[#F5D5D8] text-[#8F2939] text-xs flex items-center gap-2">
-          <AlertCircle className="w-4 h-4 shrink-0" />
-          <span>{errorMessage}</span>
-        </div>
-      )}
-
-      {/* Daftar FAQ */}
       {isLoading ? (
-        <div className="p-12 text-center bg-white rounded-2xl border border-[#EFE6E9]">
-          <Loader2 className="w-7 h-7 animate-spin text-[#B84A5E] mx-auto mb-2" />
-          <p className="text-xs text-[#75676B]">Memuat daftar tanya jawab...</p>
-        </div>
-      ) : filteredFaqs.length === 0 ? (
-        <div className="p-12 text-center bg-white rounded-2xl border border-[#EFE6E9] space-y-3">
-          <div className="w-12 h-12 rounded-2xl bg-[#FBF0F2] text-[#B84A5E] flex items-center justify-center mx-auto">
-            <HelpCircle className="w-6 h-6" />
-          </div>
-          <div>
-            <h3 className="text-sm font-semibold text-[#2E2427]">Belum ada pertanyaan FAQ</h3>
-            <p className="text-xs text-[#8C8084] mt-0.5">
-              Tambahkan tanya jawab untuk mengedukasi pembeli mengenai sistem pre-order dan ongkir.
-            </p>
-          </div>
-        </div>
-      ) : (
-        <div className="space-y-3">
-          {filteredFaqs.map((faq) => (
-            <div
-              key={faq.id}
-              className={`bg-white rounded-2xl p-4 sm:p-5 border shadow-xs space-y-2.5 transition-colors ${
-                faq.is_active ? "border-[#EFE6E9]" : "border-[#EFE6E9] opacity-60 bg-[#FAF9FA]"
-              }`}
-            >
-              <div className="flex items-start justify-between gap-3">
-                <div className="flex items-start gap-3">
-                  {/* Badge Nomor Urut */}
-                  <span className="w-7 h-7 rounded-lg bg-[#FAF6F7] border border-[#EFE6E9] text-xs font-semibold text-[#B84A5E] flex items-center justify-center shrink-0 tabular-nums">
-                    {faq.display_order || 1}
-                  </span>
-
-                  <div>
-                    <h3 className="font-semibold text-sm text-[#2E2427] leading-snug">
-                      {faq.question}
-                    </h3>
-                    <p className="text-xs text-[#6E6266] mt-1.5 leading-relaxed">
-                      {faq.answer}
-                    </p>
-                  </div>
-                </div>
-
-                {/* Tombol Aksi Kanan */}
-                <div className="flex items-center gap-1 shrink-0">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setFaqToEdit(faq);
-                      setIsModalOpen(true);
-                    }}
-                    className="p-1.5 rounded-lg text-[#6E6266] hover:text-[#2E2427] hover:bg-[#FAF6F7] transition-colors"
-                  >
-                    <Edit2 className="w-3.5 h-3.5" />
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => setDeletingId(faq.id)}
-                    className="p-1.5 rounded-lg text-[#B84A5E] hover:text-[#A33D50] hover:bg-[#FDF4F5] transition-colors"
-                  >
-                    <Trash2 className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-              </div>
-
-              {/* Status Tampil Publik */}
-              <div className="pt-2 border-t border-[#EFE6E9] flex items-center justify-between text-xs">
-                <span className="text-[11px] text-[#8C8084] flex items-center gap-1 tabular-nums">
-                  <ArrowUpDown className="w-3 h-3" />
-                  <span>Urutan ke-{faq.display_order}</span>
-                </span>
-
-                <button
-                  type="button"
-                  onClick={() => handleToggleActive(faq)}
-                  className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium border transition-colors ${
-                    faq.is_active
-                      ? "bg-[#E8F5E9] text-[#2E7D32] border-[#C8E6C9]"
-                      : "bg-[#F5F5F5] text-[#757575] border-[#E0E0E0]"
-                  }`}
-                >
-                  {faq.is_active ? <Eye className="w-3 h-3" /> : <EyeOff className="w-3 h-3" />}
-                  <span>{faq.is_active ? "Tampil di Web" : "Disembunyikan"}</span>
-                </button>
-              </div>
-            </div>
+        <div className="space-y-3" aria-hidden="true">
+          {[1, 2, 3].map((n) => (
+            <div key={n} className="h-24 rounded-2xl bg-white border border-[#EFE6E9] animate-pulse motion-reduce:animate-none" />
           ))}
         </div>
+      ) : loadError ? (
+        <div role="alert" className="p-8 text-center bg-white rounded-2xl border border-[#F5D5D8]">
+          <p className="text-sm md:text-[15px] font-semibold text-[#2E2427]">{loadError}</p>
+          <button
+            type="button"
+            onClick={() => {
+              setIsLoading(true);
+              setLoadError("");
+              setReloadKey((prev) => prev + 1);
+            }}
+            className="mt-4 min-h-11 px-5 rounded-xl bg-[#B84A5E] hover:bg-[#9A3849] text-white text-sm font-semibold cursor-pointer"
+          >
+            Coba Lagi
+          </button>
+        </div>
+      ) : visibleFaqs.length === 0 ? (
+        <div className="p-10 text-center bg-white rounded-2xl border border-[#EFE6E9]">
+          <HelpCircle className="w-7 h-7 text-[#B84A5E] mx-auto" aria-hidden="true" />
+          <p className="mt-2 text-sm md:text-[15px] text-[#4F4347]">
+            {isSearching ? `Tidak ada FAQ yang cocok dengan "${searchQuery.trim()}".` : "Belum ada FAQ. Tekan Tambah FAQ untuk membuat yang pertama."}
+          </p>
+        </div>
+      ) : (
+        <ul className="space-y-2">
+          {visibleFaqs.map((faq) => {
+            const index = faqs.findIndex((row) => row.id === faq.id);
+            const isExpanded = expandedId === faq.id;
+            return (
+              <li key={faq.id} className={`rounded-2xl border border-[#EFE6E9] p-4 ${faq.is_active ? "bg-white" : "bg-[#FAF6F7]"}`}>
+                <div className="flex flex-wrap items-center gap-2 mb-1">
+                  {homeFaqIds.has(faq.id) && (
+                    <span className="px-2.5 py-0.5 rounded-full text-[11px] md:text-xs font-semibold bg-[#FBF0F2] text-[#9A3849]">
+                      Tampil di Beranda
+                    </span>
+                  )}
+                  {!faq.is_active && (
+                    <span className="px-2.5 py-0.5 rounded-full text-[11px] md:text-xs font-semibold bg-[#EFE6E9] text-[#4F4347]">
+                      Disembunyikan
+                    </span>
+                  )}
+                </div>
+                <p className="font-semibold text-[15px] text-[#2E2427] leading-snug">{faq.question}</p>
+                <button
+                  type="button"
+                  onClick={() => setExpandedId(isExpanded ? null : faq.id)}
+                  aria-expanded={isExpanded}
+                  className="mt-1 text-left w-full cursor-pointer"
+                >
+                  <span className={`block text-sm text-[#5E5256] leading-relaxed whitespace-pre-line ${isExpanded ? "" : "line-clamp-2"}`}>
+                    {faq.answer}
+                  </span>
+                  <span className="inline-flex items-center min-h-11 text-sm font-semibold text-[#9A3849]">
+                    {isExpanded ? "Ringkas jawaban" : "Baca jawaban lengkap"}
+                  </span>
+                </button>
+
+                <div className="pt-2 border-t border-[#EFE6E9] flex flex-wrap items-center justify-between gap-2">
+                  <ReorderButtons
+                    itemLabel={faq.question}
+                    isFirst={index === 0}
+                    isLast={index === faqs.length - 1}
+                    disabled={isReordering || isSearching}
+                    onMoveUp={() => handleMove(index, -1)}
+                    onMoveDown={() => handleMove(index, 1)}
+                  />
+                  <div className="flex items-center gap-1">
+                    <button
+                      type="button"
+                      onClick={() => handleToggleActive(faq)}
+                      className="min-h-11 px-3 rounded-xl border border-[#E3D5DA] text-sm font-semibold text-[#2E2427] cursor-pointer"
+                    >
+                      {faq.is_active ? "Sembunyikan" : "Tampilkan"}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setModalState({ isOpen: true, item: faq })}
+                      aria-label={`Edit FAQ: ${faq.question}`}
+                      className="w-11 h-11 rounded-xl text-[#4F4347] hover:bg-[#FAF6F7] flex items-center justify-center cursor-pointer"
+                    >
+                      <Pencil className="w-4 h-4" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setDeleteError("");
+                        setItemToDelete(faq);
+                      }}
+                      aria-label={`Hapus FAQ: ${faq.question}`}
+                      className="w-11 h-11 rounded-xl text-[#9A3849] hover:bg-[#FDF4F5] flex items-center justify-center cursor-pointer"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </div>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
       )}
 
-      {/* Modal Tambah/Edit FAQ */}
       <FaqModal
-        isOpen={isModalOpen}
-        onClose={() => setIsModalOpen(false)}
-        onSuccess={handleReload}
-        faqToEdit={faqToEdit}
+        isOpen={modalState.isOpen}
+        onClose={() => setModalState({ isOpen: false, item: null })}
+        onSuccess={(message) => {
+          showToast({ message });
+          refreshInBackground();
+        }}
+        faqToEdit={modalState.item}
+        nextDisplayOrder={nextDisplayOrder}
       />
 
-      {/* Dialog Konfirmasi Hapus */}
-      {deletingId && (
-        <div
-          className="fixed inset-0 z-50 overflow-y-auto bg-black/40 backdrop-blur-xs flex items-center justify-center p-4"
-          onClick={() => !isDeleting && setDeletingId(null)}
-        >
-          <div
-            className="w-full max-w-sm bg-white rounded-2xl p-5 border border-[#EFE6E9] shadow-xl space-y-4"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="w-10 h-10 rounded-xl bg-[#FDF4F5] text-[#B84A5E] flex items-center justify-center">
-              <Trash2 className="w-5 h-5" />
-            </div>
-
-            <div>
-              <h3 className="font-semibold text-sm text-[#2E2427]">Hapus Pertanyaan FAQ?</h3>
-              <p className="text-xs text-[#8C8084] mt-1 leading-relaxed">
-                Pertanyaan dan jawaban ini akan dihapus dari accordion landing page publik secara permanen.
-              </p>
-            </div>
-
-            <div className="flex items-center justify-end gap-2 pt-2 border-t border-[#EFE6E9]">
-              <button
-                type="button"
-                onClick={() => setDeletingId(null)}
-                disabled={isDeleting}
-                className="px-3 py-1.5 rounded-lg text-xs font-medium text-[#6E6266] hover:bg-[#FAF6F7]"
-              >
-                Batal
-              </button>
-
-              <button
-                type="button"
-                onClick={handleConfirmDelete}
-                disabled={isDeleting}
-                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#B84A5E] hover:bg-[#A33D50] text-white text-xs font-medium transition-colors disabled:opacity-50"
-              >
-                {isDeleting ? "Menghapus..." : "Ya, Hapus"}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      <ConfirmDialog
+        isOpen={Boolean(itemToDelete)}
+        onClose={() => setItemToDelete(null)}
+        onConfirm={handleConfirmDelete}
+        title="Hapus FAQ ini?"
+        description={itemToDelete ? `"${itemToDelete.question}" akan dihapus permanen. Untuk menyembunyikan sementara, pakai tombol Sembunyikan.` : ""}
+        isWorking={isDeleting}
+        errorMessage={deleteError}
+      />
     </div>
   );
 }

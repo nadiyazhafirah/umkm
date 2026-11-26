@@ -13,6 +13,7 @@ import AdminProductsPage from "./pages/admin/AdminProductsPage";
 import AdminCategoriesPage from "./pages/admin/AdminCategoriesPage";
 import AdminTestimonialsPage from "./pages/admin/AdminTestimonialsPage";
 import AdminFaqsPage from "./pages/admin/AdminFaqsPage";
+import AdminGalleryPage from "./pages/admin/AdminGalleryPage";
 import AdminSettingsPage from "./pages/admin/AdminSettingsPage";
 import ProtectedRoute from "./components/admin/ProtectedRoute";
 
@@ -51,6 +52,7 @@ export default function App() {
             <Route index element={<Navigate to="/admin/products" replace />} />
             <Route path="products" element={<AdminProductsPage />} />
             <Route path="categories" element={<AdminCategoriesPage />} />
+            <Route path="gallery" element={<AdminGalleryPage />} />
             <Route path="testimonials" element={<AdminTestimonialsPage />} />
             <Route path="faqs" element={<AdminFaqsPage />} />
             <Route path="settings" element={<AdminSettingsPage />} />

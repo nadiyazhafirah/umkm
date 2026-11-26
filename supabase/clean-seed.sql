@@ -15,6 +15,7 @@ TRUNCATE TABLE
     public.products, 
     public.testimonials, 
     public.faqs, 
+    public.gallery_items, 
     public.subcategories, 
     public.categories 
 RESTART IDENTITY CASCADE;

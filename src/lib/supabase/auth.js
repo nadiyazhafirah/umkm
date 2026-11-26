@@ -38,8 +38,8 @@ export async function signInWithGoogle() {
       options: {
         redirectTo: redirectUrl,
         queryParams: {
-          access_type: "offline",
-          prompt: "consent",
+          // "select_account": pemilik cukup memilih akun, tanpa layar persetujuan berulang setiap login
+          prompt: "select_account",
         },
       },
     });

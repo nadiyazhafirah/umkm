@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import {
   Save,
   Loader2,
@@ -6,18 +6,21 @@ import {
   CreditCard,
   Plus,
   Trash2,
-  CheckCircle2,
   AlertCircle,
   Images,
-  Copy,
-  Check,
   LayoutTemplate,
   PanelTop,
   Megaphone,
   Share2,
 } from "lucide-react";
 import ImageUploader from "../../components/admin/ImageUploader";
+import ConfirmDialog from "../../components/admin/ConfirmDialog";
+import ProductPhotoPicker from "../../components/admin/ProductPhotoPicker";
+import { copyImageToFolder } from "../../lib/supabase/storage";
 import { getBusinessSettingsForAdmin, updateBusinessSettings } from "../../lib/supabase/settings";
+import { getCategories, updateCategory } from "../../lib/supabase/categories";
+import { useAdminToast } from "../../context/useAdminToast";
+import { useImageCleanup } from "../../lib/hooks/useImageCleanup";
 import { normalizeWhatsappNumber, formatWhatsappDisplay, buildWhatsappUrl } from "../../lib/utils/whatsapp";
 
 // Nama ramah untuk kolom yang mungkin belum ada di database (dilaporkan bila penyimpanan melewatinya)
@@ -51,11 +54,22 @@ function formatSavedAt(isoString) {
  * 4. Aturan PO & Rekening (DP minimal 20%, Durasi standar PO, Rekening Bank)
  */
 export default function AdminSettingsPage() {
+  // Notifikasi simpan memakai toast yang sama dengan halaman Produk, Kategori, Ulasan, dan FAQ
+  const { showToast } = useAdminToast();
+  // Foto slide yang terakhir tersimpan di server, dipakai untuk menghapus file slide lama setelah simpan
+  const { trackUpload, commitImages } = useImageCleanup();
+  const savedSlideUrlsRef = useRef([]);
+  // Nomor slide yang sedang memilih foto dari katalog (null = dialog tertutup)
+  const [photoPickerSlideIndex, setPhotoPickerSlideIndex] = useState(null);
   const [activeTab, setActiveTab] = useState("home_sections");
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
-  const [successMessage, setSuccessMessage] = useState("");
-  const [errorMessage, setErrorMessage] = useState("");
+  const [saveStatus, setSaveStatus] = useState("idle"); // "idle" | "saved" | "failed"
+
+  // Durasi PO per kategori dibaca langsung dari tabel categories (kategori buatan admin)
+  const [categories, setCategories] = useState([]);
+  const [categoryPoDays, setCategoryPoDays] = useState({}); // { [categoryId]: "30" }
+  const [categoriesError, setCategoriesError] = useState("");
   // Status muat & simpan yang jujur: admin selalu tahu apakah data sudah sampai ke server
   const [loadError, setLoadError] = useState("");
   const [reloadKey, setReloadKey] = useState(0);
@@ -133,16 +147,25 @@ export default function AdminSettingsPage() {
   // =========================================================================
   // TAB 4: ATURAN PRE-ORDER & REKENING
   // =========================================================================
-  const [defaultDpPercent, setDefaultDpPercent] = useState(20);
-  const [crochetPoDays, setCrochetPoDays] = useState("");
-  const [accessoriesPoDays, setAccessoriesPoDays] = useState("");
-  const [souvenirPoDays, setSouvenirPoDays] = useState("");
   const [freeShippingCoverage, setFreeShippingCoverage] = useState("Sekitaran Kota Padang");
   const [catalogMode, setCatalogMode] = useState("hybrid");
 
   // Rekening Bank
   const [bankAccounts, setBankAccounts] = useState([]);
-  const [copiedAccountIndex, setCopiedAccountIndex] = useState(null);
+  // Perubahan belum disimpan & penghapusan yang menunggu konfirmasi
+  const [isDirty, setIsDirty] = useState(false);
+  const [pendingRemoval, setPendingRemoval] = useState(null); // { type: "slide" | "bank", index, label }
+
+  // Langkah 0: Peringatan peramban bila admin menutup/memuat ulang tab sebelum menyimpan
+  useEffect(() => {
+    if (!isDirty) return undefined;
+    function handleBeforeUnload(event) {
+      event.preventDefault();
+      event.returnValue = "";
+    }
+    window.addEventListener("beforeunload", handleBeforeUnload);
+    return () => window.removeEventListener("beforeunload", handleBeforeUnload);
+  }, [isDirty]);
 
   // Langkah 1: Ambil data konfigurasi dari database Supabase (satu-satunya sumber data)
   useEffect(() => {
@@ -160,7 +183,10 @@ export default function AdminSettingsPage() {
           if (data.hero_subtitle) setHeroSubtitle(data.hero_subtitle);
           if (data.hero_cta_primary) setHeroCtaPrimary(data.hero_cta_primary);
           if (data.hero_cta_secondary) setHeroCtaSecondary(data.hero_cta_secondary);
-          if (Array.isArray(data.hero_slides)) setHeroSlides(data.hero_slides);
+          if (Array.isArray(data.hero_slides)) {
+            setHeroSlides(data.hero_slides);
+            savedSlideUrlsRef.current = data.hero_slides.map((slide) => slide.imageUrl).filter(Boolean);
+          }
 
           if (data.featured_title) setFeaturedTitle(data.featured_title);
           if (data.featured_subtitle) setFeaturedSubtitle(data.featured_subtitle);
@@ -196,13 +222,6 @@ export default function AdminSettingsPage() {
           if (data.workshop_hours !== undefined) setWorkshopHours(data.workshop_hours || "");
 
           // Tab 4: Aturan PO & Rekening
-          if (data.default_dp_percent != null) setDefaultDpPercent(data.default_dp_percent);
-          if (data.default_po_duration_crochet_days != null)
-            setCrochetPoDays(data.default_po_duration_crochet_days);
-          if (data.default_po_duration_accessories_days != null)
-            setAccessoriesPoDays(data.default_po_duration_accessories_days);
-          if (data.default_po_duration_souvenir_days != null)
-            setSouvenirPoDays(data.default_po_duration_souvenir_days);
           if (data.free_shipping_coverage) setFreeShippingCoverage(data.free_shipping_coverage);
           if (data.catalog_mode) setCatalogMode(data.catalog_mode);
 
@@ -228,6 +247,20 @@ export default function AdminSettingsPage() {
 
     loadSettings();
 
+    // Langkah 1.1: Ambil daftar kategori untuk isian durasi PO per kategori
+    getCategories()
+      .then((list) => {
+        if (ignore) return;
+        const safeList = Array.isArray(list) ? list : [];
+        setCategories(safeList);
+        setCategoryPoDays(Object.fromEntries(safeList.map((cat) => [cat.id, String(cat.defaultPoDays)])));
+        setCategoriesError("");
+      })
+      .catch((error) => {
+        console.error("[AdminSettingsPage] Gagal memuat kategori untuk durasi PO:", { errorMessage: error?.message });
+        if (!ignore) setCategoriesError("Daftar kategori belum berhasil dimuat. Muat ulang halaman untuk mencoba lagi.");
+      });
+
     return () => {
       ignore = true;
     };
@@ -241,8 +274,10 @@ export default function AdminSettingsPage() {
   function handleAddBankAccount() {
     setBankAccounts((prev) => [
       ...prev,
-      { bankName: "Bank Mandiri", accountNumber: "", accountHolder: brandName || "Shafina Craft" },
+      // Nama bank dikosongkan agar tidak ada rekening contoh yang tersimpan tanpa sengaja
+      { bankName: "", accountNumber: "", accountHolder: brandName || "" },
     ]);
+    setIsDirty(true);
   }
 
   function handleUpdateBankAccount(index, field, value) {
@@ -253,17 +288,7 @@ export default function AdminSettingsPage() {
 
   function handleRemoveBankAccount(index) {
     setBankAccounts((prev) => prev.filter((_, i) => i !== index));
-  }
-
-  async function handleCopyAccount(account, index) {
-    if (!account?.accountNumber) return;
-    try {
-      await navigator.clipboard.writeText(account.accountNumber);
-      setCopiedAccountIndex(index);
-      setTimeout(() => setCopiedAccountIndex(null), 2000);
-    } catch (err) {
-      console.error("[AdminSettingsPage] Gagal menyalin nomor rekening:", err);
-    }
+    setIsDirty(true);
   }
 
   // Pembersih Cerdas URL embed Google Maps
@@ -281,10 +306,10 @@ export default function AdminSettingsPage() {
         id: "slide-" + Date.now(),
         imageUrl: "",
         title: "",
-        topBadge: "100% Buatan Tangan",
-        bottomBadge: city || "Kota Padang",
+        topBadge: "",
       },
     ]);
+    setIsDirty(true);
   }
 
   function handleUpdateHeroSlide(index, field, value) {
@@ -295,23 +320,77 @@ export default function AdminSettingsPage() {
 
   function handleRemoveHeroSlide(index) {
     setHeroSlides((prev) => prev.filter((_, i) => i !== index));
+    setIsDirty(true);
+  }
+
+  // Langkah 1.5: Konfirmasi sebelum menghapus slide/rekening (penghapusan baru berlaku setelah Simpan)
+  function handleConfirmRemoval() {
+    if (!pendingRemoval) return;
+    if (pendingRemoval.type === "slide") handleRemoveHeroSlide(pendingRemoval.index);
+    else handleRemoveBankAccount(pendingRemoval.index);
+    setPendingRemoval(null);
+  }
+
+  // Langkah 1.55: Pakai foto produk dari katalog untuk slide.
+  // Foto DISALIN ke folder hero-slides/ agar slide punya file sendiri: menghapus produk tidak
+  // merusak slide, dan menghapus slide tidak menghapus foto produk. Error dilempar ke dialog pemilih.
+  async function handlePickCatalogPhoto(product) {
+    const slideIndex = photoPickerSlideIndex;
+    if (slideIndex == null) return;
+    const { publicUrl } = await copyImageToFolder(product.image_url, "hero-slides");
+    trackUpload(publicUrl);
+    setHeroSlides((prev) =>
+      prev.map((slide, i) =>
+        i === slideIndex ? { ...slide, imageUrl: publicUrl, title: slide.title || product.name || "" } : slide
+      )
+    );
+    // Pemilihan terjadi di dialog (di luar <form>), jadi tandai perubahan secara manual
+    setIsDirty(true);
+  }
+
+  // Langkah 1.6: Tampilkan masalah isian lewat toast merah, lalu buka tab tempat isian itu berada
+  function rejectSave(tabId, message) {
+    setActiveTab(tabId);
+    setSaveStatus("failed");
+    showToast({ tone: "error", message });
   }
 
   // Langkah 2: Handler Simpan Pengaturan Keseluruhan
   async function handleSubmit(e) {
     if (e) e.preventDefault();
 
-    setSuccessMessage("");
-    setErrorMessage("");
+    setSaveStatus("idle");
     setDroppedFieldsWarning("");
 
     // Langkah 2.1: Nomor WhatsApp wajib valid. Nomor kosong/salah akan menyembunyikan atau
     // merusak SEMUA tombol WhatsApp di situs publik, jadi penyimpanan diblokir.
     if (!normalizedWhatsapp) {
-      setActiveTab("workshop_contact");
-      setErrorMessage(
-        "Nomor WhatsApp belum valid. Tulis nomor seperti 0812-3456-7890 atau 6281234567890. Tanpa nomor yang benar, pembeli tidak bisa menghubungi toko."
+      rejectSave(
+        "workshop_contact",
+        "Nomor WhatsApp belum valid. Tulis nomor seperti 0812-3456-7890 atau 6281234567890."
       );
+      return;
+    }
+
+    // Langkah 2.1.0: Durasi PO setiap kategori minimal 1 hari
+    const changedCategories = categories.filter(
+      (cat) => Number(categoryPoDays[cat.id]) !== Number(cat.defaultPoDays)
+    );
+    const invalidCategory = changedCategories.find((cat) => !(Math.round(Number(categoryPoDays[cat.id])) >= 1));
+    if (invalidCategory) {
+      rejectSave("po_rules_bank", `Lama pengerjaan PO "${invalidCategory.name}" minimal 1 hari.`);
+      return;
+    }
+
+    // Langkah 2.1.1: Tautan Google Maps harus benar agar tombol "Buka Google Maps" & peta berfungsi
+    const trimmedMapsUrl = googleMapsUrl.trim();
+    const trimmedEmbedUrl = sanitizeEmbedUrl(googleMapsEmbedUrl);
+    if (trimmedMapsUrl && !/^https:\/\/(www\.)?(google\.[a-z.]+\/maps|maps\.google\.[a-z.]+|maps\.app\.goo\.gl|goo\.gl\/maps)/i.test(trimmedMapsUrl)) {
+      rejectSave("workshop_contact", "Tautan Google Maps belum benar. Salin tautan dari tombol Bagikan di aplikasi Google Maps (diawali https://maps.app.goo.gl/).");
+      return;
+    }
+    if (trimmedEmbedUrl && !/^https:\/\/(www\.)?google\.[a-z.]+\/maps\/embed/i.test(trimmedEmbedUrl)) {
+      rejectSave("workshop_contact", 'Kode peta belum benar. Di Google Maps pilih Bagikan > "Sematkan peta", lalu salin kodenya ke sini.');
       return;
     }
 
@@ -355,14 +434,11 @@ export default function AdminSettingsPage() {
         whatsapp_number: normalizedWhatsapp,
         alt_whatsapp_number: normalizeWhatsappNumber(altWhatsappNumber),
         google_maps_url: googleMapsUrl.trim(),
-        google_maps_embed_url: googleMapsEmbedUrl.trim(),
+        google_maps_embed_url: trimmedEmbedUrl,
         workshop_hours: workshopHours.trim(),
 
         // Tab 4: Aturan PO & Rekening
-        default_dp_percent: Number(defaultDpPercent) || 20,
-        default_po_duration_crochet_days: crochetPoDays ? Number(crochetPoDays) : null,
-        default_po_duration_accessories_days: accessoriesPoDays ? Number(accessoriesPoDays) : null,
-        default_po_duration_souvenir_days: souvenirPoDays ? Number(souvenirPoDays) : null,
+        default_dp_percent: 20,
         free_shipping_coverage: freeShippingCoverage.trim(),
         catalog_mode: catalogMode,
         bank_accounts: bankAccounts,
@@ -372,7 +448,45 @@ export default function AdminSettingsPage() {
       const { savedSettings, droppedFields } = await updateBusinessSettings(payload);
       setWhatsappNumber(normalizedWhatsapp);
       setLastSavedAt(savedSettings?.updated_at || new Date().toISOString());
-      setSuccessMessage("Tersimpan ke server. Perubahan sudah tampil di situs publik.");
+
+      // Langkah 2.2.0: Hapus file foto slide yang sudah tidak dipakai (slide dihapus atau fotonya diganti)
+      const finalSlideUrls = heroSlides.map((slide) => slide.imageUrl).filter(Boolean);
+      await commitImages({ previousUrls: savedSlideUrlsRef.current, finalUrls: finalSlideUrls });
+      savedSlideUrlsRef.current = finalSlideUrls;
+
+      // Langkah 2.2.1: Simpan durasi PO kategori yang berubah ke tabel categories
+      if (changedCategories.length > 0) {
+        try {
+          await Promise.all(
+            changedCategories.map((cat) => {
+              const days = Math.round(Number(categoryPoDays[cat.id]));
+              return updateCategory(cat.id, { defaultPoDays: days, defaultPoText: `${days} Hari` });
+            })
+          );
+          setCategories((prev) =>
+            prev.map((cat) =>
+              changedCategories.some((changed) => changed.id === cat.id)
+                ? { ...cat, defaultPoDays: Math.round(Number(categoryPoDays[cat.id])) }
+                : cat
+            )
+          );
+        } catch (categoryError) {
+          console.error("[AdminSettingsPage.handleSubmit] Gagal menyimpan durasi PO kategori:", {
+            errorMessage: categoryError?.message,
+            changedCategoryIds: changedCategories.map((cat) => cat.id),
+          });
+          setSaveStatus("failed");
+          showToast({
+            tone: "error",
+            message: "Pengaturan tersimpan, tetapi lama pengerjaan PO kategori belum tersimpan. Coba simpan lagi.",
+          });
+          return;
+        }
+      }
+
+      setSaveStatus("saved");
+      setIsDirty(false);
+      showToast({ message: "Pengaturan tersimpan. Perubahan sudah tampil di situs." });
 
       // Langkah 2.3: Laporkan kolom yang dilewati karena database belum dimigrasi
       if (droppedFields.length > 0) {
@@ -387,11 +501,61 @@ export default function AdminSettingsPage() {
         errorCause: error?.cause?.message,
         errorStack: error?.stack,
       });
-      setErrorMessage(error?.message || "Pengaturan belum tersimpan ke server. Silakan coba lagi.");
+      setSaveStatus("failed");
+      showToast({ tone: "error", message: error?.message || "Pengaturan belum tersimpan ke server. Silakan coba lagi." });
     } finally {
       setIsSaving(false);
     }
   }
+
+  // Langkah 3: Daftar seksi Beranda yang judul & deskripsinya bisa diubah (urutan sesuai Beranda)
+  const homeSectionFields = [
+    {
+      key: "featured",
+      heading: "Koleksi Pilihan",
+      hint: "Deretan produk Terfavorit tepat di bawah foto utama.",
+      title: featuredTitle,
+      setTitle: setFeaturedTitle,
+      description: featuredSubtitle,
+      setDescription: setFeaturedSubtitle,
+    },
+    {
+      key: "testimonials",
+      heading: "Ulasan Pelanggan",
+      hint: "Slider ulasan pembeli yang sudah Anda setujui.",
+      title: testimonialsTitle,
+      setTitle: setTestimonialsTitle,
+      description: testimonialsSubtitle,
+      setDescription: setTestimonialsSubtitle,
+    },
+    {
+      key: "how-to-order",
+      heading: "Cara Pemesanan",
+      hint: "Penjelasan pesan Ready Stock dan pesanan custom (PO).",
+      title: howToOrderTitle,
+      setTitle: setHowToOrderTitle,
+      description: howToOrderSubtitle,
+      setDescription: setHowToOrderSubtitle,
+    },
+    {
+      key: "faq",
+      heading: "Tanya Jawab (FAQ)",
+      hint: "Tiga pertanyaan teratas dari menu FAQ.",
+      title: faqTitle,
+      setTitle: setFaqTitle,
+      description: faqSubtitle,
+      setDescription: setFaqSubtitle,
+    },
+    {
+      key: "studio",
+      heading: "Workshop",
+      hint: "Alamat, jam buka, dan ajakan berkunjung ke workshop.",
+      title: studioSectionTitle,
+      setTitle: setStudioSectionTitle,
+      description: studioSectionSubtitle,
+      setDescription: setStudioSectionSubtitle,
+    },
+  ];
 
   if (isLoading) {
     return (
@@ -457,21 +621,8 @@ export default function AdminSettingsPage() {
         </button>
       </div>
 
-      {/* Banner Pesan Sukses / Error */}
-      {successMessage && (
-        <div className="p-4 rounded-xl bg-[#F0FDF4] border border-[#DCFCE7] text-[#166534] text-xs flex items-center gap-2.5 shadow-2xs">
-          <CheckCircle2 className="w-4 h-4 shrink-0" />
-          <span>{successMessage}</span>
-        </div>
-      )}
-
-      {errorMessage && (
-        <div role="alert" className="p-4 rounded-xl bg-[#FDF4F5] border border-[#F5D5D8] text-[#8F2939] text-sm flex items-start gap-2.5">
-          <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
-          <span>{errorMessage}</span>
-        </div>
-      )}
-
+      {/* Pesan sukses/gagal tampil sebagai toast (sama seperti halaman admin lain).
+          Peringatan kolom database yang belum ada tetap berupa banner karena perlu tindakan pengembang. */}
       {droppedFieldsWarning && (
         <div role="status" className="p-4 rounded-xl bg-[#FFF8E6] border border-[#F2DFAE] text-[#6B4E00] text-sm flex items-start gap-2.5">
           <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
@@ -536,7 +687,8 @@ export default function AdminSettingsPage() {
         </button>
       </div>
 
-      <form onSubmit={handleSubmit} className="space-y-6">
+      {/* onChange pada form menangkap semua ketikan untuk menandai perubahan belum disimpan */}
+      <form onSubmit={handleSubmit} onChange={() => setIsDirty(true)} className="space-y-6">
         {/* =========================================================================
             TAB 1: TAMPILAN BERANDA & SEKSI
             ========================================================================= */}
@@ -554,42 +706,42 @@ export default function AdminSettingsPage() {
 
               <div className="space-y-3.5 text-xs">
                 <div className="space-y-1.5">
-                  <label className="font-semibold text-[#2E2427]">Headline Utama (Font Fraunces)</label>
-                  <input
+                  <label htmlFor="settings-field-1" className="font-semibold text-[#2E2427]">Judul utama Beranda</label>
+                  <input id="settings-field-1"
                     type="text"
                     value={heroHeadline}
                     onChange={(e) => setHeroHeadline(e.target.value)}
-                    className="w-full h-10 px-3.5 rounded-xl bg-[#FAF6F7] border border-[#E0D4D8] text-[#2E2427] font-serif focus:outline-hidden focus:border-[#B84A5E] focus:bg-white"
+                    className="w-full min-h-11 px-3.5 text-base md:text-sm rounded-xl bg-[#FAF6F7] border border-[#E0D4D8] text-[#2E2427] font-serif focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B84A5E]/40 focus:border-[#B84A5E] focus:bg-white"
                   />
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="font-semibold text-[#2E2427]">Sub-headline / Pengantar</label>
-                  <textarea
+                  <label htmlFor="settings-field-2" className="font-semibold text-[#2E2427]">Kalimat pengantar</label>
+                  <textarea id="settings-field-2"
                     rows={3}
                     value={heroSubtitle}
                     onChange={(e) => setHeroSubtitle(e.target.value)}
-                    className="w-full p-3.5 rounded-xl bg-[#FAF6F7] border border-[#E0D4D8] text-[#2E2427] focus:outline-hidden focus:border-[#B84A5E] focus:bg-white leading-relaxed"
+                    className="w-full p-3.5 rounded-xl bg-[#FAF6F7] border border-[#E0D4D8] text-[#2E2427] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B84A5E]/40 focus:border-[#B84A5E] focus:bg-white leading-relaxed"
                   />
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                   <div className="space-y-1.5">
-                    <label className="font-semibold text-[#2E2427]">Teks Tombol CTA 1 (Katalog)</label>
-                    <input
+                    <label htmlFor="settings-field-3" className="font-semibold text-[#2E2427]">Teks tombol pertama (ke Katalog)</label>
+                    <input id="settings-field-3"
                       type="text"
                       value={heroCtaPrimary}
                       onChange={(e) => setHeroCtaPrimary(e.target.value)}
-                      className="w-full h-10 px-3.5 rounded-xl bg-[#FAF6F7] border border-[#E0D4D8] text-[#2E2427] focus:outline-hidden focus:border-[#B84A5E] focus:bg-white"
+                      className="w-full min-h-11 px-3.5 text-base md:text-sm rounded-xl bg-[#FAF6F7] border border-[#E0D4D8] text-[#2E2427] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B84A5E]/40 focus:border-[#B84A5E] focus:bg-white"
                     />
                   </div>
                   <div className="space-y-1.5">
-                    <label className="font-semibold text-[#2E2427]">Teks Tombol CTA 2 (Custom)</label>
-                    <input
+                    <label htmlFor="settings-field-4" className="font-semibold text-[#2E2427]">Teks tombol kedua (Konsultasi custom)</label>
+                    <input id="settings-field-4"
                       type="text"
                       value={heroCtaSecondary}
                       onChange={(e) => setHeroCtaSecondary(e.target.value)}
-                      className="w-full h-10 px-3.5 rounded-xl bg-[#FAF6F7] border border-[#E0D4D8] text-[#2E2427] focus:outline-hidden focus:border-[#B84A5E] focus:bg-white"
+                      className="w-full min-h-11 px-3.5 text-base md:text-sm rounded-xl bg-[#FAF6F7] border border-[#E0D4D8] text-[#2E2427] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B84A5E]/40 focus:border-[#B84A5E] focus:bg-white"
                     />
                   </div>
                 </div>
@@ -602,8 +754,8 @@ export default function AdminSettingsPage() {
                 <div className="flex items-center gap-2.5">
                   <Images className="w-5 h-5 text-[#B84A5E]" />
                   <div>
-                    <h2 className="text-sm sm:text-base font-bold text-[#2E2427]">Slideshow Foto Hero</h2>
-                    <p className="text-xs text-[#75676B]">Foto berganti otomatis dengan efek cross-fade di Hero Beranda.</p>
+                    <h2 className="text-sm sm:text-base font-bold text-[#2E2427]">Foto slide Beranda</h2>
+                    <p className="text-sm text-[#5E5256]">Foto di bagian paling atas Beranda, berganti otomatis. Pilih dari katalog atau unggah baru.</p>
                   </div>
                 </div>
 
@@ -619,8 +771,8 @@ export default function AdminSettingsPage() {
 
               {heroSlides.length === 0 ? (
                 <div className="p-8 text-center bg-[#FAF6F7] rounded-xl border border-dashed border-[#E0D4D8]">
-                  <p className="text-xs text-[#8C8084]">
-                    Belum ada foto slide kustom. Sistem akan memakai slide foto default bawaan.
+                  <p className="text-xs text-[#5E5256]">
+                    Belum ada slide. Bagian foto di Beranda disembunyikan sampai Anda menambah slide.
                   </p>
                 </div>
               ) : (
@@ -631,12 +783,12 @@ export default function AdminSettingsPage() {
                       className="p-4 rounded-xl border border-[#EFE6E9] bg-[#FAF6F7] space-y-3"
                     >
                       <div className="flex items-center justify-between">
-                        <span className="text-xs font-bold text-[#2E2427]">Slide #{idx + 1}</span>
+                        <span className="text-sm font-bold text-[#2E2427]">Slide {idx + 1}</span>
                         <button
                           type="button"
-                          onClick={() => handleRemoveHeroSlide(idx)}
-                          className="p-1 rounded-lg text-[#8F2939] hover:bg-[#FDF4F5] transition-colors"
-                          title="Hapus slide ini"
+                          onClick={() => setPendingRemoval({ type: "slide", index: idx, label: slide.title || `Slide ${idx + 1}` })}
+                          aria-label={`Hapus slide ${idx + 1}`}
+                          className="w-11 h-11 rounded-xl text-[#8F2939] hover:bg-[#FDF4F5] flex items-center justify-center transition-colors cursor-pointer"
                         >
                           <Trash2 className="w-4 h-4" />
                         </button>
@@ -644,51 +796,58 @@ export default function AdminSettingsPage() {
 
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                         <div className="space-y-1.5">
-                          <label className="font-semibold text-[#2E2427]">Unggah Foto Slide (WebP)</label>
+                          <p className="text-sm font-semibold text-[#2E2427]">Foto slide</p>
+                          {/* key berganti saat foto dipilih dari katalog, agar pratinjau ikut berganti */}
                           <ImageUploader
+                            key={slide.imageUrl || "empty"}
                             currentImageUrl={slide.imageUrl}
                             bucketName="products"
                             folder="hero-slides"
-                            onUploadSuccess={({ publicUrl }) =>
-                              handleUpdateHeroSlide(idx, "imageUrl", publicUrl)
+                            label="Unggah foto dari galeri"
+                            onUploadSuccess={({ publicUrl }) => {
+                              trackUpload(publicUrl);
+                              handleUpdateHeroSlide(idx, "imageUrl", publicUrl);
+                            }}
+                            onRemove={() => {
+                              handleUpdateHeroSlide(idx, "imageUrl", "");
+                              setIsDirty(true);
+                            }}
+                            extraActions={
+                              <button
+                                type="button"
+                                onClick={() => setPhotoPickerSlideIndex(idx)}
+                                className="inline-flex items-center gap-1.5 min-h-11 px-3 rounded-xl border border-[#E0D4D8] bg-white text-sm font-medium text-[#2E2427] hover:bg-[#FAF6F7] cursor-pointer"
+                              >
+                                <Images className="w-4 h-4" aria-hidden="true" />
+                                <span>{slide.imageUrl ? "Ganti dari Katalog" : "Pilih dari Katalog"}</span>
+                              </button>
                             }
-                            onRemove={() => handleUpdateHeroSlide(idx, "imageUrl", "")}
                           />
                         </div>
 
                         <div className="space-y-2">
                           <div className="space-y-1">
-                            <label className="font-semibold text-[#2E2427]">Judul Karya / Keterangan</label>
-                            <input
+                            <label htmlFor={`slide-title-${idx}`} className="font-semibold text-[#2E2427]">Keterangan foto</label>
+                            <input id={`slide-title-${idx}`}
                               type="text"
                               value={slide.title || ""}
                               onChange={(e) => handleUpdateHeroSlide(idx, "title", e.target.value)}
                               placeholder="Misal: Tas Rajut Bunga Daisy"
-                              className="w-full h-9 px-3 rounded-xl bg-white border border-[#E0D4D8] text-xs text-[#2E2427]"
+                              className="w-full min-h-11 px-3 text-base md:text-sm rounded-xl bg-white border border-[#E0D4D8] text-xs text-[#2E2427]"
                             />
                           </div>
 
                           <div className="space-y-1">
-                            <label className="font-semibold text-[#2E2427]">Badge Melayang Atas</label>
-                            <input
+                            <label htmlFor={`slide-badge-${idx}`} className="font-semibold text-[#2E2427]">Label kecil di pojok foto (opsional)</label>
+                            <input id={`slide-badge-${idx}`}
                               type="text"
                               value={slide.topBadge || ""}
                               onChange={(e) => handleUpdateHeroSlide(idx, "topBadge", e.target.value)}
                               placeholder="Misal: 100% Buatan Tangan"
-                              className="w-full h-9 px-3 rounded-xl bg-white border border-[#E0D4D8] text-xs text-[#2E2427]"
+                              className="w-full min-h-11 px-3 text-base md:text-sm rounded-xl bg-white border border-[#E0D4D8] text-xs text-[#2E2427]"
                             />
                           </div>
 
-                          <div className="space-y-1">
-                            <label className="font-semibold text-[#2E2427]">Badge Melayang Bawah</label>
-                            <input
-                              type="text"
-                              value={slide.bottomBadge || ""}
-                              onChange={(e) => handleUpdateHeroSlide(idx, "bottomBadge", e.target.value)}
-                              placeholder="Misal: Kota Padang"
-                              className="w-full h-9 px-3 rounded-xl bg-white border border-[#E0D4D8] text-xs text-[#2E2427]"
-                            />
-                          </div>
                         </div>
                       </div>
                     </div>
@@ -705,117 +864,48 @@ export default function AdminSettingsPage() {
                   <h2 className="text-sm sm:text-base font-bold text-[#2E2427]">
                     Judul &amp; Deskripsi Seksi Beranda
                   </h2>
-                  <p className="text-xs text-[#75676B]">
-                    Sesuaikan judul dan teks pengantar setiap bab seksi di Beranda publik.
+                  <p className="text-sm text-[#5E5256]">
+                    Teks ini tampil sebagai judul dan kalimat pembuka di setiap bagian Beranda.
                   </p>
                 </div>
               </div>
 
-              <div className="space-y-4 text-xs">
-                {/* Seksi Koleksi Pilihan */}
-                <div className="p-3.5 rounded-xl border border-[#EFE6E9] bg-[#FAF6F7] space-y-2">
-                  <span className="font-bold text-[#B84A5E]">Bab 2: Koleksi Pilihan</span>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <input
-                      type="text"
-                      value={featuredTitle}
-                      onChange={(e) => setFeaturedTitle(e.target.value)}
-                      placeholder="Judul Seksi"
-                      className="w-full h-9 px-3 rounded-xl bg-white border border-[#E0D4D8]"
-                    />
-                    <input
-                      type="text"
-                      value={featuredSubtitle}
-                      onChange={(e) => setFeaturedSubtitle(e.target.value)}
-                      placeholder="Deskripsi Seksi"
-                      className="w-full h-9 px-3 rounded-xl bg-white border border-[#E0D4D8]"
-                    />
-                  </div>
-                </div>
-
-                {/* Seksi Cerita & Ulasan */}
-                <div className="p-3.5 rounded-xl border border-[#EFE6E9] bg-[#FAF6F7] space-y-2">
-                  <span className="font-bold text-[#B84A5E]">Bab 3: Cerita &amp; Ulasan Pelanggan</span>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <input
-                      type="text"
-                      value={testimonialsTitle}
-                      onChange={(e) => setTestimonialsTitle(e.target.value)}
-                      placeholder="Judul Seksi"
-                      className="w-full h-9 px-3 rounded-xl bg-white border border-[#E0D4D8]"
-                    />
-                    <input
-                      type="text"
-                      value={testimonialsSubtitle}
-                      onChange={(e) => setTestimonialsSubtitle(e.target.value)}
-                      placeholder="Deskripsi Seksi"
-                      className="w-full h-9 px-3 rounded-xl bg-white border border-[#E0D4D8]"
-                    />
-                  </div>
-                </div>
-
-                {/* Seksi Alur Pemesanan */}
-                <div className="p-3.5 rounded-xl border border-[#EFE6E9] bg-[#FAF6F7] space-y-2">
-                  <span className="font-bold text-[#B84A5E]">Bab 4: Cara Pemesanan</span>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <input
-                      type="text"
-                      value={howToOrderTitle}
-                      onChange={(e) => setHowToOrderTitle(e.target.value)}
-                      placeholder="Judul Seksi"
-                      className="w-full h-9 px-3 rounded-xl bg-white border border-[#E0D4D8]"
-                    />
-                    <input
-                      type="text"
-                      value={howToOrderSubtitle}
-                      onChange={(e) => setHowToOrderSubtitle(e.target.value)}
-                      placeholder="Deskripsi Seksi"
-                      className="w-full h-9 px-3 rounded-xl bg-white border border-[#E0D4D8]"
-                    />
-                  </div>
-                </div>
-
-                {/* Seksi Tanya Jawab Cepat */}
-                <div className="p-3.5 rounded-xl border border-[#EFE6E9] bg-[#FAF6F7] space-y-2">
-                  <span className="font-bold text-[#B84A5E]">Bab 5: Tanya Jawab Cepat (FAQ)</span>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <input
-                      type="text"
-                      value={faqTitle}
-                      onChange={(e) => setFaqTitle(e.target.value)}
-                      placeholder="Judul Seksi"
-                      className="w-full h-9 px-3 rounded-xl bg-white border border-[#E0D4D8]"
-                    />
-                    <input
-                      type="text"
-                      value={faqSubtitle}
-                      onChange={(e) => setFaqSubtitle(e.target.value)}
-                      placeholder="Deskripsi Seksi"
-                      className="w-full h-9 px-3 rounded-xl bg-white border border-[#E0D4D8]"
-                    />
-                  </div>
-                </div>
-
-                {/* Seksi Workshop Studio */}
-                <div className="p-3.5 rounded-xl border border-[#EFE6E9] bg-[#FAF6F7] space-y-2">
-                  <span className="font-bold text-[#B84A5E]">Bab 6: Workshop Studio Padang</span>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <input
-                      type="text"
-                      value={studioSectionTitle}
-                      onChange={(e) => setStudioSectionTitle(e.target.value)}
-                      placeholder="Judul Seksi"
-                      className="w-full h-9 px-3 rounded-xl bg-white border border-[#E0D4D8]"
-                    />
-                    <input
-                      type="text"
-                      value={studioSectionSubtitle}
-                      onChange={(e) => setStudioSectionSubtitle(e.target.value)}
-                      placeholder="Deskripsi Seksi"
-                      className="w-full h-9 px-3 rounded-xl bg-white border border-[#E0D4D8]"
-                    />
-                  </div>
-                </div>
+              <div className="space-y-4">
+                {homeSectionFields.map((section) => (
+                  <fieldset key={section.key} className="p-3.5 rounded-xl border border-[#EFE6E9] bg-[#FAF6F7] space-y-3">
+                    <legend className="sr-only">{section.heading}</legend>
+                    <div>
+                      <p className="text-sm font-bold text-[#9A3849]">{section.heading}</p>
+                      <p className="text-xs md:text-sm text-[#5E5256]">{section.hint}</p>
+                    </div>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                      <div className="space-y-1.5">
+                        <label htmlFor={`home-section-${section.key}-title`} className="block text-sm font-semibold text-[#2E2427]">
+                          Judul seksi
+                        </label>
+                        <input
+                          id={`home-section-${section.key}-title`}
+                          type="text"
+                          value={section.title}
+                          onChange={(e) => section.setTitle(e.target.value)}
+                          className="w-full min-h-11 px-3 text-base md:text-sm rounded-xl bg-white border border-[#E0D4D8] text-[#2E2427]"
+                        />
+                      </div>
+                      <div className="space-y-1.5">
+                        <label htmlFor={`home-section-${section.key}-description`} className="block text-sm font-semibold text-[#2E2427]">
+                          Deskripsi singkat
+                        </label>
+                        <textarea
+                          id={`home-section-${section.key}-description`}
+                          rows={3}
+                          value={section.description}
+                          onChange={(e) => section.setDescription(e.target.value)}
+                          className="w-full px-3 py-2.5 text-base md:text-sm leading-relaxed rounded-xl bg-white border border-[#E0D4D8] text-[#2E2427]"
+                        />
+                      </div>
+                    </div>
+                  </fieldset>
+                ))}
               </div>
             </div>
           </div>
@@ -839,21 +929,21 @@ export default function AdminSettingsPage() {
               <div className="space-y-3.5 text-xs">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                   <div className="space-y-1.5">
-                    <label className="font-semibold text-[#2E2427]">Nama Brand Studio</label>
-                    <input
+                    <label htmlFor="settings-field-7" className="font-semibold text-[#2E2427]">Nama Brand Studio</label>
+                    <input id="settings-field-7"
                       type="text"
                       value={brandName}
                       onChange={(e) => setBrandName(e.target.value)}
-                      className="w-full h-10 px-3.5 rounded-xl bg-[#FAF6F7] border border-[#E0D4D8] text-[#2E2427] font-bold focus:outline-hidden focus:border-[#B84A5E] focus:bg-white"
+                      className="w-full min-h-11 px-3.5 text-base md:text-sm rounded-xl bg-[#FAF6F7] border border-[#E0D4D8] text-[#2E2427] font-bold focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B84A5E]/40 focus:border-[#B84A5E] focus:bg-white"
                     />
                   </div>
                   <div className="space-y-1.5">
-                    <label className="font-semibold text-[#2E2427]">Subtitle Slogan Navbar</label>
-                    <input
+                    <label htmlFor="settings-field-8" className="font-semibold text-[#2E2427]">Subtitle Slogan Navbar</label>
+                    <input id="settings-field-8"
                       type="text"
                       value={navbarSubtitle}
                       onChange={(e) => setNavbarSubtitle(e.target.value)}
-                      className="w-full h-10 px-3.5 rounded-xl bg-[#FAF6F7] border border-[#E0D4D8] text-[#2E2427] focus:outline-hidden focus:border-[#B84A5E] focus:bg-white"
+                      className="w-full min-h-11 px-3.5 text-base md:text-sm rounded-xl bg-[#FAF6F7] border border-[#E0D4D8] text-[#2E2427] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B84A5E]/40 focus:border-[#B84A5E] focus:bg-white"
                     />
                   </div>
                 </div>
@@ -887,13 +977,13 @@ export default function AdminSettingsPage() {
 
                   {isAnnouncementActive && (
                     <div className="space-y-1.5">
-                      <label className="font-semibold text-[#2E2427]">Teks Pengumuman</label>
-                      <input
+                      <label htmlFor="settings-field-9" className="font-semibold text-[#2E2427]">Teks Pengumuman</label>
+                      <input id="settings-field-9"
                         type="text"
                         value={announcementText}
                         onChange={(e) => setAnnouncementText(e.target.value)}
                         placeholder="Contoh: Gratis Ongkos Kirim untuk Seluruh Wilayah Kota Padang!"
-                        className="w-full h-10 px-3.5 rounded-xl bg-white border border-[#E0D4D8] text-[#2E2427]"
+                        className="w-full min-h-11 px-3.5 text-base md:text-sm rounded-xl bg-white border border-[#E0D4D8] text-[#2E2427]"
                       />
                     </div>
                   )}
@@ -913,8 +1003,8 @@ export default function AdminSettingsPage() {
 
               <div className="space-y-3.5 text-xs">
                 <div className="space-y-1.5">
-                  <label className="font-semibold text-[#2E2427]">Deskripsi Singkat Studio di Footer</label>
-                  <textarea
+                  <label htmlFor="settings-field-10" className="font-semibold text-[#2E2427]">Deskripsi Singkat Studio di Footer</label>
+                  <textarea id="settings-field-10"
                     rows={2}
                     value={footerDescription}
                     onChange={(e) => setFooterDescription(e.target.value)}
@@ -924,46 +1014,46 @@ export default function AdminSettingsPage() {
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
                   <div className="space-y-1.5">
-                    <label className="font-semibold text-[#2E2427]">Link Instagram Resmi</label>
-                    <input
+                    <label htmlFor="settings-field-11" className="font-semibold text-[#2E2427]">Link Instagram Resmi</label>
+                    <input id="settings-field-11"
                       type="url"
                       value={instagramUrl}
                       onChange={(e) => setInstagramUrl(e.target.value)}
                       placeholder="https://instagram.com/..."
-                      className="w-full h-10 px-3.5 rounded-xl bg-[#FAF6F7] border border-[#E0D4D8] text-[#2E2427]"
+                      className="w-full min-h-11 px-3.5 text-base md:text-sm rounded-xl bg-[#FAF6F7] border border-[#E0D4D8] text-[#2E2427]"
                     />
                   </div>
 
                   <div className="space-y-1.5">
-                    <label className="font-semibold text-[#2E2427]">Link TikTok Resmi</label>
-                    <input
+                    <label htmlFor="settings-field-12" className="font-semibold text-[#2E2427]">Link TikTok Resmi</label>
+                    <input id="settings-field-12"
                       type="url"
                       value={tiktokUrl}
                       onChange={(e) => setTiktokUrl(e.target.value)}
                       placeholder="https://tiktok.com/@..."
-                      className="w-full h-10 px-3.5 rounded-xl bg-[#FAF6F7] border border-[#E0D4D8] text-[#2E2427]"
+                      className="w-full min-h-11 px-3.5 text-base md:text-sm rounded-xl bg-[#FAF6F7] border border-[#E0D4D8] text-[#2E2427]"
                     />
                   </div>
 
                   <div className="space-y-1.5">
-                    <label className="font-semibold text-[#2E2427]">Link Facebook Resmi</label>
-                    <input
+                    <label htmlFor="settings-field-13" className="font-semibold text-[#2E2427]">Link Facebook Resmi</label>
+                    <input id="settings-field-13"
                       type="url"
                       value={facebookUrl}
                       onChange={(e) => setFacebookUrl(e.target.value)}
                       placeholder="https://facebook.com/..."
-                      className="w-full h-10 px-3.5 rounded-xl bg-[#FAF6F7] border border-[#E0D4D8] text-[#2E2427]"
+                      className="w-full min-h-11 px-3.5 text-base md:text-sm rounded-xl bg-[#FAF6F7] border border-[#E0D4D8] text-[#2E2427]"
                     />
                   </div>
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="font-semibold text-[#2E2427]">Teks Hak Cipta (Copyright)</label>
-                  <input
+                  <label htmlFor="settings-field-14" className="font-semibold text-[#2E2427]">Teks Hak Cipta (Copyright)</label>
+                  <input id="settings-field-14"
                     type="text"
                     value={copyrightText}
                     onChange={(e) => setCopyrightText(e.target.value)}
-                    className="w-full h-10 px-3.5 rounded-xl bg-[#FAF6F7] border border-[#E0D4D8] text-[#2E2427]"
+                    className="w-full min-h-11 px-3.5 text-base md:text-sm rounded-xl bg-[#FAF6F7] border border-[#E0D4D8] text-[#2E2427]"
                   />
                 </div>
               </div>
@@ -991,8 +1081,8 @@ export default function AdminSettingsPage() {
 
               <div className="space-y-3.5 text-xs">
                 <div className="space-y-1.5">
-                  <label className="font-semibold text-[#2E2427]">Alamat Fisik Workshop Lengkap</label>
-                  <textarea
+                  <label htmlFor="settings-field-15" className="font-semibold text-[#2E2427]">Alamat Fisik Workshop Lengkap</label>
+                  <textarea id="settings-field-15"
                     rows={2}
                     value={fullAddress}
                     onChange={(e) => setFullAddress(e.target.value)}
@@ -1003,12 +1093,12 @@ export default function AdminSettingsPage() {
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
                   <div className="space-y-1.5">
-                    <label className="font-semibold text-[#2E2427]">Kota Wilayah</label>
-                    <input
+                    <label htmlFor="settings-field-16" className="font-semibold text-[#2E2427]">Kota Wilayah</label>
+                    <input id="settings-field-16"
                       type="text"
                       value={city}
                       onChange={(e) => setCity(e.target.value)}
-                      className="w-full h-10 px-3.5 rounded-xl bg-[#FAF6F7] border border-[#E0D4D8] text-[#2E2427]"
+                      className="w-full min-h-11 px-3.5 text-base md:text-sm rounded-xl bg-[#FAF6F7] border border-[#E0D4D8] text-[#2E2427]"
                     />
                   </div>
 
@@ -1060,42 +1150,42 @@ export default function AdminSettingsPage() {
                   </div>
 
                   <div className="space-y-1.5">
-                    <label className="font-semibold text-[#2E2427]">Jam Operasional Workshop</label>
-                    <input
+                    <label htmlFor="settings-field-17" className="font-semibold text-[#2E2427]">Jam Operasional Workshop</label>
+                    <input id="settings-field-17"
                       type="text"
                       value={workshopHours}
                       onChange={(e) => setWorkshopHours(e.target.value)}
                       placeholder="Senin - Sabtu: 09.00 - 17.00 WIB"
-                      className="w-full h-10 px-3.5 rounded-xl bg-[#FAF6F7] border border-[#E0D4D8] text-[#2E2427]"
+                      className="w-full min-h-11 px-3.5 text-base md:text-sm rounded-xl bg-[#FAF6F7] border border-[#E0D4D8] text-[#2E2427]"
                     />
                   </div>
                 </div>
 
                 {/* Google Maps Navigasi & Embed Iframe */}
                 <div className="space-y-1.5">
-                  <label className="font-semibold text-[#2E2427]">Tautan Langsung Google Maps</label>
-                  <input
+                  <label htmlFor="settings-field-18" className="font-semibold text-[#2E2427]">Tautan Langsung Google Maps</label>
+                  <input id="settings-field-18"
                     type="url"
                     value={googleMapsUrl}
                     onChange={(e) => setGoogleMapsUrl(e.target.value)}
                     placeholder="https://maps.app.goo.gl/..."
-                    className="w-full h-10 px-3.5 rounded-xl bg-[#FAF6F7] border border-[#E0D4D8] text-[#2E2427]"
+                    className="w-full min-h-11 px-3.5 text-base md:text-sm rounded-xl bg-[#FAF6F7] border border-[#E0D4D8] text-[#2E2427]"
                   />
-                  <p className="text-[11px] text-[#8C8084]">
+                  <p className="text-[11px] text-[#5E5256]">
                     Tautan yang dibuka ketika pembeli menekan tombol &quot;Buka di Google Maps&quot;.
                   </p>
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="font-semibold text-[#2E2427]">URL Iframe Embed Google Maps</label>
-                  <input
+                  <label htmlFor="settings-field-19" className="font-semibold text-[#2E2427]">Kode "Sematkan peta" dari Google Maps</label>
+                  <input id="settings-field-19"
                     type="text"
                     value={googleMapsEmbedUrl}
                     onChange={(e) => setGoogleMapsEmbedUrl(sanitizeEmbedUrl(e.target.value))}
                     placeholder="https://www.google.com/maps/embed?pb=..."
-                    className="w-full h-10 px-3.5 rounded-xl bg-[#FAF6F7] border border-[#E0D4D8] text-[#2E2427]"
+                    className="w-full min-h-11 px-3.5 text-base md:text-sm rounded-xl bg-[#FAF6F7] border border-[#E0D4D8] text-[#2E2427]"
                   />
-                  <p className="text-[11px] text-[#8C8084]">
+                  <p className="text-[11px] text-[#5E5256]">
                     Tempelkan URL atau kode &lt;iframe&gt; dari Google Maps Share &gt; Embed Map.
                   </p>
                 </div>
@@ -1109,6 +1199,40 @@ export default function AdminSettingsPage() {
             ========================================================================= */}
         {activeTab === "po_rules_bank" && (
           <div className="space-y-6">
+            {/* Mode katalog global (AGENTS.md aturan 4) */}
+            <fieldset className="bg-white rounded-2xl p-5 sm:p-6 border border-[#EFE6E9]">
+              <legend className="sr-only">Mode katalog</legend>
+              <h2 className="font-serif-heading text-lg font-semibold text-[#2E2427]">Mode katalog</h2>
+              <p className="mt-1 text-sm text-[#5E5256]">Mengatur cara harga tampil di seluruh katalog.</p>
+              <div className="mt-4 grid grid-cols-1 md:grid-cols-3 gap-2">
+                {[
+                  { id: "hybrid", label: "Campuran", hint: "Harga tampil, kecuali produk yang disembunyikan harganya." },
+                  { id: "ecommerce", label: "Toko", hint: "Semua produk berharga tampil dengan tombol pesan & keranjang." },
+                  { id: "gallery", label: "Galeri", hint: "Semua harga disembunyikan; pembeli bertanya lewat WhatsApp." },
+                ].map((mode) => (
+                  <label
+                    key={mode.id}
+                    className={`min-h-11 p-3 rounded-xl border cursor-pointer ${
+                      catalogMode === mode.id ? "border-[#B84A5E] bg-[#FBF0F2]" : "border-[#E3D5DA]"
+                    }`}
+                  >
+                    <input
+                      type="radio"
+                      name="catalog-mode"
+                      value={mode.id}
+                      checked={catalogMode === mode.id}
+                      onChange={() => setCatalogMode(mode.id)}
+                      className="sr-only"
+                    />
+                    <span className={`block text-sm font-semibold ${catalogMode === mode.id ? "text-[#9A3849]" : "text-[#2E2427]"}`}>
+                      {mode.label}
+                    </span>
+                    <span className="block text-xs md:text-sm text-[#5E5256] mt-0.5">{mode.hint}</span>
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+
             {/* Aturan DP & Estimasi PO */}
             <div className="bg-white rounded-2xl p-5 sm:p-6 border border-[#EFE6E9] shadow-xs space-y-4">
               <div className="flex items-center gap-2.5 border-b border-[#F3E8EB] pb-3">
@@ -1117,57 +1241,60 @@ export default function AdminSettingsPage() {
                   <h2 className="text-sm sm:text-base font-bold text-[#2E2427]">
                     Skema Down Payment (DP) &amp; Estimasi PO
                   </h2>
-                  <p className="text-xs text-[#75676B]">
-                    Persentase DP wajib (minimal 20%) dan waktu standar pengerjaan produk kriya.
+                  <p className="text-sm text-[#5E5256]">
+                    DP tetap 20%. Lama pengerjaan PO mengikuti kategori yang Anda buat di menu Kategori.
                   </p>
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 text-xs">
-                <div className="space-y-1.5">
-                  <label className="font-semibold text-[#2E2427]">Default DP Pre-Order (%)</label>
-                  <input
-                    type="number"
-                    min="10"
-                    max="100"
-                    value={defaultDpPercent}
-                    onChange={(e) => setDefaultDpPercent(e.target.value)}
-                    className="w-full h-10 px-3.5 rounded-xl bg-[#FAF6F7] border border-[#E0D4D8] text-[#2E2427]"
-                  />
-                </div>
+              {/* DP adalah aturan usaha tetap 20% (AGENTS.md aturan 2), ditampilkan tanpa bisa diubah */}
+              <div className="space-y-1.5">
+                <p className="text-sm font-semibold text-[#2E2427]">DP Pre-Order</p>
+                <p className="min-h-11 px-3.5 rounded-xl bg-[#FAF6F7] border border-[#E0D4D8] text-sm text-[#2E2427] flex items-center">
+                  20% (aturan tetap usaha)
+                </p>
+              </div>
 
-                <div className="space-y-1.5">
-                  <label className="font-semibold text-[#2E2427]">PO Rajutan (Hari)</label>
-                  <input
-                    type="number"
-                    min="1"
-                    value={crochetPoDays}
-                    onChange={(e) => setCrochetPoDays(e.target.value)}
-                    className="w-full h-10 px-3.5 rounded-xl bg-[#FAF6F7] border border-[#E0D4D8] text-[#2E2427]"
-                  />
-                </div>
-
-                <div className="space-y-1.5">
-                  <label className="font-semibold text-[#2E2427]">PO Aksesoris (Hari)</label>
-                  <input
-                    type="number"
-                    min="1"
-                    value={accessoriesPoDays}
-                    onChange={(e) => setAccessoriesPoDays(e.target.value)}
-                    className="w-full h-10 px-3.5 rounded-xl bg-[#FAF6F7] border border-[#E0D4D8] text-[#2E2427]"
-                  />
-                </div>
-
-                <div className="space-y-1.5">
-                  <label className="font-semibold text-[#2E2427]">PO Souvenir (Hari)</label>
-                  <input
-                    type="number"
-                    min="1"
-                    value={souvenirPoDays}
-                    onChange={(e) => setSouvenirPoDays(e.target.value)}
-                    className="w-full h-10 px-3.5 rounded-xl bg-[#FAF6F7] border border-[#E0D4D8] text-[#2E2427]"
-                  />
-                </div>
+              {/* Durasi PO per kategori: satu isian untuk setiap kategori di tabel categories */}
+              <div className="space-y-2">
+                <p className="text-sm font-semibold text-[#2E2427]">Lama pengerjaan PO per kategori</p>
+                <p className="text-xs md:text-sm text-[#5E5256]">
+                  Dipakai untuk produk yang belum punya jenis produk. Jenis produk dengan lama pengerjaan sendiri tetap diutamakan.
+                </p>
+                {categoriesError ? (
+                  <p role="alert" className="p-3 rounded-xl bg-[#FDF4F5] text-sm text-[#8F2939]">
+                    {categoriesError}
+                  </p>
+                ) : categories.length === 0 ? (
+                  <p className="p-3 rounded-xl bg-[#FAF6F7] text-sm text-[#5E5256]">
+                    Belum ada kategori. Buat kategori dulu di menu Kategori.
+                  </p>
+                ) : (
+                  <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                    {categories.map((cat) => (
+                      <li key={cat.id} className="space-y-1.5">
+                        <label htmlFor={`category-po-days-${cat.id}`} className="block text-sm font-semibold text-[#2E2427]">
+                          {cat.name}
+                          {!cat.isActive && <span className="ml-1.5 font-normal text-[#5E5256]">(disembunyikan)</span>}
+                        </label>
+                        <div className="relative">
+                          <input
+                            id={`category-po-days-${cat.id}`}
+                            type="number"
+                            inputMode="numeric"
+                            min="1"
+                            value={categoryPoDays[cat.id] ?? ""}
+                            onChange={(e) => setCategoryPoDays((prev) => ({ ...prev, [cat.id]: e.target.value }))}
+                            className="w-full min-h-11 pl-3.5 pr-14 text-base md:text-sm rounded-xl bg-[#FAF6F7] border border-[#E0D4D8] text-[#2E2427] tabular-nums"
+                          />
+                          <span className="absolute inset-y-0 right-3.5 flex items-center text-sm text-[#5E5256] pointer-events-none">
+                            hari
+                          </span>
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                )}
               </div>
             </div>
 
@@ -1203,61 +1330,53 @@ export default function AdminSettingsPage() {
                     className="p-4 rounded-xl border border-[#EFE6E9] bg-[#FAF6F7] flex flex-col sm:flex-row items-center gap-3 text-xs"
                   >
                     <div className="w-full sm:w-1/3 space-y-1">
-                      <label className="font-semibold text-[#2E2427]">Nama Bank</label>
-                      <input
+                      <label htmlFor={`bank-name-${idx}`} className="font-semibold text-[#2E2427]">Nama Bank</label>
+                      <input id={`bank-name-${idx}`}
                         type="text"
                         value={account.bankName}
                         onChange={(e) => handleUpdateBankAccount(idx, "bankName", e.target.value)}
                         placeholder="Contoh: Bank BCA"
-                        className="w-full h-9 px-3 rounded-xl bg-white border border-[#E0D4D8]"
+                        className="w-full min-h-11 px-3 text-base md:text-sm rounded-xl bg-white border border-[#E0D4D8]"
                       />
                     </div>
 
                     <div className="w-full sm:w-1/3 space-y-1">
-                      <label className="font-semibold text-[#2E2427]">Nomor Rekening</label>
+                      <label htmlFor={`bank-number-${idx}`} className="font-semibold text-[#2E2427]">Nomor Rekening</label>
                       <div className="relative">
-                        <input
+                        <input id={`bank-number-${idx}`}
                           type="text"
                           value={account.accountNumber}
                           onChange={(e) => handleUpdateBankAccount(idx, "accountNumber", e.target.value)}
                           placeholder="Contoh: 1234567890"
-                          className="w-full h-9 pl-3 pr-8 rounded-xl bg-white border border-[#E0D4D8] font-mono"
+                          className="w-full min-h-11 px-3 text-base md:text-sm rounded-xl bg-white border border-[#E0D4D8] font-mono"
                         />
-                        <button
-                          type="button"
-                          onClick={() => handleCopyAccount(account, idx)}
-                          className="absolute right-2 top-1/2 -translate-y-1/2 text-[#8C8084] hover:text-[#B84A5E]"
-                          title="Salin nomor"
-                        >
-                          {copiedAccountIndex === idx ? (
-                            <Check className="w-3.5 h-3.5 text-[#3C6E47]" />
-                          ) : (
-                            <Copy className="w-3.5 h-3.5" />
-                          )}
-                        </button>
                       </div>
                     </div>
 
                     <div className="w-full sm:w-1/3 space-y-1">
-                      <label className="font-semibold text-[#2E2427]">Atas Nama Pemilik</label>
+                      <label htmlFor={`bank-holder-${idx}`} className="font-semibold text-[#2E2427]">Atas Nama Pemilik</label>
                       <div className="flex items-center gap-2">
-                        <input
+                        <input id={`bank-holder-${idx}`}
                           type="text"
                           value={account.accountHolder}
                           onChange={(e) => handleUpdateBankAccount(idx, "accountHolder", e.target.value)}
                           placeholder="Shafina Craft"
-                          className="w-full h-9 px-3 rounded-xl bg-white border border-[#E0D4D8]"
+                          className="w-full min-h-11 px-3 text-base md:text-sm rounded-xl bg-white border border-[#E0D4D8]"
                         />
-                        {bankAccounts.length > 1 && (
-                          <button
-                            type="button"
-                            onClick={() => handleRemoveBankAccount(idx)}
-                            className="p-2 rounded-xl text-[#8F2939] hover:bg-[#FDF4F5] transition-colors shrink-0"
-                            title="Hapus rekening"
-                          >
-                            <Trash2 className="w-4 h-4" />
-                          </button>
-                        )}
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setPendingRemoval({
+                              type: "bank",
+                              index: idx,
+                              label: `${account.bankName || "Rekening"} ${account.accountNumber || ""}`.trim(),
+                            })
+                          }
+                          aria-label={`Hapus rekening ${account.bankName || ""}`}
+                          className="w-11 h-11 rounded-xl text-[#8F2939] hover:bg-[#FDF4F5] flex items-center justify-center shrink-0 cursor-pointer"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
                       </div>
                     </div>
                   </div>
@@ -1276,9 +1395,11 @@ export default function AdminSettingsPage() {
           <div className="text-sm" aria-live="polite">
             {isSaving ? (
               <span className="text-[#5E5256]">Menyimpan ke server...</span>
-            ) : errorMessage ? (
-              <span className="text-[#8F2939] font-medium">Belum tersimpan. Lihat pesan di atas.</span>
-            ) : successMessage ? (
+            ) : saveStatus === "failed" ? (
+              <span className="text-[#8F2939] font-medium">Belum tersimpan. Periksa isian, lalu coba lagi.</span>
+            ) : isDirty ? (
+              <span className="text-[#6B4E00] font-medium">Ada perubahan yang belum disimpan.</span>
+            ) : saveStatus === "saved" ? (
               <span className="text-[#166534] font-medium">
                 Tersimpan ke server{lastSavedAt ? `, ${formatSavedAt(lastSavedAt)}` : ""}.
               </span>
@@ -1310,6 +1431,21 @@ export default function AdminSettingsPage() {
           </div>
         </div>
       </form>
+
+      <ConfirmDialog
+        isOpen={Boolean(pendingRemoval)}
+        onClose={() => setPendingRemoval(null)}
+        onConfirm={handleConfirmRemoval}
+        title={pendingRemoval ? `Hapus ${pendingRemoval.type === "slide" ? "slide" : "rekening"} "${pendingRemoval.label}"?` : ""}
+        description="Penghapusan baru berlaku di situs setelah Anda menekan Simpan Perubahan."
+      />
+
+      <ProductPhotoPicker
+        isOpen={photoPickerSlideIndex != null}
+        onClose={() => setPhotoPickerSlideIndex(null)}
+        onSelect={handlePickCatalogPhoto}
+        title={photoPickerSlideIndex != null ? `Foto untuk slide ${photoPickerSlideIndex + 1}` : ""}
+      />
     </div>
   );
 }

@@ -1,165 +1,185 @@
 import { useState, useEffect } from "react";
-import {
-  Plus,
-  Search,
-  Edit2,
-  Trash2,
-  Star,
-  MessageSquareQuote,
-  Loader2,
-  AlertCircle,
-  RefreshCw,
-  Eye,
-  EyeOff,
-  User,
-} from "lucide-react";
+import { Plus, Search, Pencil, Trash2, Star, MessageSquareQuote, RefreshCw, MapPin } from "lucide-react";
 import TestimonialModal from "../../components/admin/TestimonialModal";
-import {
-  getTestimonials,
-  updateTestimonial,
-  deleteTestimonial,
-} from "../../lib/supabase/testimonials";
+import ConfirmDialog from "../../components/admin/ConfirmDialog";
+import { getTestimonials, updateTestimonial, deleteTestimonial } from "../../lib/supabase/testimonials";
+import { useAdminToast } from "../../context/useAdminToast";
+import { deleteImageByPublicUrl } from "../../lib/supabase/storage";
 
-// Langkah 1: Komponen halaman manajemen ulasan pelanggan di dashboard pengelola
+const FILTERS = [
+  { id: "pending", label: "Menunggu" },
+  { id: "active", label: "Tampil" },
+  { id: "all", label: "Semua" },
+];
+
+// Urutkan: ulasan menunggu persetujuan selalu di atas, lalu yang terbaru
+function sortPendingFirst(items) {
+  return [...items].sort(
+    (a, b) => Number(a.is_active) - Number(b.is_active) || new Date(b.created_at || 0) - new Date(a.created_at || 0)
+  );
+}
+
+/**
+ * Halaman Moderasi Ulasan (AdminTestimonialsPage)
+ * Tugas harian utama = menyetujui ulasan baru dari pembeli, jadi:
+ * - tab "Menunggu" terbuka otomatis bila ada ulasan baru,
+ * - tombol "Setujui & Tampilkan" 44px yang jelas (bukan pil status),
+ * - setiap perubahan memberi toast + Urungkan, dan pesan bila gagal.
+ */
 export default function AdminTestimonialsPage() {
+  const { showToast } = useAdminToast();
   const [testimonials, setTestimonials] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [errorMessage, setErrorMessage] = useState("");
-  const [refreshIndex, setRefreshIndex] = useState(0);
+  const [isRefreshing, setIsRefreshing] = useState(false);
+  const [loadError, setLoadError] = useState("");
+  const [reloadKey, setReloadKey] = useState(0);
 
   const [searchQuery, setSearchQuery] = useState("");
-  const [statusFilter, setStatusFilter] = useState("all"); // "all" | "active" | "pending"
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  const [testimonialToEdit, setTestimonialToEdit] = useState(null);
+  const [statusFilter, setStatusFilter] = useState(null); // null = ditentukan otomatis setelah data termuat
+  const [modalState, setModalState] = useState({ isOpen: false, item: null });
 
-  const [deletingId, setDeletingId] = useState(null);
+  const [itemToDelete, setItemToDelete] = useState(null);
   const [isDeleting, setIsDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState("");
 
-  // Langkah 2: Ambil seluruh testimoni (baik aktif maupun nonaktif) secara asinkron
+  // Langkah 1: Ambil semua ulasan (tampil & menunggu)
   useEffect(() => {
     let ignore = false;
-
-    async function fetchTestimonials() {
-      try {
-        const data = await getTestimonials(false);
+    getTestimonials(false)
+      .then((data) => {
+        if (ignore) return;
+        const list = sortPendingFirst(Array.isArray(data) ? data : []);
+        setTestimonials(list);
+        setLoadError("");
+        // Tab bawaan: "Menunggu" bila ada ulasan baru, selain itu "Tampil"
+        setStatusFilter((current) => current || (list.some((item) => !item.is_active) ? "pending" : "active"));
+      })
+      .catch((error) => {
+        console.error("[AdminTestimonialsPage] Gagal memuat ulasan:", { errorMessage: error?.message });
+        if (ignore) return;
+        if (reloadKey > 0) showToast({ tone: "error", message: "Daftar belum berhasil diperbarui. Periksa koneksi." });
+        else setLoadError("Ulasan belum berhasil dimuat. Periksa koneksi internet Anda, lalu coba lagi.");
+      })
+      .finally(() => {
         if (!ignore) {
-          setTestimonials(data);
           setIsLoading(false);
+          setIsRefreshing(false);
         }
-      } catch (error) {
-        if (!ignore) {
-          console.error("[AdminTestimonialsPage] Gagal memuat ulasan pelanggan:", error);
-          setErrorMessage("Gagal memuat ulasan pelanggan.");
-          setIsLoading(false);
-        }
-      }
-    }
-
-    fetchTestimonials();
-
+      });
     return () => {
       ignore = true;
     };
-  }, [refreshIndex]);
+  }, [reloadKey, showToast]);
 
-  // Langkah 2.1: Handler muat ulang data secara manual
-  function handleReload() {
-    setIsLoading(true);
-    setRefreshIndex((prev) => prev + 1);
+  function refreshInBackground() {
+    setIsRefreshing(true);
+    setReloadKey((prev) => prev + 1);
   }
 
-  // Langkah 3: Filter testimoni secara real-time berdasarkan teks dan tab status moderasi
+  const activeFilter = statusFilter || "pending";
+  const pendingCount = testimonials.filter((item) => !item.is_active).length;
+  const activeCount = testimonials.length - pendingCount;
+  const keyword = searchQuery.trim().toLowerCase();
   const filteredTestimonials = testimonials.filter((item) => {
-    if (statusFilter === "active" && !item.is_active) return false;
-    if (statusFilter === "pending" && item.is_active) return false;
-
-    const q = searchQuery.toLowerCase();
-    return (
-      item.customer_name.toLowerCase().includes(q) ||
-      (item.review_text && item.review_text.toLowerCase().includes(q)) ||
-      (item.product_name && item.product_name.toLowerCase().includes(q))
-    );
+    if (activeFilter === "active" && !item.is_active) return false;
+    if (activeFilter === "pending" && item.is_active) return false;
+    if (!keyword) return true;
+    return [item.customer_name, item.review_text, item.product_name].some((text) => (text || "").toLowerCase().includes(keyword));
   });
 
-  const pendingCount = testimonials.filter((t) => !t.is_active).length;
-  const activeCount = testimonials.filter((t) => t.is_active).length;
-
-  // Langkah 4: Toggle status tampil publik (is_active)
-  async function handleToggleActive(item) {
-    const nextActive = !item.is_active;
-
+  // Langkah 2: Perubahan cepat yang optimis + toast Urungkan + pesan bila gagal
+  async function applyQuickChange(item, fields, successMessage) {
+    const previousFields = Object.fromEntries(Object.keys(fields).map((key) => [key, item[key]]));
+    const patch = (values) => setTestimonials((prev) => prev.map((row) => (row.id === item.id ? { ...row, ...values } : row)));
+    patch(fields);
     try {
-      setTestimonials((prev) =>
-        prev.map((t) => (t.id === item.id ? { ...t, is_active: nextActive } : t))
-      );
-      await updateTestimonial(item.id, { is_active: nextActive });
+      await updateTestimonial(item.id, fields);
+      showToast({
+        message: successMessage,
+        actionLabel: "Urungkan",
+        onAction: async () => {
+          patch(previousFields);
+          try {
+            await updateTestimonial(item.id, previousFields);
+          } catch {
+            patch(fields);
+            showToast({ tone: "error", message: "Gagal mengurungkan. Periksa koneksi, lalu coba lagi." });
+          }
+        },
+      });
     } catch (error) {
-      console.error("[AdminTestimonialsPage] Gagal toggle status aktif:", error);
-      handleReload();
+      console.error("[AdminTestimonialsPage.applyQuickChange] Gagal memperbarui ulasan:", {
+        testimonialId: item.id,
+        fields,
+        errorMessage: error?.message,
+      });
+      patch(previousFields);
+      showToast({ tone: "error", message: "Perubahan ulasan belum tersimpan. Periksa koneksi, lalu coba lagi." });
     }
   }
 
-  // Langkah 5: Toggle status featured
-  async function handleToggleFeatured(item) {
-    const nextFeatured = !item.is_featured;
-
-    try {
-      setTestimonials((prev) =>
-        prev.map((t) => (t.id === item.id ? { ...t, is_featured: nextFeatured } : t))
-      );
-      await updateTestimonial(item.id, { is_featured: nextFeatured });
-    } catch (error) {
-      console.error("[AdminTestimonialsPage] Gagal toggle featured:", error);
-      handleReload();
-    }
+  function handleApprove(item) {
+    applyQuickChange(item, { is_active: true }, `Ulasan ${item.customer_name} kini tampil di situs.`);
   }
 
-  // Langkah 6: Hapus testimoni
+  function handleHide(item) {
+    applyQuickChange(item, { is_active: false, is_featured: false }, `Ulasan ${item.customer_name} disembunyikan.`);
+  }
+
+  function handleToggleFeatured(item) {
+    const next = !item.is_featured;
+    applyQuickChange(item, { is_featured: next }, next ? "Ulasan dijadikan unggulan." : "Ulasan tidak lagi unggulan.");
+  }
+
+  // Langkah 3: Hapus ulasan
   async function handleConfirmDelete() {
-    if (!deletingId) return;
-
+    if (!itemToDelete) return;
     try {
       setIsDeleting(true);
-      await deleteTestimonial(deletingId);
-      setTestimonials((prev) => prev.filter((t) => t.id !== deletingId));
-      setDeletingId(null);
+      setDeleteError("");
+      await deleteTestimonial(itemToDelete.id);
+      // Foto pembeli ikut dihapus dari Storage
+      deleteImageByPublicUrl(itemToDelete.avatar_url);
+      setTestimonials((prev) => prev.filter((row) => row.id !== itemToDelete.id));
+      showToast({ message: `Ulasan ${itemToDelete.customer_name} dihapus.` });
+      setItemToDelete(null);
     } catch (error) {
-      console.error("[AdminTestimonialsPage] Gagal menghapus ulasan:", error);
-      setErrorMessage("Gagal menghapus ulasan pembeli.");
+      console.error("[AdminTestimonialsPage.handleConfirmDelete] Gagal menghapus ulasan:", { errorMessage: error?.message });
+      setDeleteError("Ulasan belum berhasil dihapus. Periksa koneksi, lalu coba lagi.");
     } finally {
       setIsDeleting(false);
     }
   }
 
-  return (
-    <div className="space-y-6">
-      {/* Header Halaman */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <h1 className="text-xl sm:text-2xl font-bold text-[#2E2427] leading-tight">
-            Ulasan &amp; Kepuasan Pembeli
-          </h1>
-          <p className="text-xs sm:text-sm text-[#75676B] mt-0.5">
-            Kelola ulasan pembeli, foto bukti chat, dan atur tampilan carousel etalase publik.
-          </p>
-        </div>
+  const emptyMessage = keyword
+    ? `Tidak ada ulasan yang cocok dengan "${searchQuery.trim()}".`
+    : activeFilter === "pending"
+      ? "Semua ulasan sudah dimoderasi. Ulasan baru dari pembeli akan muncul di sini."
+      : activeFilter === "active"
+        ? "Belum ada ulasan yang tampil di situs."
+        : "Belum ada ulasan.";
 
+  return (
+    <div className="space-y-5">
+      <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
+        <div>
+          <h1 className="font-serif-heading text-2xl md:text-3xl font-bold text-[#2E2427] leading-tight">Ulasan</h1>
+          <p className="text-sm text-[#5E5256] mt-1">Setujui ulasan pembeli sebelum tampil di Beranda.</p>
+        </div>
         <div className="flex items-center gap-2">
           <button
-            onClick={handleReload}
-            disabled={isLoading}
-            className="p-2.5 rounded-xl bg-white border border-[#EFE6E9] hover:bg-[#FAF6F7] text-[#6E6266] transition-colors"
-            title="Muat ulang testimoni"
+            type="button"
+            onClick={refreshInBackground}
+            disabled={isRefreshing}
+            aria-label="Muat ulang ulasan"
+            className="w-11 h-11 rounded-xl bg-white border border-[#E3D5DA] hover:bg-[#FAF6F7] text-[#4F4347] flex items-center justify-center cursor-pointer"
           >
-            <RefreshCw className={`w-4 h-4 ${isLoading ? "animate-spin" : ""}`} />
+            <RefreshCw className={`w-4 h-4 ${isRefreshing ? "animate-spin motion-reduce:animate-none" : ""}`} />
           </button>
-
           <button
-            onClick={() => {
-              setTestimonialToEdit(null);
-              setIsModalOpen(true);
-            }}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#B84A5E] hover:bg-[#A33D50] text-white text-xs sm:text-sm font-medium transition-colors shadow-xs"
+            type="button"
+            onClick={() => setModalState({ isOpen: true, item: null })}
+            className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 min-h-11 px-4 rounded-xl bg-[#B84A5E] hover:bg-[#9A3849] text-white text-sm font-semibold cursor-pointer"
           >
             <Plus className="w-4 h-4" />
             <span>Tambah Ulasan</span>
@@ -167,254 +187,188 @@ export default function AdminTestimonialsPage() {
         </div>
       </div>
 
-      {/* Baris Pencarian & Tab Status Moderasi */}
-      <div className="bg-white rounded-2xl p-4 border border-[#EFE6E9] shadow-xs space-y-3">
-        <div className="relative">
-          <Search className="w-4 h-4 text-[#8C8084] absolute inset-y-0 left-3 my-auto pointer-events-none" />
-          <input
-            type="text"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Cari nama pembeli, teks ulasan, atau nama produk kriya..."
-            className="w-full h-10 pl-9 pr-3.5 rounded-xl bg-[#FAF6F7] border border-[#E0D4D8] text-xs text-[#2E2427] placeholder:text-[#A89CA0] focus:outline-hidden focus:border-[#B84A5E] focus:bg-white transition-colors"
-          />
-        </div>
-
-        {/* Tab Status Moderasi */}
-        <div className="flex items-center gap-2 overflow-x-auto pb-1">
-          <button
-            type="button"
-            onClick={() => setStatusFilter("all")}
-            className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${statusFilter === "all"
-                ? "bg-[#2E2427] text-white shadow-2xs"
-                : "bg-[#FAF6F7] text-[#6E6266] hover:bg-[#F3E8EB] border border-[#EFE6E9]"
+      <div role="tablist" aria-label="Status ulasan" className="grid grid-cols-3 gap-1 p-1 rounded-2xl bg-white border border-[#EFE6E9] sm:inline-grid">
+        {FILTERS.map((filter) => {
+          const count = filter.id === "pending" ? pendingCount : filter.id === "active" ? activeCount : testimonials.length;
+          const isActive = activeFilter === filter.id;
+          return (
+            <button
+              key={filter.id}
+              type="button"
+              role="tab"
+              aria-selected={isActive}
+              onClick={() => setStatusFilter(filter.id)}
+              className={`min-h-11 px-3 rounded-xl text-sm font-semibold cursor-pointer ${
+                isActive ? "bg-[#FBF0F2] text-[#9A3849]" : "text-[#4F4347] hover:bg-[#FAF6F7]"
               }`}
-          >
-            Semua ({testimonials.length})
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setStatusFilter("active")}
-            className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${statusFilter === "active"
-                ? "bg-[#137333] text-white shadow-2xs"
-                : "bg-[#FAF6F7] text-[#6E6266] hover:bg-[#F3E8EB] border border-[#EFE6E9]"
-              }`}
-          >
-            Tampil di Web ({activeCount})
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setStatusFilter("pending")}
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${statusFilter === "pending"
-                ? "bg-amber-600 text-white shadow-2xs"
-                : "bg-[#FAF6F7] text-[#6E6266] hover:bg-[#F3E8EB] border border-[#EFE6E9]"
-              }`}
-          >
-            <span>Menunggu Moderasi ({pendingCount})</span>
-            {pendingCount > 0 && (
-              <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse" />
-            )}
-          </button>
-        </div>
+            >
+              {filter.label} <span className="tabular-nums font-normal">({count})</span>
+            </button>
+          );
+        })}
       </div>
 
-      {/* Banner Error */}
-      {errorMessage && (
-        <div className="p-3.5 rounded-xl bg-[#FDF4F5] border border-[#F5D5D8] text-[#8F2939] text-xs flex items-center gap-2">
-          <AlertCircle className="w-4 h-4 shrink-0" />
-          <span>{errorMessage}</span>
-        </div>
-      )}
+      <div className="relative">
+        <Search className="w-4 h-4 text-[#5E5256] absolute inset-y-0 left-3.5 my-auto pointer-events-none" aria-hidden="true" />
+        <label htmlFor="admin-review-search" className="sr-only">
+          Cari ulasan
+        </label>
+        <input
+          id="admin-review-search"
+          type="search"
+          value={searchQuery}
+          onChange={(event) => setSearchQuery(event.target.value)}
+          placeholder="Cari nama, isi, atau produk"
+          className="w-full min-h-11 pl-10 pr-3.5 rounded-xl bg-white border border-[#E3D5DA] text-base md:text-sm text-[#2E2427] placeholder:text-[#75676B] focus:outline-none focus:border-[#B84A5E]"
+        />
+      </div>
 
-      {/* Daftar Testimoni */}
       {isLoading ? (
-        <div className="p-12 text-center bg-white rounded-2xl border border-[#EFE6E9]">
-          <Loader2 className="w-7 h-7 animate-spin text-[#B84A5E] mx-auto mb-2" />
-          <p className="text-xs text-[#75676B]">Memuat data ulasan pelanggan...</p>
-        </div>
-      ) : filteredTestimonials.length === 0 ? (
-        <div className="p-12 text-center bg-white rounded-2xl border border-[#EFE6E9] space-y-3">
-          <div className="w-12 h-12 rounded-2xl bg-[#FBF0F2] text-[#B84A5E] flex items-center justify-center mx-auto">
-            <MessageSquareQuote className="w-6 h-6" />
-          </div>
-          <div>
-            <h3 className="text-sm font-semibold text-[#2E2427]">Belum ada ulasan</h3>
-            <p className="text-xs text-[#8C8084] mt-0.5">
-              Tambahkan testimoni pembeli untuk meningkatkan kepercayaan calon pembeli.
-            </p>
-          </div>
-        </div>
-      ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {filteredTestimonials.map((item) => (
-            <div
-              key={item.id}
-              className={`bg-white rounded-2xl p-5 border shadow-xs space-y-3 flex flex-col justify-between transition-colors ${item.is_active ? "border-[#EFE6E9]" : "border-[#EFE6E9] opacity-60 bg-[#FAF9FA]"
-                }`}
-            >
-              <div className="space-y-3">
-                {/* Header Kartu: Profil & Rating */}
-                <div className="flex items-start justify-between gap-3">
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-[#FAF6F7] border border-[#EFE6E9] overflow-hidden shrink-0 flex items-center justify-center">
-                      {item.avatar_url ? (
-                        <img
-                          src={item.avatar_url}
-                          alt={item.customer_name}
-                          className="w-full h-full object-cover"
-                        />
-                      ) : (
-                        <User className="w-5 h-5 text-[#8C8084]" />
-                      )}
-                    </div>
-                    <div>
-                      <h3 className="font-semibold text-sm text-[#2E2427] leading-tight">
-                        {item.customer_name}
-                      </h3>
-                      <p className="text-[11px] text-[#8C8084]">
-                        {item.customer_city || "Kota Padang"}
-                      </p>
-                    </div>
-                  </div>
-
-                  {/* Rating Bintang */}
-                  <div className="flex items-center gap-0.5">
-                    {[1, 2, 3, 4, 5].map((s) => (
-                      <Star
-                        key={s}
-                        className={`w-3.5 h-3.5 ${s <= item.rating
-                            ? "fill-amber-400 text-amber-500"
-                            : "text-[#D6C5CB]"
-                          }`}
-                      />
-                    ))}
-                  </div>
-                </div>
-
-                {/* Teks Ulasan */}
-                <p className="text-xs text-[#4A3E42] leading-relaxed italic">
-                  "{item.review_text}"
-                </p>
-
-                {/* Produk Terkait */}
-                {item.product_name && (
-                  <p className="text-[11px] text-[#8C8084]">
-                    Produk: <strong className="text-[#2E2427] font-medium">{item.product_name}</strong>
-                  </p>
-                )}
-              </div>
-
-              {/* Footer Kartu & Aksi */}
-              <div className="pt-3 border-t border-[#EFE6E9] flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2">
-                  {/* Toggle Status Aktif & Moderasi */}
-                  <button
-                    type="button"
-                    onClick={() => handleToggleActive(item)}
-                    className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold border transition-colors cursor-pointer ${item.is_active
-                        ? "bg-[#E8F5E9] text-[#2E7D32] border-[#C8E6C9] hover:bg-[#C8E6C9]"
-                        : "bg-amber-50 text-amber-700 border-amber-200 hover:bg-amber-100"
-                      }`}
-                    title={item.is_active ? "Klik untuk sembunyikan dari web" : "Klik untuk setujui & tampilkan di web"}
-                  >
-                    {item.is_active ? <Eye className="w-3 h-3" /> : <EyeOff className="w-3 h-3" />}
-                    <span>{item.is_active ? "Tampil di Web" : "Menunggu Moderasi"}</span>
-                  </button>
-
-                  {/* Toggle Featured */}
-                  <button
-                    type="button"
-                    onClick={() => handleToggleFeatured(item)}
-                    aria-label={item.is_featured ? "Hapus dari ulasan unggulan" : "Jadikan unggulan"}
-                    className={`p-1.5 rounded-lg border text-xs transition-colors ${item.is_featured
-                        ? "bg-amber-50 text-amber-600 border-amber-200"
-                        : "bg-white text-[#8C8084] border-[#EFE6E9] hover:bg-[#FAF6F7]"
-                      }`}
-                    title={item.is_featured ? "Ulasan Unggulan (Carousel)" : "Tandai sebagai ulasan unggulan"}
-                  >
-                    <Star className={`w-3.5 h-3.5 ${item.is_featured ? "fill-amber-400" : ""}`} />
-                  </button>
-                </div>
-
-                <div className="flex items-center gap-1">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setTestimonialToEdit(item);
-                      setIsModalOpen(true);
-                    }}
-                    className="p-1.5 rounded-lg text-[#6E6266] hover:text-[#2E2427] hover:bg-[#FAF6F7] transition-colors"
-                  >
-                    <Edit2 className="w-3.5 h-3.5" />
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => setDeletingId(item.id)}
-                    className="p-1.5 rounded-lg text-[#B84A5E] hover:text-[#A33D50] hover:bg-[#FDF4F5] transition-colors"
-                  >
-                    <Trash2 className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-              </div>
-            </div>
+        <div className="space-y-3" aria-hidden="true">
+          {[1, 2].map((n) => (
+            <div key={n} className="h-40 rounded-2xl bg-white border border-[#EFE6E9] animate-pulse motion-reduce:animate-none" />
           ))}
         </div>
+      ) : loadError ? (
+        <div role="alert" className="p-8 text-center bg-white rounded-2xl border border-[#F5D5D8]">
+          <p className="text-sm md:text-[15px] font-semibold text-[#2E2427]">{loadError}</p>
+          <button
+            type="button"
+            onClick={() => {
+              setIsLoading(true);
+              setLoadError("");
+              setReloadKey((prev) => prev + 1);
+            }}
+            className="mt-4 min-h-11 px-5 rounded-xl bg-[#B84A5E] hover:bg-[#9A3849] text-white text-sm font-semibold cursor-pointer"
+          >
+            Coba Lagi
+          </button>
+        </div>
+      ) : filteredTestimonials.length === 0 ? (
+        <div className="p-10 text-center bg-white rounded-2xl border border-[#EFE6E9]">
+          <MessageSquareQuote className="w-7 h-7 text-[#B84A5E] mx-auto" aria-hidden="true" />
+          <p className="mt-2 text-sm md:text-[15px] text-[#4F4347]">{emptyMessage}</p>
+        </div>
+      ) : (
+        <ul className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+          {filteredTestimonials.map((item) => {
+            const rating = Math.round(Number(item.rating));
+            return (
+              <li key={item.id} className="bg-white rounded-2xl border border-[#EFE6E9] p-4 flex flex-col gap-3">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="font-semibold text-[15px] text-[#2E2427]">{item.customer_name}</p>
+                    <p className="text-sm text-[#5E5256] flex flex-wrap items-center gap-x-1.5">
+                      {item.customer_city && (
+                        <span className="inline-flex items-center gap-0.5">
+                          <MapPin className="w-3.5 h-3.5" aria-hidden="true" />
+                          {item.customer_city}
+                        </span>
+                      )}
+                      {item.product_name && <span>{item.customer_city ? "· " : ""}{item.product_name}</span>}
+                    </p>
+                  </div>
+                  <span
+                    className={`shrink-0 px-2.5 py-0.5 rounded-full text-[11px] md:text-xs font-semibold ${
+                      item.is_active ? "bg-[#E8F5E9] text-[#256B29]" : "bg-[#FFF8E6] text-[#6B4E00]"
+                    }`}
+                  >
+                    {item.is_active ? (item.is_featured ? "Tampil · Unggulan" : "Tampil") : "Menunggu"}
+                  </span>
+                </div>
+
+                {rating >= 1 && rating <= 5 && (
+                  <p className="flex items-center gap-0.5" role="img" aria-label={`Rating ${rating} dari 5`}>
+                    {[1, 2, 3, 4, 5].map((value) => (
+                      <Star
+                        key={value}
+                        aria-hidden="true"
+                        className={`w-4 h-4 ${value <= rating ? "fill-[#B84A5E] text-[#B84A5E]" : "text-[#D9C9CE]"}`}
+                      />
+                    ))}
+                  </p>
+                )}
+
+                <p className="text-sm md:text-[15px] text-[#2E2427] leading-relaxed whitespace-pre-line">{item.review_text}</p>
+
+                <div className="mt-auto pt-3 border-t border-[#EFE6E9] flex flex-wrap items-center gap-2">
+                  {item.is_active ? (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => handleToggleFeatured(item)}
+                        aria-pressed={Boolean(item.is_featured)}
+                        className={`inline-flex items-center gap-1.5 min-h-11 px-3 rounded-xl border text-sm font-semibold cursor-pointer ${
+                          item.is_featured ? "border-[#B84A5E] bg-[#FBF0F2] text-[#9A3849]" : "border-[#E3D5DA] text-[#2E2427]"
+                        }`}
+                      >
+                        <Star className={`w-4 h-4 ${item.is_featured ? "fill-[#B84A5E]" : ""}`} aria-hidden="true" />
+                        <span>Unggulan</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleHide(item)}
+                        className="min-h-11 px-3 rounded-xl border border-[#E3D5DA] text-sm font-semibold text-[#2E2427] cursor-pointer"
+                      >
+                        Sembunyikan
+                      </button>
+                    </>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => handleApprove(item)}
+                      className="flex-1 sm:flex-none min-h-11 px-4 rounded-xl bg-[#B84A5E] hover:bg-[#9A3849] text-white text-sm font-semibold cursor-pointer"
+                    >
+                      Setujui &amp; Tampilkan
+                    </button>
+                  )}
+                  <div className="ml-auto flex items-center gap-1">
+                    <button
+                      type="button"
+                      onClick={() => setModalState({ isOpen: true, item })}
+                      aria-label={`Ubah ulasan ${item.customer_name}`}
+                      className="w-11 h-11 rounded-xl text-[#4F4347] hover:bg-[#FAF6F7] flex items-center justify-center cursor-pointer"
+                    >
+                      <Pencil className="w-4 h-4" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setDeleteError("");
+                        setItemToDelete(item);
+                      }}
+                      aria-label={`Hapus ulasan ${item.customer_name}`}
+                      className="w-11 h-11 rounded-xl text-[#9A3849] hover:bg-[#FDF4F5] flex items-center justify-center cursor-pointer"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </div>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
       )}
 
-      {/* Modal Tambah/Edit */}
       <TestimonialModal
-        isOpen={isModalOpen}
-        onClose={() => setIsModalOpen(false)}
-        onSuccess={handleReload}
-        testimonialToEdit={testimonialToEdit}
+        isOpen={modalState.isOpen}
+        onClose={() => setModalState({ isOpen: false, item: null })}
+        onSuccess={(message) => {
+          showToast({ message });
+          refreshInBackground();
+        }}
+        testimonialToEdit={modalState.item}
       />
 
-      {/* Dialog Konfirmasi Hapus */}
-      {deletingId && (
-        <div
-          className="fixed inset-0 z-50 overflow-y-auto bg-black/40 backdrop-blur-xs flex items-center justify-center p-4"
-          onClick={() => !isDeleting && setDeletingId(null)}
-        >
-          <div
-            className="w-full max-w-sm bg-white rounded-2xl p-5 border border-[#EFE6E9] shadow-xl space-y-4"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="w-10 h-10 rounded-xl bg-[#FDF4F5] text-[#B84A5E] flex items-center justify-center">
-              <Trash2 className="w-5 h-5" />
-            </div>
-
-            <div>
-              <h3 className="font-semibold text-sm text-[#2E2427]">Hapus Ulasan Pelanggan?</h3>
-              <p className="text-xs text-[#8C8084] mt-1 leading-relaxed">
-                Ulasan ini akan dihapus dari etalase toko dan database secara permanen.
-              </p>
-            </div>
-
-            <div className="flex items-center justify-end gap-2 pt-2 border-t border-[#EFE6E9]">
-              <button
-                type="button"
-                onClick={() => setDeletingId(null)}
-                disabled={isDeleting}
-                className="px-3 py-1.5 rounded-lg text-xs font-medium text-[#6E6266] hover:bg-[#FAF6F7]"
-              >
-                Batal
-              </button>
-
-              <button
-                type="button"
-                onClick={handleConfirmDelete}
-                disabled={isDeleting}
-                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#B84A5E] hover:bg-[#A33D50] text-white text-xs font-medium transition-colors disabled:opacity-50"
-              >
-                {isDeleting ? "Menghapus..." : "Ya, Hapus"}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      <ConfirmDialog
+        isOpen={Boolean(itemToDelete)}
+        onClose={() => setItemToDelete(null)}
+        onConfirm={handleConfirmDelete}
+        title={itemToDelete ? `Hapus ulasan ${itemToDelete.customer_name}?` : ""}
+        description="Ulasan ini akan dihapus permanen dan tidak bisa dipulihkan. Untuk menyembunyikan sementara, pakai tombol Sembunyikan."
+        isWorking={isDeleting}
+        errorMessage={deleteError}
+      />
     </div>
   );
 }

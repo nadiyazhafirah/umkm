@@ -117,9 +117,9 @@ export default function AdminLoginPage() {
         <div className="mb-5">
           <Link
             to="/"
-            className="inline-flex items-center gap-2 text-xs font-medium text-[#6E6266] hover:text-[#2E2427] transition-colors duration-150 group"
+            className="inline-flex items-center gap-2 min-h-11 text-sm font-medium text-[#4F4347] hover:text-[#2E2427] transition-colors duration-150 group"
           >
-            <ArrowLeft className="w-3.5 h-3.5 text-[#8C8084] transition-transform duration-150 group-hover:-translate-x-0.5" />
+            <ArrowLeft className="w-3.5 h-3.5 text-[#5E5256] transition-transform duration-150 group-hover:-translate-x-0.5" />
             <span>Kembali ke Beranda</span>
           </Link>
         </div>
@@ -148,14 +148,14 @@ export default function AdminLoginPage() {
           <h1 className="text-xl sm:text-2xl font-semibold text-[#2E2427] tracking-tight mb-1.5">
             Portal Pengelola Studio
           </h1>
-          <p className="text-xs sm:text-sm text-[#6E6266] leading-relaxed">
+          <p className="text-sm text-[#5E5256] leading-relaxed">
             Masuk untuk mengelola katalog kriya, pesanan pembeli, dan pengaturan usaha Shafina Craft Padang.
           </p>
         </div>
 
         {/* Banner Pesan Peringatan / Error */}
         {activeErrorMessage && (
-          <div className="mb-5 p-3.5 rounded-xl bg-[#FDF4F5] border border-[#F5D5D8] text-[#8F2939] text-xs sm:text-sm flex items-start gap-2.5">
+          <div role="alert" className="mb-5 p-3.5 rounded-xl bg-[#FDF4F5] border border-[#F5D5D8] text-[#8F2939] text-sm flex items-start gap-2.5">
             <AlertCircle className="w-4 h-4 text-[#B84A5E] shrink-0 mt-0.5" />
             <div className="leading-relaxed">{activeErrorMessage}</div>
           </div>
@@ -169,12 +169,12 @@ export default function AdminLoginPage() {
             <div>
               <label
                 htmlFor="admin-email"
-                className="block text-xs font-medium text-[#2E2427] mb-1.5"
+                className="block text-sm font-semibold text-[#2E2427] mb-1.5"
               >
                 Email Pengelola
               </label>
               <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#8C8084]">
+                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#5E5256]">
                   <Mail className="w-4 h-4" />
                 </div>
                 <input
@@ -186,7 +186,7 @@ export default function AdminLoginPage() {
                   autoComplete="email"
                   required
                   disabled={isSubmittingGoogle || isSubmittingPassword}
-                  className="w-full h-11 pl-10 pr-3.5 rounded-xl bg-white border border-[#E0D4D8] text-sm text-[#2E2427] placeholder:text-[#A89CA0] focus:outline-hidden focus:border-[#B84A5E] focus:ring-2 focus:ring-[#B84A5E]/15 transition-colors duration-150 disabled:opacity-60"
+                  className="w-full h-11 pl-10 pr-3.5 rounded-xl bg-white border border-[#E0D4D8] text-sm text-[#2E2427] placeholder:text-[#75676B] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B84A5E]/40 focus:border-[#B84A5E] focus:ring-2 focus:ring-[#B84A5E]/15 transition-colors duration-150 disabled:opacity-60"
                 />
               </div>
             </div>
@@ -195,12 +195,12 @@ export default function AdminLoginPage() {
             <div>
               <label
                 htmlFor="admin-password"
-                className="block text-xs font-medium text-[#2E2427] mb-1.5"
+                className="block text-sm font-semibold text-[#2E2427] mb-1.5"
               >
                 Kata Sandi
               </label>
               <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#8C8084]">
+                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#5E5256]">
                   <KeyRound className="w-4 h-4" />
                 </div>
                 <input
@@ -212,13 +212,13 @@ export default function AdminLoginPage() {
                   autoComplete="current-password"
                   required
                   disabled={isSubmittingGoogle || isSubmittingPassword}
-                  className="w-full h-11 pl-10 pr-10 rounded-xl bg-white border border-[#E0D4D8] text-sm text-[#2E2427] placeholder:text-[#A89CA0] focus:outline-hidden focus:border-[#B84A5E] focus:ring-2 focus:ring-[#B84A5E]/15 transition-colors duration-150 disabled:opacity-60"
+                  className="w-full h-11 pl-10 pr-10 rounded-xl bg-white border border-[#E0D4D8] text-sm text-[#2E2427] placeholder:text-[#75676B] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B84A5E]/40 focus:border-[#B84A5E] focus:ring-2 focus:ring-[#B84A5E]/15 transition-colors duration-150 disabled:opacity-60"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
                   aria-label={showPassword ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"}
-                  className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-[#8C8084] hover:text-[#2E2427] transition-colors duration-150"
+                  className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-[#5E5256] hover:text-[#2E2427] transition-colors duration-150"
                 >
                   {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
@@ -248,7 +248,7 @@ export default function AdminLoginPage() {
           {/* Divider Pemisah Tenang */}
           <div className="flex items-center my-5">
             <div className="flex-grow border-t border-[#EFE6E9]" />
-            <span className="px-3 text-xs text-[#8C8084] font-normal">
+            <span className="px-3 text-sm text-[#5E5256] font-normal">
               atau
             </span>
             <div className="flex-grow border-t border-[#EFE6E9]" />
@@ -267,14 +267,18 @@ export default function AdminLoginPage() {
               <FaGoogle className="w-4 h-4 text-[#EA4335]" />
             )}
             <span>
-              {isSubmittingGoogle ? "Menghubungkan ke Google..." : "Lanjutkan dengan Google"}
+              {isSubmittingGoogle ? "Menghubungkan ke Google..." : "Masuk dengan Google"}
             </span>
           </button>
         </div>
 
         {/* Catatan Bantuan Keamanan */}
-        <p className="text-[11px] text-[#8C8084] text-center mt-6 leading-relaxed">
-          Akses terbatas khusus pengelola resmi yang terdaftar pada sistem keamanan Shafina Craft.
+        <p className="text-xs md:text-sm text-[#5E5256] text-center mt-6 leading-relaxed">
+          Akses terbatas khusus pengelola resmi Shafina Craft.
+        </p>
+        {/* Jalur bantuan bila lupa kata sandi (tanpa istilah teknis) */}
+        <p className="text-xs md:text-sm text-[#5E5256] text-center mt-2 leading-relaxed">
+          Lupa kata sandi? Masuk dengan akun Google yang terdaftar, atau minta pengembang mengatur ulang kata sandi Anda.
         </p>
       </div>
     </main>

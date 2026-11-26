@@ -408,7 +408,7 @@ Lakukan konfigurasi backend pada dashboard [Supabase](https://supabase.com/):
 
 2. **Eksekusi Skrip SQL DDL, RLS & Storage Buckets:**
    - Buka menu `SQL Editor` di sidebar Supabase.
-- **Database yang sudah berjalan:** jalankan juga berkas `supabase/migrations/2026-11-25-add-product-portfolio.sql` untuk menambah kolom penanda portofolio galeri (`is_portfolio`, `portfolio_caption`). Tanpa migrasi ini situs tetap berjalan, tetapi centang portofolio di form produk admin tidak tersimpan.
+- **Database yang sudah berjalan:** jalankan juga berkas `supabase/gallery-items.sql` di SQL Editor untuk membuat tabel Galeri Pesanan (`gallery_items`) beserta RLS-nya. Tanpa berkas ini situs tetap berjalan (halaman /galeri memakai foto katalog), tetapi menu Admin > Galeri menampilkan pesan bahwa fitur belum diaktifkan.
    - Buka query baru, salin seluruh isi dari berkas [supabase/schema.sql](file:///d:/Muhamad%20Zikri%20-%20Full%20Stack%20Developer/umkm/supabase/schema.sql), lalu klik **Run**.
    - Skrip ini secara otomatis membuat seluruh tabel relasional (`categories`, `subcategories`, `products`, `testimonials`, `faqs`, `business_settings`), mengisi data awal, mengaktifkan RLS, serta membuat 3 public storage buckets (`products`, `testimonials`, `custom-references`) beserta kebijakan aksesnya sekaligus.
 

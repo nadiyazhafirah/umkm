@@ -251,7 +251,22 @@ CREATE TABLE public.products (
     created_at TIMESTAMPTZ NOT NULL DEFAULT timezone('utc'::text, now()),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT timezone('utc'::text, now())
 );
--- Database yang sudah berjalan: jalankan supabase/migrations/2026-11-25-add-product-portfolio.sql
+-- Catatan: is_portfolio & portfolio_caption adalah penanda LAMA. Galeri kini memakai tabel gallery_items (di bawah);
+-- penanda lama hanya dibaca oleh tombol "Pindahkan" di Admin > Galeri.
+
+-- 1.b. Tabel Galeri Pesanan Custom (terpisah dari katalog, tidak dijual)
+-- Database yang sudah berjalan: jalankan supabase/gallery-items.sql
+CREATE TABLE public.gallery_items (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    image_url TEXT NOT NULL,                 -- foto di bucket products, folder gallery/
+    title VARCHAR(120) NOT NULL,             -- misal "Souvenir pernikahan Rina & Andi"
+    caption TEXT NULL,                       -- misal "150 pcs gantungan kunci, Mei 2026"
+    category_id VARCHAR(50) NULL REFERENCES public.categories(id) ON DELETE SET NULL,
+    display_order INTEGER NOT NULL DEFAULT 0,
+    is_active BOOLEAN NOT NULL DEFAULT true, -- RLS publik: hanya is_active = true
+    created_at TIMESTAMPTZ DEFAULT now(),
+    updated_at TIMESTAMPTZ DEFAULT now()
+);
 
 -- 2. Tabel Testimoni & Ulasan Pembeli
 CREATE TABLE public.testimonials (
@@ -434,7 +449,9 @@ UMKM/
 │   ├── main.jsx                      # Bootstrap React & Root element mounting
 │   ├── index.css                     # Directive @import "tailwindcss"; & token @theme
 │   ├── context/
-│   │   └── CartContext.jsx           # State Keranjang Belanja Multi-Item & LocalStorage
+│   │   ├── CartContext.jsx           # State Keranjang Belanja Multi-Item & LocalStorage
+│   │   ├── AdminToastContext.jsx     # Provider toast admin (1 pesan, 6 detik, tombol "Urungkan" opsional)
+│   │   └── useAdminToast.js          # Hook showToast({ message, tone, actionLabel, onAction }) dengan fallback aman
 │   ├── routes/
 │   │   ├── AppRoutes.jsx             # Konfigurasi rute React Router v7
 │   │   └── ProtectedRoute.jsx        # Auth Guard pembungkus rute khusus admin
@@ -445,7 +462,7 @@ UMKM/
 │   │   ├── public/
 │   │   │   ├── HomePage.jsx          # Beranda Utama (Hero Slider, Showcase Kategori, Galeri Preview, Studio Highlights)
 │   │   │   ├── CatalogPage.jsx       # Katalog Belanja Langsung (Direct Product Grid, Filter Pills Horizontal, Result Count Bar, 4-Way Sorting & Cross-Link)
-│   │   │   ├── GalleryPage.jsx       # Galeri Portofolio Inspirasi (Masonry Grid ala Pinterest, Lightbox Navigasi Prev/Next & WhatsApp Order)
+│   │   │   ├── GalleryPage.jsx       # Galeri Pesanan dari gallery_items (cadangan: foto katalog "Galeri Karya"), Masonry Grid, Lightbox & WhatsApp Order
 │   │   │   ├── TermsPage.jsx         # Halaman Ketentuan Bertingkat Bersih (3 Kartu Inti PO/DP/Ongkir, Accordion FAQ Single-Expand & Banner Aksi Ganda)
 │   │   │   └── AboutPage.jsx         # Halaman Tentang Kami, Kisah Pengrajin, Workshop & Ulasan
 │   │   └── admin/
@@ -454,6 +471,7 @@ UMKM/
 │   │       ├── AdminCategoriesPage.jsx # Manajemen Kategori Kriya (CRUD Slug, PO & Cover Sampul)
 │   │       ├── AdminTestimonialsPage.jsx # Manajemen CRUD Testimoni & Review
 │   │       ├── AdminFaqsPage.jsx     # Manajemen Tanya Jawab / FAQ Publik
+│   │       ├── AdminGalleryPage.jsx  # Galeri Pesanan custom (gallery_items): urutan, tampil/sembunyi, pindahkan data portofolio lama
 │   │       └── AdminSettingsPage.jsx # Pengaturan Profil Bisnis, Kontak & Rekening
 │   ├── components/
 │   │   ├── common/
@@ -486,16 +504,19 @@ UMKM/
 │   │   │   ├── LocationMapSection.jsx# Peta interaktif Google Maps workshop Padang (Alamat, jam buka, 3 aksi cepat terpadu)
 │   │   │   └── Footer.jsx
 │   │   └── admin/                    # Komponen Khusus Dashboard Admin
-│   │       ├── AdminLayout.jsx       # Layout sidebar sticky desktop & bottom nav mobile
-│   │       ├── CategoryModal.jsx     # Modal Tambah/Edit Kategori Kriya
-│   │       ├── SubcategoryModal.jsx  # Modal Tambah/Edit Subkategori Multi-Induk
-│   │       ├── ProductModal.jsx      # Modal Tambah/Edit Produk Kriya
-│   │       ├── TestimonialModal.jsx  # Modal Tambah/Edit Testimoni
-│   │       ├── FaqModal.jsx          # Modal Tambah/Edit FAQ
-│   │       └── ImageUploader.jsx     # Komponen upload foto ke Supabase Storage
-│   │       ├── TestimonialTable.jsx  # Tabel manajemen ulasan & toggle status aktif
-│   │       ├── FaqTable.jsx          # Tabel manajemen FAQ & urutan tampilan
-│   │       └── FaqModal.jsx          # Form modal tambah & edit pertanyaan/jawaban FAQ
+│   │       ├── AdminLayout.jsx       # Layout admin: sidebar desktop, strip tab tablet, ponsel 4 tab (Produk, Galeri, Ulasan+badge, Lainnya)
+│   │       ├── AdminMoreSheet.jsx    # Lembar bawah "Lainnya" di ponsel: Kategori, FAQ, Pengaturan, Lihat Etalase, Keluar
+│   │       ├── AdminDialog.jsx       # Dialog dasar admin: bottom sheet di HP, tombol simpan menempel, konfirmasi "Buang perubahan?"
+│   │       ├── ConfirmDialog.jsx     # Dialog konfirmasi hapus yang menyebut nama item & menampilkan error di dalam dialog
+│   │       ├── ReorderButtons.jsx    # Tombol naik/turun 44px untuk mengatur urutan (pengganti input nomor urut)
+│   │       ├── ProductPhotoPicker.jsx# Dialog pilih foto dari katalog (cari nama, grid foto) untuk slide Beranda
+│   │       ├── CategoryModal.jsx     # Modal Kategori (slug otomatis & tersembunyi di "Pengaturan lanjutan")
+│   │       ├── SubcategoryModal.jsx  # Modal "Jenis Produk" multi-induk + info "berlaku untuk N produk"
+│   │       ├── ProductModal.jsx      # Modal Produk (status Ready/PO berupa kartu pilihan, durasi PO terbaca otomatis)
+│   │       ├── TestimonialModal.jsx  # Modal Ulasan (kota opsional, rating bintang 44px, teks asli pembeli tetap terlihat)
+│   │       ├── GalleryItemModal.jsx  # Modal foto galeri: unggah / pilih dari katalog (disalin), judul, keterangan, kategori
+│   │       ├── FaqModal.jsx          # Modal FAQ (tanpa input nomor urut; FAQ baru otomatis di urutan terakhir)
+│   │       └── ImageUploader.jsx     # Upload foto ke Storage; file lama dihapus formulir induk via useImageCleanup setelah simpan
 │   ├── lib/
 │   │   ├── supabase/
 │   │   │   ├── client.js             # Inisialisasi Supabase Client (import.meta.env)
@@ -505,13 +526,17 @@ UMKM/
 │   │   │   ├── products.js           # Query & Mutasi Tabel Products
 │   │   │   ├── testimonials.js       # Query & Mutasi Tabel Testimonials
 │   │   │   ├── faqs.js               # Query & Mutasi Tabel FAQs
-│   │   │   ├── settings.js           # Query & Mutasi Tabel Settings
-│   │   │   └── storage.js            # Fungsi Upload & Hapus Foto (Bucket Storage)
+│   │   │   ├── gallery.js            # Query & Mutasi Tabel gallery_items (getGalleryItems, add/update/deleteGalleryItem)
+│   │   │   ├── settings.js           # Pengaturan Usaha: server satu-satunya sumber (tanpa localStorage); simpan gagal = pesan jujur
+│   │   │   └── storage.js            # Upload, hapus per path, parseStoragePublicUrl, deleteImageByPublicUrl & copyImageToFolder (salin foto katalog ke hero-slides/)
 │   │   ├── hooks/
-│   │   │   └── useDialogA11y.js      # Aksesibilitas modal/drawer: Escape, fokus terkunci & dikembalikan, kunci scroll
+│   │   │   ├── useDialogA11y.js      # Aksesibilitas modal/drawer: Escape, fokus terkunci & dikembalikan, kunci scroll
+│   │   │   └── useImageCleanup.js    # Hapus foto lama/unggahan tak terpakai dari Storage setelah simpan; unggahan batal ikut dihapus
 │   │   └── utils/
 │   │       ├── cn.js                 # Helper clsx + tailwind-merge
 │   │       ├── currency.js           # Format Rupiah (IDR)
+│   │       ├── dbErrorMessage.js     # toFriendlyDbError(): ubah kode error Postgres/Supabase (23505, 23503, 42501) jadi pesan ramah
+│   │       ├── slug.js               # toSlug() & toUniqueSlug(): slug kategori/jenis produk dibuat otomatis dari nama
 │   │       ├── errorHandler.js       # Helper penanganan error aman pengguna & log teknis dev
 │   │       ├── imageCompressor.js    # Utilitas kompresi & konversi otomatis foto ke WebP via HTML5 Canvas
 │   │       ├── productMeta.js        # Resolusi durasi PO (subkategori -> produk -> kategori -> global) & nama kategori asli
