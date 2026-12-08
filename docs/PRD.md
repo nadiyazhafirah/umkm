@@ -11,12 +11,12 @@
 - **Target Pengguna:** Semua kalangan (individu pencari hadiah/aksesoris harian, komunitas, hingga pemesan souvenir acara)
 - **Tujuan Produk:** Menyediakan landing page katalog modern dan interaktif untuk memperkenalkan karya Shafina Craft, memfasilitasi pemesanan produk ready stock (pembayaran langsung lunas 100% tanpa DP) maupun custom pre-order / PO (dengan kalkulasi DP minimal 20%) dan ongkos kirim yang transparan, serta dilengkapi dashboard admin berbasis web untuk memudahkan pembaruan katalog dan foto produk langsung dari perangkat mobile/desktop.
 - **Dokumen Pendukung Terkait:**
-  - Arsitektur & Database: [docs/ARCHTECTURE.md](file:///d:/NADIYA%20ZHAFIRAH%20(Jangan%20Dihapus)/UMKM%20v2/docs/ARCHTECTURE.md)
-  - Desain Sistem: [docs/DESIGN_SYSTEM.md](file:///d:/NADIYA%20ZHAFIRAH%20(Jangan%20Dihapus)/UMKM%20v2/docs/DESIGN_SYSTEM.md)
-  - Cetak Biru Wireframe: [docs/WIREFRAMES.md](file:///d:/NADIYA%20ZHAFIRAH%20(Jangan%20Dihapus)/UMKM%20v2/docs/WIREFRAMES.md)
-  - Petunjuk Rekayasa: [AGENTS.md](file:///d:/NADIYA%20ZHAFIRAH%20(Jangan%20Dihapus)/UMKM%20v2/AGENTS.md)
-  - Panduan Instalasi Paket: [docs/INSTALLATION_GUIDE.md](file:///d:/NADIYA%20ZHAFIRAH%20(Jangan%20Dihapus)/UMKM%20v2/docs/INSTALLATION_GUIDE.md)
-  - Panduan Langkah Kerja Implementasi: [docs/IMPLEMENTATION_STEPS.md](file:///d:/NADIYA%20ZHAFIRAH%20(Jangan%20Dihapus)/UMKM%20v2/docs/IMPLEMENTATION_STEPS.md)
+  - Arsitektur & Database: [docs/ARCHTECTURE.md](./ARCHTECTURE.md)
+  - Desain Sistem: [docs/DESIGN_SYSTEM.md](./DESIGN_SYSTEM.md)
+  - Cetak Biru Wireframe: [docs/WIREFRAMES.md](./WIREFRAMES.md)
+  - Petunjuk Rekayasa: [AGENTS.md](../AGENTS.md)
+  - Panduan Instalasi Paket: [docs/INSTALLATION_GUIDE.md](./INSTALLATION_GUIDE.md)
+  - Panduan Langkah Kerja Implementasi: [docs/IMPLEMENTATION_STEPS.md](./IMPLEMENTATION_STEPS.md)
 
 ---
 

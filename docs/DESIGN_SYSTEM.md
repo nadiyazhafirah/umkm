@@ -297,7 +297,7 @@ Untuk memberikan pengalaman yang menyenangkan dan tidak membingungkan pengguna, 
 ---
 
 ### 5.10. Komponen Pendukung Konversi & Polish UI/UX
-Merujuk pada cetak biru visual di [docs/WIREFRAMES.md](file:///d:/NADIYA%20ZHAFIRAH%20(Jangan%20Dihapus)/UMKM%20v2/docs/WIREFRAMES.md), berikut adalah spesifikasi komponen pendukung konversi dan kenyamanan pengguna:
+Merujuk pada cetak biru visual di [docs/WIREFRAMES.md](./WIREFRAMES.md), berikut adalah spesifikasi komponen pendukung konversi dan kenyamanan pengguna:
 1. **Floating Action Button (FAB) WhatsApp (Mobile & Tablet):**
    - Posisi: Melayang di sudut kanan bawah layar (`fixed bottom-5 right-5 z-40`).
    - Dimensi & Warna: `w-14 h-14 rounded-full bg-[#25D366] text-white flex items-center justify-center shadow-lg hover:bg-[#1EBE5D] transition-all duration-300`.

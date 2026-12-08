@@ -1,16 +1,35 @@
-# React + Vite
+# Shafina Craft
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Etalase katalog dan sistem pemesanan untuk Shafina Craft, UMKM kriya dan rajutan handmade di Kota Padang. Web menghitung pembayaran (Ready Stock lunas 100%, Pre-Order DP minimal 20%) lalu meneruskan ringkasan pesanan ke WhatsApp admin. Pemilik usaha mengelola produk, galeri, ulasan, FAQ, kategori, dan pengaturan melalui dasbor `/admin`.
 
-Currently, two official plugins are available:
+## Teknologi
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Vite + React 19 (JSX), React Router 7, Tailwind CSS v4, Motion, dan Supabase (Postgres, Storage, Auth email/password + Google OAuth).
 
-## React Compiler
+## Menjalankan Secara Lokal
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+1. Salin `.env.example` menjadi `.env`, lalu isi `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, dan `VITE_ALLOWED_ADMIN_EMAILS`.
+2. Jalankan isi `supabase/schema.sql` di SQL Editor Supabase (opsional: `supabase/seed.sql` untuk data contoh).
+3. Pasang dependensi dan jalankan server pengembangan:
 
-## Expanding the ESLint configuration
+```bash
+npm install
+npm run dev
+```
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+Perintah lain: `npm run lint`, `npm run build`, `npm run preview`.
+
+## Dokumentasi
+
+- [AGENTS.md](./AGENTS.md): aturan bisnis wajib dan standar rekayasa
+- [PRODUCT.md](./PRODUCT.md): pengguna, positioning, dan prinsip produk
+- [docs/PRD.md](./docs/PRD.md): kebutuhan produk dan fitur
+- [docs/ARCHTECTURE.md](./docs/ARCHTECTURE.md): arsitektur, skema database, dan deployment
+- [docs/DESIGN_SYSTEM.md](./docs/DESIGN_SYSTEM.md): sistem desain Soft Pastel
+- [docs/WIREFRAMES.md](./docs/WIREFRAMES.md): wireframe Mobile, Tablet, dan Desktop
+- [docs/INSTALLATION_GUIDE.md](./docs/INSTALLATION_GUIDE.md): panduan instalasi
+- [docs/IMPLEMENTATION_STEPS.md](./docs/IMPLEMENTATION_STEPS.md): langkah implementasi
+
+## Deployment
+
+Proyek di-deploy ke Vercel sebagai SPA (`vercel.json` mengarahkan semua rute ke `index.html`). Isi variabel lingkungan yang sama dengan `.env` di pengaturan proyek Vercel.

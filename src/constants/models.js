@@ -9,11 +9,15 @@
  * @typedef {Object} Product
  * @property {string} id - UUID unik produk
  * @property {string} name - Nama produk kriya/rajutan
- * @property {"crochet" | "accessories" | "souvenir"} category - Kategori produk
+ * @property {string} category - ID kategori dari tabel `categories` (dinamis, misal "crochet")
+ * @property {string|null} [subcategory] - ID subkategori dari tabel `subcategories` (sumber utama durasi PO)
  * @property {number} price - Harga produk dalam Rupiah
  * @property {boolean} is_starting_price - Apakah harga berstatus "Mulai dari Rp..."
+ * @property {boolean} hide_price - true = harga disembunyikan, pembeli diarahkan konsultasi WhatsApp
  * @property {"ready" | "po"} status - Status ketersediaan stok
- * @property {number} po_duration_days - Estimasi waktu pembuatan dalam hari jika status PO
+ * @property {number} po_duration_days - Salinan durasi PO dari subkategori saat disimpan (dibaca lewat resolvePoDurationDays)
+ * @property {boolean} [is_portfolio] - Penanda LAMA galeri; tidak lagi diisi, dipindahkan ke tabel gallery_items
+ * @property {string|null} [portfolio_caption] - Keterangan LAMA galeri pasangan is_portfolio
  * @property {string} [image_url] - URL foto publik produk dari Supabase Storage
  * @property {string} [storage_path] - Path internal file di bucket Supabase Storage
  * @property {string} [description] - Deskripsi detail produk

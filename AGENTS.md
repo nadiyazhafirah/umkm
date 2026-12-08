@@ -12,12 +12,12 @@ Aplikasi ini memiliki 2 bagian utama:
 2. **Dashboard Admin Web:** Tempat pemilik usaha mengunggah foto produk langsung dari galeri HP/laptop, memperbarui harga dinamis, serta mengelola ketersediaan stok produk.
 
 Setiap Agen AI yang bekerja pada repositori ini **WAJIB** membaca dan mematuhi dokumen spesifikasi berikut:
-- [docs/PRD.md](file:///d:/NADIYA%20ZHAFIRAH%20(Jangan%20Dihapus)/UMKM%20v2/docs/PRD.md): Rincian kebutuhan produk, persona pengguna, dan fitur.
-- [docs/ARCHTECTURE.md](file:///d:/NADIYA%20ZHAFIRAH%20(Jangan%20Dihapus)/UMKM%20v2/docs/ARCHTECTURE.md): Arsitektur teknis, skema Supabase PostgreSQL, struktur direktori, dan deployment.
-- [docs/DESIGN_SYSTEM.md](file:///d:/NADIYA%20ZHAFIRAH%20(Jangan%20Dihapus)/UMKM%20v2/docs/DESIGN_SYSTEM.md): Desain visual *Soft Pastel Aesthetic*, palet warna, tipografi, dan spesifikasi komponen.
-- [docs/WIREFRAMES.md](file:///d:/NADIYA%20ZHAFIRAH%20(Jangan%20Dihapus)/UMKM%20v2/docs/WIREFRAMES.md): Cetak biru wireframe tata letak visual 3 tingkatan (Mobile, Tablet, Desktop).
-- [docs/INSTALLATION_GUIDE.md](file:///d:/NADIYA%20ZHAFIRAH%20(Jangan%20Dihapus)/UMKM%20v2/docs/INSTALLATION_GUIDE.md): Panduan instalasi paket dependensi dan setup awal proyek.
-- [docs/IMPLEMENTATION_STEPS.md](file:///d:/NADIYA%20ZHAFIRAH%20(Jangan%20Dihapus)/UMKM%20v2/docs/IMPLEMENTATION_STEPS.md): Panduan langkah demi langkah implementasi kode mandiri bagi pengembang.
+- [docs/PRD.md](./docs/PRD.md): Rincian kebutuhan produk, persona pengguna, dan fitur.
+- [docs/ARCHTECTURE.md](./docs/ARCHTECTURE.md): Arsitektur teknis, skema Supabase PostgreSQL, struktur direktori, dan deployment.
+- [docs/DESIGN_SYSTEM.md](./docs/DESIGN_SYSTEM.md): Desain visual *Soft Pastel Aesthetic*, palet warna, tipografi, dan spesifikasi komponen.
+- [docs/WIREFRAMES.md](./docs/WIREFRAMES.md): Cetak biru wireframe tata letak visual 3 tingkatan (Mobile, Tablet, Desktop).
+- [docs/INSTALLATION_GUIDE.md](./docs/INSTALLATION_GUIDE.md): Panduan instalasi paket dependensi dan setup awal proyek.
+- [docs/IMPLEMENTATION_STEPS.md](./docs/IMPLEMENTATION_STEPS.md): Panduan langkah demi langkah implementasi kode mandiri bagi pengembang.
 
 ---
 
@@ -81,7 +81,7 @@ Agen AI tidak boleh melanggar atau mengubah aturan bisnis inti berikut tanpa izi
     - Tombol Google Sign-In wajib menggunakan logo resmi `FaGoogle` dari `react-icons/fa6` sesuai strategi dual-library.
     - Sistem wajib memverifikasi akun Google terhadap daftar email pengelola yang diizinkan (`VITE_ALLOWED_ADMIN_EMAILS`). Akun Google di luar whitelist wajib ditolak dengan pembatalan sesi (*sign out*) otomatis dan pesan aman ramah pengguna tanpa kebocoran informasi teknis.
 14. **Standarisasi Gerak Lembut & Aksesibilitas Reduksi Gerak (Artisanal Motion Mandate):**
-    - Seluruh transisi UI dan mikro-interaksi wajib mematuhi skala durasi (Fast 150-200ms, Normal 250-300ms, Slow 350-500ms, Ambient 3.5s) dan kurva easing lembut (`ease-soft-out`, `ease-soft-in-out`) dari [docs/DESIGN_SYSTEM.md](file:///d:/NADIYA%20ZHAFIRAH%20(Jangan%20Dihapus)/UMKM%20v2/docs/DESIGN_SYSTEM.md).
+    - Seluruh transisi UI dan mikro-interaksi wajib mematuhi skala durasi (Fast 150-200ms, Normal 250-300ms, Slow 350-500ms, Ambient 3.5s) dan kurva easing lembut (`ease-soft-out`, `ease-soft-in-out`) dari [docs/DESIGN_SYSTEM.md](./docs/DESIGN_SYSTEM.md).
     - Seluruh animasi UI interaktif (dialog modal, drawer belanja, carousel ulasan, expand FAQ accordion, banner notifikasi, dan tombol interaktif) wajib mengimplementasikan pustaka **`motion` (`v14.14.x` via `motion/react`)** dengan model fisika pegas lembut (`type: "spring", damping: 25, stiffness: 300`) serta `<AnimatePresence>` untuk transisi keluar (*exit animation*) yang mulus.
     - Seluruh animasi wajib berbasis akselerasi GPU (`transform` dan `opacity`) demi menjamin 60 FPS bebas jank di layar ponsel pintar.
     - Tombol melayang WhatsApp (FAB) wajib menerapkan efek denyut mengambang lembut (*subtle floating pulse*) berulang setiap 3.5 detik untuk memikat pembeli secara santun.
@@ -161,7 +161,7 @@ Agen AI tidak boleh melanggar atau mengubah aturan bisnis inti berikut tanpa izi
     - **Teks Tubuh, Form, Harga & Kontrol (Body & Buttons):** **`Plus Jakarta Sans`** — sans-serif geometris modern berproporsi bersih yang menjamin angka harga (`tabular-nums`) dan keterbacaan di layar ponsel tetap sempurna.
   - Sudut elemen: Membulat lembut (`rounded-2xl`, `rounded-3xl`, `rounded-full`).
 - **Skala Tipografi Responsif 3 Tingkatan (Mobile-First):**
-  - Seluruh komponen UI **WAJIB** menerapkan kelas skala tipografi adaptif dari [docs/DESIGN_SYSTEM.md](file:///d:/NADIYA%20ZHAFIRAH%20(Jangan%20Dihapus)/UMKM%20v2/docs/DESIGN_SYSTEM.md):
+  - Seluruh komponen UI **WAJIB** menerapkan kelas skala tipografi adaptif dari [docs/DESIGN_SYSTEM.md](./docs/DESIGN_SYSTEM.md):
     - Display (Hero Headline): `text-3xl md:text-4xl lg:text-5xl font-bold leading-tight`
     - Heading 1 (Section Title): `text-2xl md:text-3xl lg:text-4xl font-bold leading-snug`
     - Heading 2 (Modal & Sub-section): `text-xl md:text-[22px] lg:text-2xl font-semibold`
@@ -246,7 +246,7 @@ Bila tugas dikerjakan secara modular atau paralel oleh beberapa agen AI:
 ### A. Frontend & UI Agent
 - **Tanggung Jawab:**
   - Mengimplementasikan seluruh komponen UI publik di `src/components/landing/` dan `src/components/ui/` dengan pendekatan **Mobile-First** secara mutlak.
-  - Memastikan keselarasan 100% dengan [docs/DESIGN_SYSTEM.md](file:///d:/NADIYA%20ZHAFIRAH%20(Jangan%20Dihapus)/UMKM%20v2/docs/DESIGN_SYSTEM.md) untuk tiga tingkatan layout dan skala tipografi responsif: Mobile, Tablet, dan Desktop.
+  - Memastikan keselarasan 100% dengan [docs/DESIGN_SYSTEM.md](./docs/DESIGN_SYSTEM.md) untuk tiga tingkatan layout dan skala tipografi responsif: Mobile, Tablet, dan Desktop.
   - Menerapkan penyesuaian font responsif secara disiplin (Display 30px -> 40px -> 52px; Body 14px -> 15px -> 16px; Badge 11px -> 12px) agar hierarki visual seimbang dan nyaman dibaca.
   - Membangun Hero Section, Kolom Pencarian Cepat real-time (`CatalogSection.jsx`), Katalog Filter (Souvenir, Aksesoris, Rajutan, Ready/PO), badge `Terfavorit`, dan Footer mulai dari tampilan layar ponsel.
   - Mengimplementasikan modal pemesanan 2-mode (`OrderModal.jsx`: tab Ready Stock lunas 100% tanpa DP & tab Kustomisasi PO DP 20%) serta modal konsultasi custom bebas (`CustomRequestModal.jsx` dengan unggah foto referensi) dan generator URL WhatsApp terstruktur.
@@ -256,7 +256,7 @@ Bila tugas dikerjakan secara modular atau paralel oleh beberapa agen AI:
   - Membangun tampilan peta interaktif workshop di `src/components/landing/LocationMapSection.jsx` (Google Maps embed & tombol buka peta).
   - Menegakkan prinsip antarmuka bersih tanpa badge dekoratif redundan di atas judul seksi (meniadakan badge seperti *"Koleksi Pilihan"*, *"Informasi Penting"*, *"Kepuasan Pelanggan"*, *"Lokasi Fisik"*).
   - Menjaga navbar publik dan landing page 100% bebas dari tombol/tautan Admin (akses dasbor pengelola toko dilakukan privat via rute langsung `/admin`).
-  - Mengimplementasikan `Navbar.jsx` dan `MobileDrawer.jsx` dengan kontrol tombol burger menu (`<Menu />` dan `<X />`) untuk navigasi cepat mobile (< 768px) serta layout adaptif penuh pada Tablet (768px - 1023px) dan Desktop (>= 1024px) sesuai [docs/WIREFRAMES.md](file:///d:/NADIYA%20ZHAFIRAH%20(Jangan%20Dihapus)/UMKM%20v2/docs/WIREFRAMES.md).
+  - Mengimplementasikan `Navbar.jsx` dan `MobileDrawer.jsx` dengan kontrol tombol burger menu (`<Menu />` dan `<X />`) untuk navigasi cepat mobile (< 768px) serta layout adaptif penuh pada Tablet (768px - 1023px) dan Desktop (>= 1024px) sesuai [docs/WIREFRAMES.md](./docs/WIREFRAMES.md).
 
 ### B. Admin & Backend Agent
 - **Tanggung Jawab:**

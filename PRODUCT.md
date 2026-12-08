@@ -64,7 +64,7 @@ Aturan bisnis yang tidak boleh diubah tanpa izin pemilik (sumber lengkap: `AGENT
 - **Belum ada, jangan dikarang:**
   - Ulasan pembeli asli. Testimoni hanya boleh berasal dari tabel `testimonials` yang diisi atau dimoderasi admin.
   - Riwayat usaha yang terverifikasi. Timeline lama (2021 hobi, 2023 workshop, "ribuan karya") sudah dihapus dari halaman Tentang atas keputusan pemilik; jangan ditambahkan kembali tanpa konfirmasi.
-  - Arsip pesanan pelanggan. Galeri hanya boleh disebut "pesanan pelanggan" untuk produk yang ditandai admin (`is_portfolio`).
+  - Arsip pesanan pelanggan. Galeri hanya boleh disebut "pesanan custom pelanggan" untuk foto yang diunggah admin di menu Admin > Galeri (tabel `gallery_items`). Penanda lama `products.is_portfolio` tidak lagi diisi dan hanya dipakai untuk tombol "Pindahkan" data lama.
   - Logo atau aset brand resmi.
   - Angka klaim (jumlah pelanggan, pesanan, kota terlayani, rating rata-rata).
 

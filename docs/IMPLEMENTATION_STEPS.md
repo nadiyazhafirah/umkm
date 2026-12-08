@@ -227,7 +227,7 @@ CREATE POLICY "Public Upload Custom References Storage" ON storage.objects
 ```
 
 > [!TIP]
-> Seluruh skrip SQL di atas juga telah tersedia secara utuh dalam berkas khusus [supabase/schema.sql](file:///d:/Muhamad%20Zikri%20-%20Full%20Stack%20Developer/umkm/supabase/schema.sql) sehingga Anda cukup menyalin isi berkas tersebut ke SQL Editor Supabase untuk membuat tabel dan storage buckets secara otomatis dalam satu kali klik.
+> Seluruh skrip SQL di atas juga telah tersedia secara utuh dalam berkas khusus [supabase/schema.sql](../supabase/schema.sql) sehingga Anda cukup menyalin isi berkas tersebut ke SQL Editor Supabase untuk membuat tabel dan storage buckets secara otomatis dalam satu kali klik.
 
 ---
 
@@ -825,7 +825,7 @@ export const STATUS_FILTERS = [
 ];
 ```
 
-Buat berkas `src/constants/models.js` untuk dokumentasi JSDoc model data utama (seperti yang tercantum pada [docs/INSTALLATION_GUIDE.md](file:///d:/NADIYA%20ZHAFIRAH%20(Jangan%20Dihapus)/UMKM%20v2/docs/INSTALLATION_GUIDE.md#L281-L325)).
+Buat berkas `src/constants/models.js` untuk dokumentasi JSDoc model data utama (seperti yang tercantum pada [docs/INSTALLATION_GUIDE.md](./INSTALLATION_GUIDE.md)).
 
 ---
 

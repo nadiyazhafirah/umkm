@@ -47,7 +47,8 @@ Berikut adalah daftar pustaka yang digunakan dalam arsitektur Shafina Craft bese
 Berikut adalah alur perintah yang dijalankan untuk menginisialisasi proyek di direktori saat ini:
 
 ```powershell
-cd "d:\NADIYA ZHAFIRAH (Jangan Dihapus)\UMKM v2"
+# Ganti dengan lokasi folder proyek di komputer Anda
+cd "C:\path\ke\folder\umkm"
 ```
 
 ### 3.1. Inisialisasi Proyek Vite React JavaScript
@@ -190,7 +191,7 @@ Berkas `index.html` di direktori akar memuat preconnect Google Fonts, font Plus 
 
 ### 4.5. Berkas `src/index.css` (Tailwind CSS v4 `@theme`)
 
-Buat berkas `src/index.css` dengan arahan `@import "tailwindcss";` dan token palet warna Soft Pastel sesuai [docs/DESIGN_SYSTEM.md](file:///d:/NADIYA%20ZHAFIRAH%20(Jangan%20Dihapus)/UMKM%20v2/docs/DESIGN_SYSTEM.md):
+Buat berkas `src/index.css` dengan arahan `@import "tailwindcss";` dan token palet warna Soft Pastel sesuai [docs/DESIGN_SYSTEM.md](./DESIGN_SYSTEM.md):
 
 ```css
 @import "tailwindcss";
@@ -409,7 +410,7 @@ Lakukan konfigurasi backend pada dashboard [Supabase](https://supabase.com/):
 2. **Eksekusi Skrip SQL DDL, RLS & Storage Buckets:**
    - Buka menu `SQL Editor` di sidebar Supabase.
 - **Database yang sudah berjalan:** jalankan juga berkas `supabase/gallery-items.sql` di SQL Editor untuk membuat tabel Galeri Pesanan (`gallery_items`) beserta RLS-nya. Tanpa berkas ini situs tetap berjalan (halaman /galeri memakai foto katalog), tetapi menu Admin > Galeri menampilkan pesan bahwa fitur belum diaktifkan.
-   - Buka query baru, salin seluruh isi dari berkas [supabase/schema.sql](file:///d:/Muhamad%20Zikri%20-%20Full%20Stack%20Developer/umkm/supabase/schema.sql), lalu klik **Run**.
+   - Buka query baru, salin seluruh isi dari berkas [supabase/schema.sql](../supabase/schema.sql), lalu klik **Run**.
    - Skrip ini secara otomatis membuat seluruh tabel relasional (`categories`, `subcategories`, `products`, `testimonials`, `faqs`, `business_settings`), mengisi data awal, mengaktifkan RLS, serta membuat 3 public storage buckets (`products`, `testimonials`, `custom-references`) beserta kebijakan aksesnya sekaligus.
 
 3. **Verifikasi Storage Buckets:**
@@ -497,4 +498,4 @@ Setelah menjalankan instalasi dan menyiapkan berkas di atas, lakukan verifikasi:
 ## 7. Panduan Langkah Kerja Implementasi Kode Mandiri
 
 Setelah instalasi dependensi dan penyiapan berkas fondasi di atas selesai, lanjutkan ke tahap penulisan kode modul, layanan query Supabase, dan komponen antarmuka dengan mengikuti panduan terperinci pada:
-- [docs/IMPLEMENTATION_STEPS.md](file:///d:/NADIYA%20ZHAFIRAH%20(Jangan%20Dihapus)/UMKM%20v2/docs/IMPLEMENTATION_STEPS.md)
+- [docs/IMPLEMENTATION_STEPS.md](./IMPLEMENTATION_STEPS.md)
