@@ -320,7 +320,8 @@ Setiap agen yang mengimplementasikan kode proyek harus mengikuti urutan langkah 
 5. **Langkah 5: Verifikasi & Siap Deploy**
    - Pengujian integrasi lokal (login admin via email/password dan Google OAuth, tambah produk, testimoni, dan FAQ via admin -> cek muncul di landing page publik -> coba klik order ke WhatsApp).
    - Pengujian tampilan mobile-first (360px - 414px), dilanjutkan pengujian tablet dan desktop.
-   - Konfigurasi variabel lingkungan untuk deployment Vercel (termasuk `VITE_ALLOWED_ADMIN_EMAILS`).
+   - Konfigurasi variabel lingkungan untuk deployment Vercel (termasuk `VITE_ALLOWED_ADMIN_EMAILS` dan `CRON_SECRET`).
+   - Pastikan Vercel Cron `api/keep-alive.js` (jadwal di `vercel.json`) aktif agar database Supabase paket gratis tidak dijeda setelah 7 hari tanpa aktivitas.
 
 ---
 

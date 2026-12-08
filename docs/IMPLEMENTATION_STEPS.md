@@ -1240,3 +1240,4 @@ Setelah menyelesaikan penulisan kode, lakukan pengujian mandiri menggunakan chec
 - [ ] **Bahasa Penamaan:** Seluruh variabel, fungsi, berkas, dan folder menggunakan Bahasa Inggris standar industri.
 - [ ] **Komentar Edukatif:** Komentar kode menggunakan Bahasa Indonesia komunikatif bernomor langkah.
 - [ ] **Build Check:** Jalankan perintah `npm run build` di terminal untuk memastikan tidak ada kesalahan kompilasi sebelum deploy.
+- [ ] **Keep-Alive Database (Vercel Cron):** Setelah deploy produksi, isi `CRON_SECRET` di Vercel Dashboard, lalu buka Settings > Cron Jobs dan klik "Run" pada `/api/keep-alive` -> Log menampilkan status 200 `{"ok":true}`. Membuka `/api/keep-alive` di browser tanpa kunci -> 401 "Akses ditolak.".

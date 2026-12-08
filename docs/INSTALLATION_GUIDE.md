@@ -301,18 +301,30 @@ VITE_ALLOWED_ADMIN_EMAILS=admin@shafinacraft.com,shafinacraft@gmail.com
 
 ### 4.8. Berkas `vercel.json`
 
-Buat berkas `vercel.json` di root direktori untuk menangani routing SPA saat deploy ke Vercel:
+Buat berkas `vercel.json` di root direktori untuk menangani routing SPA saat deploy ke Vercel, sekaligus menjadwalkan Vercel Cron yang menjaga database Supabase tetap aktif:
 
 ```json
 {
+  "crons": [
+    {
+      "path": "/api/keep-alive",
+      "schedule": "0 3 * * *"
+    }
+  ],
   "rewrites": [
     {
-      "source": "/(.*)",
+      "source": "/((?!api/).*)",
       "destination": "/index.html"
     }
   ]
 }
 ```
+
+Catatan:
+- Rewrite mengecualikan `/api/` agar fungsi serverless di folder `api/` tidak ikut dialihkan ke `index.html`.
+- `api/keep-alive.js` dipanggil setiap hari pukul 03.00 UTC (10.00 WIB) dan mengirim query ringan ke tabel `business_settings`, sehingga proyek Supabase paket gratis tidak dijeda setelah 7 hari tanpa aktivitas.
+- Tambahkan variabel `CRON_SECRET` (string acak panjang) di Vercel Dashboard > Settings > Environment Variables. Tanpa variabel ini rute tetap berjalan, tetapi dapat dipanggil siapa saja.
+- Vercel Cron hanya berjalan pada deployment produksi. Pantau riwayatnya di Vercel Dashboard > Settings > Cron Jobs.
 
 ---
 

@@ -346,6 +346,7 @@ Halaman khusus bagi pemilik usaha untuk menambah, mengedit, dan mengatur butir t
   - Tampilan Peta Interaktif (Google Maps Embed) lokasi workshop Padang pada Landing Page.
   - Dashboard Admin Web (Autentikasi Ganda Email/Password & Google OAuth, Upload foto langsung dari galeri HP, CRUD produk, serta Pengaturan Usaha Lengkap).
   - Modul Manajemen Testimoni Pelanggan di Dashboard Admin dan integrasi tampilan dinamis pada Landing Page.
+  - Keep-alive database otomatis: Vercel Cron harian (`api/keep-alive.js`) mengirim query ringan agar proyek Supabase paket gratis tidak dijeda saat toko sepi pengunjung, sehingga katalog dan dasbor admin selalu siap dibuka.
 - **Fase 2 (Pengembangan Masa Depan):**
   - Halaman Cek Status PO (pelanggan memasukkan nomor nota/HP untuk melihat status: *Antrean -> Sedang Dibuat -> Selesai -> Dikirim*).
   - Integrasi katalog Instagram Feed otomatis.

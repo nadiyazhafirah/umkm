@@ -545,7 +545,9 @@ UMKM/
 │       ├── categories.js             # Daftar kategori produk & opsi durasi default
 │       └── bankAccounts.js           # Daftar bank pendukung transfer
 ├── vite.config.js
-├── vercel.json                       # Konfigurasi SPA rewrite ke index.html
+├── api/
+│   └── keep-alive.js                 # Fungsi serverless Vercel: ping harian agar database Supabase tidak dijeda
+├── vercel.json                       # Konfigurasi SPA rewrite ke index.html & jadwal Vercel Cron keep-alive
 ├── package.json
 └── README.md
 ```
@@ -760,17 +762,26 @@ export function handleAppError(context: string, error: unknown, customUserMessag
    - Setup Environment Variables di Vercel Dashboard:
      - `VITE_SUPABASE_URL` (URL project Supabase, misal: `https://[project-ref].supabase.co`)
      - `VITE_SUPABASE_ANON_KEY` (Kunci API publik anonim Supabase)
-   - File konfigurasi `vercel.json` untuk SPA client-side rewrite:
+     - `VITE_ALLOWED_ADMIN_EMAILS` (Whitelist email pengelola, dipisah koma)
+     - `CRON_SECRET` (String acak panjang; Vercel Cron mengirimnya sebagai header `Authorization: Bearer <CRON_SECRET>` ke rute keep-alive)
+   - File konfigurasi `vercel.json` untuk SPA client-side rewrite (rute `/api/*` dikecualikan) dan Vercel Cron keep-alive:
      ```json
      {
+       "crons": [
+         {
+           "path": "/api/keep-alive",
+           "schedule": "0 3 * * *"
+         }
+       ],
        "rewrites": [
          {
-           "source": "/(.*)",
+           "source": "/((?!api/).*)",
            "destination": "/index.html"
          }
        ]
      }
      ```
+   - **Keep-Alive Database (Vercel Cron):** Supabase paket gratis menjeda proyek yang tidak memiliki aktivitas database selama 7 hari. Fungsi serverless `api/keep-alive.js` dipanggil Vercel Cron setiap hari pukul 03.00 UTC (10.00 WIB) dan menjalankan query ringan `business_settings?select=id&limit=1` lewat REST API Supabase dengan anon key. Rute menolak request tanpa `CRON_SECRET` yang benar (401), mencatat detail error lengkap di log Vercel, dan hanya membalas pesan aman ke pemanggil. Riwayat eksekusi dapat dipantau di Vercel Dashboard > Settings > Cron Jobs.
    - Build Command: `npm run build` (output directory: `dist`).
    - Continuous Deployment otomatis terhubung ke repositori Git branch `main`.
 

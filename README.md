@@ -32,4 +32,6 @@ Perintah lain: `npm run lint`, `npm run build`, `npm run preview`.
 
 ## Deployment
 
-Proyek di-deploy ke Vercel sebagai SPA (`vercel.json` mengarahkan semua rute ke `index.html`). Isi variabel lingkungan yang sama dengan `.env` di pengaturan proyek Vercel.
+Proyek di-deploy ke Vercel sebagai SPA (`vercel.json` mengarahkan semua rute ke `index.html`). Isi variabel lingkungan yang sama dengan `.env` di pengaturan proyek Vercel, ditambah `CRON_SECRET`.
+
+Vercel Cron memanggil `api/keep-alive.js` setiap hari pukul 10.00 WIB. Rute ini menjalankan query ringan ke Supabase agar database paket gratis tidak dijeda setelah 7 hari tanpa aktivitas.
