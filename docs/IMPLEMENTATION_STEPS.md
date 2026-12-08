@@ -194,9 +194,13 @@ CREATE POLICY "Admin Full Access Testimonials" ON public.testimonials FOR ALL TO
 CREATE POLICY "Admin Full Access FAQs" ON public.faqs FOR ALL TO authenticated USING (true) WITH CHECK (true);
 CREATE POLICY "Admin Full Access Settings" ON public.business_settings FOR ALL TO authenticated USING (true) WITH CHECK (true);
 
+-- Pembeli boleh mengirim ulasan, tetapi hanya berstatus menunggu moderasi
+CREATE POLICY "Public Submit Pending Review" ON public.testimonials FOR INSERT TO anon WITH CHECK (is_active = false AND is_featured = false);
+
 -- Hak Akses Skema & Tabel (GRANT Privileges)
 GRANT USAGE ON SCHEMA public TO anon, authenticated;
 GRANT SELECT ON ALL TABLES IN SCHEMA public TO anon;
+GRANT INSERT ON public.testimonials TO anon; -- Khusus ulasan mandiri pembeli
 GRANT ALL ON ALL TABLES IN SCHEMA public TO authenticated;
 GRANT ALL ON ALL SEQUENCES IN SCHEMA public TO anon, authenticated;
 
@@ -224,6 +228,10 @@ CREATE POLICY "Admin Full Access Storage Objects" ON storage.objects
 CREATE POLICY "Public Upload Custom References Storage" ON storage.objects
     FOR INSERT TO anon
     WITH CHECK (bucket_id = 'custom-references');
+
+CREATE POLICY "Public Upload Customer Review Photos" ON storage.objects
+    FOR INSERT TO anon
+    WITH CHECK (bucket_id = 'testimonials' AND (storage.foldername(name))[1] = 'customer-reviews');
 ```
 
 > [!TIP]

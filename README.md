@@ -9,7 +9,7 @@ Vite + React 19 (JSX), React Router 7, Tailwind CSS v4, Motion, dan Supabase (Po
 ## Menjalankan Secara Lokal
 
 1. Salin `.env.example` menjadi `.env`, lalu isi `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, dan `VITE_ALLOWED_ADMIN_EMAILS`.
-2. Jalankan isi `supabase/schema.sql` di SQL Editor Supabase (opsional: `supabase/seed.sql` untuk data contoh).
+2. Jalankan isi `supabase/schema.sql` di SQL Editor Supabase (opsional: `supabase/seed.sql` untuk data contoh). Database lama yang sudah berjalan: jalankan juga `supabase/gallery-items.sql` dan `supabase/fix-customer-review-submission.sql`.
 3. Pasang dependensi dan jalankan server pengembangan:
 
 ```bash

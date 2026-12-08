@@ -96,10 +96,12 @@ export async function submitCustomerReview(payload) {
       is_featured: false,
     };
 
-    const { data, error } = await supabase.from("testimonials").insert([sanitizedPayload]).select().single();
+    // Langkah 5.1: Simpan tanpa .select(). Pembeli (anon) hanya boleh membaca ulasan yang sudah aktif,
+    // sehingga meminta baris yang baru dibuat (masih nonaktif) akan ditolak oleh RLS.
+    const { error } = await supabase.from("testimonials").insert([sanitizedPayload]);
 
     if (error) throw error;
-    return data;
+    return true;
   } catch (error) {
     console.error("[submitCustomerReview] Gagal mengirimkan ulasan customer:", {
       errorCode: error?.code,

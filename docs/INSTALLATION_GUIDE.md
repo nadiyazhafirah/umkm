@@ -421,7 +421,7 @@ Lakukan konfigurasi backend pada dashboard [Supabase](https://supabase.com/):
 
 2. **Eksekusi Skrip SQL DDL, RLS & Storage Buckets:**
    - Buka menu `SQL Editor` di sidebar Supabase.
-- **Database yang sudah berjalan:** jalankan juga berkas `supabase/gallery-items.sql` di SQL Editor untuk membuat tabel Galeri Pesanan (`gallery_items`) beserta RLS-nya. Tanpa berkas ini situs tetap berjalan (halaman /galeri memakai foto katalog), tetapi menu Admin > Galeri menampilkan pesan bahwa fitur belum diaktifkan.
+- **Database yang sudah berjalan:** jalankan juga berkas `supabase/gallery-items.sql` di SQL Editor untuk membuat tabel Galeri Pesanan (`gallery_items`) beserta RLS-nya. Tanpa berkas ini situs tetap berjalan (halaman /galeri memakai foto katalog), tetapi menu Admin > Galeri menampilkan pesan bahwa fitur belum diaktifkan. Jalankan juga `supabase/fix-customer-review-submission.sql` agar pembeli dapat mengirim ulasan dari Beranda (tanpa berkas ini pengiriman ulasan gagal dengan pesan "Maaf, terjadi kendala...").
    - Buka query baru, salin seluruh isi dari berkas [supabase/schema.sql](../supabase/schema.sql), lalu klik **Run**.
    - Skrip ini secara otomatis membuat seluruh tabel relasional (`categories`, `subcategories`, `products`, `testimonials`, `faqs`, `business_settings`), mengisi data awal, mengaktifkan RLS, serta membuat 3 public storage buckets (`products`, `testimonials`, `custom-references`) beserta kebijakan aksesnya sekaligus.
 

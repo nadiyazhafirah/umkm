@@ -203,6 +203,7 @@ DROP POLICY IF EXISTS "Admin Full Access Categories" ON public.categories;
 DROP POLICY IF EXISTS "Admin Full Access Subcategories" ON public.subcategories;
 DROP POLICY IF EXISTS "Admin Full Access Products" ON public.products;
 DROP POLICY IF EXISTS "Admin Full Access Testimonials" ON public.testimonials;
+DROP POLICY IF EXISTS "Public Submit Pending Review" ON public.testimonials;
 DROP POLICY IF EXISTS "Admin Full Access FAQs" ON public.faqs;
 DROP POLICY IF EXISTS "Admin Full Access Gallery Items" ON public.gallery_items;
 DROP POLICY IF EXISTS "Admin Full Access Settings" ON public.business_settings;
@@ -225,9 +226,13 @@ CREATE POLICY "Admin Full Access FAQs" ON public.faqs FOR ALL TO authenticated U
 CREATE POLICY "Admin Full Access Gallery Items" ON public.gallery_items FOR ALL TO authenticated USING (true) WITH CHECK (true);
 CREATE POLICY "Admin Full Access Settings" ON public.business_settings FOR ALL TO authenticated USING (true) WITH CHECK (true);
 
+-- 2.4b. Pembeli (anon) boleh mengirim ulasan, tetapi hanya berstatus nonaktif dan bukan unggulan (wajib moderasi admin)
+CREATE POLICY "Public Submit Pending Review" ON public.testimonials FOR INSERT TO anon WITH CHECK (is_active = false AND is_featured = false);
+
 -- 2.5. Hak Akses Skema & Tabel (GRANT Privileges)
 GRANT USAGE ON SCHEMA public TO anon, authenticated;
 GRANT SELECT ON ALL TABLES IN SCHEMA public TO anon;
+GRANT INSERT ON public.testimonials TO anon; -- Khusus ulasan mandiri pembeli (dibatasi kebijakan 2.4b)
 GRANT ALL ON ALL TABLES IN SCHEMA public TO authenticated;
 GRANT ALL ON ALL SEQUENCES IN SCHEMA public TO anon, authenticated;
 
@@ -255,6 +260,7 @@ ON CONFLICT (id) DO UPDATE SET public = true;
 DROP POLICY IF EXISTS "Public Read Storage Objects" ON storage.objects;
 DROP POLICY IF EXISTS "Admin Full Access Storage Objects" ON storage.objects;
 DROP POLICY IF EXISTS "Public Upload Custom References Storage" ON storage.objects;
+DROP POLICY IF EXISTS "Public Upload Customer Review Photos" ON storage.objects;
 
 -- 4.2. Publik dapat membaca file dari ketiga bucket publik
 CREATE POLICY "Public Read Storage Objects" ON storage.objects
@@ -273,3 +279,9 @@ CREATE POLICY "Public Upload Custom References Storage" ON storage.objects
     FOR INSERT
     TO anon
     WITH CHECK (bucket_id = 'custom-references');
+
+-- 4.5. Pengunjung umum (anon) diizinkan mengunggah foto ulasan, khusus folder customer-reviews/ di bucket testimonials
+CREATE POLICY "Public Upload Customer Review Photos" ON storage.objects
+    FOR INSERT
+    TO anon
+    WITH CHECK (bucket_id = 'testimonials' AND (storage.foldername(name))[1] = 'customer-reviews');

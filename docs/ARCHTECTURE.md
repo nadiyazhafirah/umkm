@@ -743,11 +743,11 @@ export function handleAppError(context: string, error: unknown, customUserMessag
 - **PostgreSQL Row Level Security (RLS):**
   - Seluruh tabel database dilindungi oleh kebijakan RLS di level PostgreSQL engine:
     - `products`: Pengunjung publik hanya dapat membaca produk yang berstatus aktif (`FOR SELECT USING (is_active = true)`), sedangkan Admin terautentikasi (`auth.role() = 'authenticated'`) memiliki hak akses penuh (CRUD).
-    - `testimonials`: Publik hanya dapat membaca ulasan aktif (`is_active = true`), Admin terautentikasi memiliki hak akses penuh untuk kurasi dan moderasi ulasan.
+    - `testimonials`: Publik hanya dapat membaca ulasan aktif (`is_active = true`) dan hanya boleh menambah ulasan baru yang berstatus menunggu moderasi (`GRANT INSERT` ke `anon` + kebijakan `FOR INSERT TO anon WITH CHECK (is_active = false AND is_featured = false)`). Karena pembeli tidak dapat membaca ulasan nonaktif, `submitCustomerReview` menyimpan tanpa `.select()`. Admin terautentikasi memiliki hak akses penuh untuk kurasi dan moderasi ulasan. Database yang sudah berjalan: jalankan `supabase/fix-customer-review-submission.sql`.
     - `faqs`: Publik hanya dapat membaca butir tanya jawab yang berstatus aktif (`FOR SELECT USING (is_active = true)`), sedangkan Admin terautentikasi memiliki hak akses penuh (CRUD) untuk menambah, mengedit, mengatur urutan, dan menghapus.
     - `business_settings`: Publik dapat membaca profil usaha toko (`SELECT`), Admin terautentikasi memiliki hak memperbarui profil (`ALL`).
 - **Supabase Storage Security Policies:**
-  - Bucket `products` dan `testimonials` disetel sebagai bucket publik untuk hak baca gambar melalui URL CDN publik. Aksi unggah (*Upload*), ganti (*Update*), dan hapus (*Delete*) berkas dibatasi hanya untuk Admin yang terautentikasi (`auth.role() = 'authenticated'`).
+  - Bucket `products` dan `testimonials` disetel sebagai bucket publik untuk hak baca gambar melalui URL CDN publik. Aksi unggah (*Upload*), ganti (*Update*), dan hapus (*Delete*) berkas dibatasi hanya untuk Admin yang terautentikasi (`auth.role() = 'authenticated'`), dengan satu pengecualian: pembeli (`anon`) boleh mengunggah foto ulasan opsional ke folder `customer-reviews/` di bucket `testimonials` (`anon INSERT` saja).
   - Bucket `custom-references` disetel sebagai bucket publik: Pengunjung publik diizinkan mengunggah foto referensi pesanan kustom (`anon INSERT`) dan membaca URL foto (`anon SELECT`), sedangkan Admin terautentikasi memiliki kontrol penuh untuk membersihkan berkas yang usang.
 - **Standar Performa Rendering & Gerak 60 FPS (Motion Performance):**
   - Seluruh efek mikro-interaksi (drawer, modal, card hover, floating button) wajib 100% menggunakan properti CSS terakselerasi GPU (`transform` dan `opacity`).
